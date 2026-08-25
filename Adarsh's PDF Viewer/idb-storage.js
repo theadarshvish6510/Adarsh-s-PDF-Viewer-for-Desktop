@@ -68,6 +68,9 @@
             this.dbInstance = null;
           };
           resolve(this.dbInstance);
+          
+          // NAYA CODE: App खुलते ही 12 घंटे पुराना डेटा डिलीट करने की कमांड
+          this._autoCleanup12HoursData();
         };
 
         request.onerror = (event) => {
@@ -78,6 +81,35 @@
           console.warn('[IndexedDB] Database open blocked: close all other tabs running AM PDF Studio.');
         };
       });
+    }
+
+    // NAYA CODE: 12 घंटे पुराना डेटा डिलीट करने वाला मुख्य फंक्शन यहाँ जोड़ा गया है
+    async _autoCleanup12HoursData() {
+      try {
+        const db = await this.dbReadyPromise;
+        const expirationMs = Date.now() - (12 * 60 * 60 * 1000); 
+        const storesToClean = [STORES.DOCUMENTS, STORES.ANNOTATIONS, STORES.ROUGH_SNAPSHOTS];
+        
+        storesToClean.forEach(storeName => {
+          const tx = db.transaction(storeName, 'readwrite');
+          const store = tx.objectStore(storeName);
+          const req = store.openCursor();
+          
+          req.onsuccess = (e) => {
+            const cursor = e.target.result;
+            if (cursor) {
+              let time = cursor.value.lastAccessed || cursor.value.savedAt || cursor.value.timestamp;
+              if (time && time < expirationMs) {
+                cursor.delete(); 
+              }
+              cursor.continue();
+            }
+          };
+        });
+        console.log('[Auto-Cleanup] 12 घंटे पुराना PDF और ड्राइंग डेटा डिलीट हो गया है!');
+      } catch (err) {
+        console.warn('[Cleanup Error]', err);
+      }
     }
 
     async _getStore(storeName, mode = 'readonly') {
