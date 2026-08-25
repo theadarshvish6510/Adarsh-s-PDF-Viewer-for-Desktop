@@ -1085,13 +1085,12 @@
             <div class="nta-simulation" id="ntaSimulation" style="display:none; flex-direction:column; align-items:center; width:100%; margin-bottom:12px; border-bottom:1px dashed var(--md-sys-color-outline); padding-bottom:10px;">
                 <span style="font-size:10px; font-weight:900; margin-bottom:6px; color:#e55039; text-transform:uppercase; letter-spacing:1px;">NTA Pace Target</span>
                 <div style="display:flex; gap:6px;">
-                    <button onclick="startNTAPace(30)" style="padding:5px 10px; border-radius:10px; border:none; background:#ff7675; colorwhite; font-weight:800; cursor:pointer;">30s</button>
+                    <button onclick="startNTAPace(30)" style="padding:5px 10px; border-radius:10px; border:none; background:#ff7675; color:white; font-weight:800; cursor:pointer;">30s</button>
                     <button onclick="startNTAPace(60)" style="padding:5px 10px; border-radius:10px; border:none; background:#d63031; color:white; font-weight:800; cursor:pointer;">60s</button>
                     <button onclick="startNTAPace(90)" style="padding:5px 10px; border-radius:10px; border:none; background:#c0392b; color:white; font-weight:800; cursor:pointer;">90s</button>
                 </div>
                 <div id="ntaAlertText" style="color:red; font-size:10.5px; font-weight:800; margin-top:6px; display:none; background: rgba(255,0,0,0.15); padding:5px 10px; border-radius:8px;">⚠️ Time limit crossed!</div>
             </div>
-
             <div class="pomodoro-controls">
                 <button onclick="startTimer()" class="hide-mini"><span class="material-symbols-rounded" style="color:#27ae60;">play_circle</span> Start</button>
                 <button onclick="stopTimer()" class="hide-mini"><span class="material-symbols-rounded" style="color:#e67e22;">pause_circle</span> Pause</button>
@@ -1103,7 +1102,6 @@
             </div>
         </div>
     </div>
-
     <!-- Rough Pad -->
     <div class="rough-pad" id="roughPad">
         <div class="rough-header" id="roughHeader">
@@ -3517,9 +3515,12 @@
          3. NATIVE LAUNCH QUEUE & FILE DRAG-AND-DROP STREAM INGESTION
          ========================================================================= */
 
+      window.isFileLaunchedFromOS = false; // NAYA CODE: Flag set kiya
+
       if ('launchQueue' in window) {
         window.launchQueue.setConsumer(async (launchParams) => {
           if (!launchParams.files || !launchParams.files.length) return;
+          window.isFileLaunchedFromOS = true; // NAYA CODE: Pata chal gaya ki file bahar se aayi hai
           const fileHandle = launchParams.files[0];
           const file = await fileHandle.getFile();
           if (file && file.type === 'application/pdf') {
@@ -3676,6 +3677,15 @@
          ========================================================================= */
 
       window.addEventListener('DOMContentLoaded', async () => {
+        // NAYA CODE: Launch Queue को पहले चलने का समय दें (150ms)
+        await new Promise(resolve => setTimeout(resolve, 150));
+        
+        // NAYA CODE: अगर फाइल डबल क्लिक करके खोली गई है, तो पुरानी फाइल लोड मत करो
+        if (window.isFileLaunchedFromOS) {
+            console.log("File Explorer se nayi file aayi hai, purani wali load nahi kar rahe.");
+            return; 
+        }
+
         // Rehydrate last active document
         try {
           const lastDocId = await window.AMPdfStorage.getPreference('last_active_doc_id');
