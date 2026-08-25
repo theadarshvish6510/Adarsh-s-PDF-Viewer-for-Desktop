@@ -1,0 +1,184 @@
+{
+  "name": "Adarsh's PDF Viewer",
+  "short_name": "AM PDF Studio",
+  "description": "Enterprise-grade Material 3 PDF Studio & Annotation Workstation with real-time vector tools, KaTeX mathematical typesetting, and NTA pace simulation.",
+  "start_url": "./",
+  "scope": "./",
+  "id": "/am-pdf-studio-workstation",
+  "display": "standalone",
+  "display_override": [
+    "window-controls-overlay",
+    "standalone",
+    "minimal-ui",
+    "browser"
+  ],
+  "orientation": "any",
+  "background_color": "#050A07",
+  "theme_color": "#00FF66",
+  "lang": "en-US",
+  "dir": "ltr",
+  "categories": [
+    "productivity",
+    "utilities",
+    "education"
+  ],
+  "icons": [
+    {
+      "src": "./icon-dark-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-dark-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icon-dark-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-dark-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icon-light-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-light-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icon-light-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-light-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "./icon-dark-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "AM PDF Studio Main Workspace"
+    },
+    {
+      "src": "./icon-dark-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "AM PDF Studio Mobile Layout"
+    }
+  ],
+  "file_handlers": [
+    {
+      "action": "./",
+      "name": "PDF Document",
+      "accept": {
+        "application/pdf": [".pdf"]
+      },
+      "icons": [
+        {
+          "src": "./icon-dark-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "action": "./",
+      "name": "Annotation State Tree",
+      "accept": {
+        "application/json": [".json"]
+      },
+      "icons": [
+        {
+          "src": "./icon-dark-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "action": "./",
+      "name": "Rendered Page Snapshot",
+      "accept": {
+        "image/png": [".png"]
+      },
+      "icons": [
+        {
+          "src": "./icon-dark-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Open Document",
+      "short_name": "Import PDF",
+      "description": "Launch workstation directly to open a PDF file",
+      "url": "./?action=import",
+      "icons": [{ "src": "./icon-dark-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "NCERT Warm Mode",
+      "short_name": "NCERT View",
+      "description": "Open workspace in warm sepia NCERT reading mode",
+      "url": "./?theme=warm",
+      "icons": [{ "src": "./icon-dark-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Pixel Timer / NTA Sim",
+      "short_name": "NTA Timer",
+      "description": "Open workstation directly with NTA simulation timer active",
+      "url": "./?tool=timer",
+      "icons": [{ "src": "./icon-dark-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Rough Pad",
+      "short_name": "Scratchpad",
+      "description": "Open scratchpad for scratch calculation and quick sketching",
+      "url": "./?tool=roughpad",
+      "icons": [{ "src": "./icon-dark-192.png", "sizes": "192x192" }]
+    }
+  ],
+  "share_target": {
+    "action": "./",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url",
+      "files": [
+        {
+          "name": "pdfFile",
+          "accept": ["application/pdf", ".pdf"]
+        }
+      ]
+    }
+  },
+  "protocol_handlers": [
+    {
+      "protocol": "web+pdf",
+      "url": "./?uri=%s"
+    }
+  ]
+}
