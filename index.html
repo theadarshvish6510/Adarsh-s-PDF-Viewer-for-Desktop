@@ -240,15 +240,24 @@
             will-change: filter;
         }
 
-        /* NCERT WARM PAPER */
-        body.theme-warm { background-color: #f0dfb2 !important; }
-        body.theme-warm .pdf-wrapper { background-color: #e8d4a0 !important; }
+        /* NCERT WARM PAPER - ULTRA HIGH CONTRAST CRISP TEXT & WARM PARCHMENT */
+        body.theme-warm { 
+            background-color: #dfc88f !important; 
+        }
+        body.theme-warm #workspace {
+            background-color: #dfc88f !important;
+        }
+        body.theme-warm .pdf-wrapper { 
+            background-color: #f8eed5 !important; 
+            box-shadow: 0 10px 40px rgba(78, 52, 12, 0.28), 0 0 28px rgba(184, 138, 48, 0.25) !important;
+        }
         body.theme-warm .pdf-canvas { 
-            filter: sepia(0.68) hue-rotate(-26deg) contrast(1.22) brightness(0.92) !important;
+            filter: sepia(0.55) hue-rotate(-18deg) saturate(1.22) contrast(1.48) brightness(0.97) !important;
         }
 
         /* OLED BLACK GLOBAL FIX */
         body.theme-oled { background-color: #000000 !important; }
+        body.theme-oled #workspace { background-color: #000000 !important; }
         body.theme-oled .pdf-wrapper { background-color: #121212 !important; box-shadow: 0 8px 30px rgba(255,255,255,0.06) !important; }
         body.theme-oled .pdf-canvas { filter: invert(0.92) hue-rotate(180deg) contrast(1.25); }
         
@@ -357,7 +366,13 @@
             display: flex; align-items: center; gap: 14px; z-index: 9000; 
             box-shadow: 0 4px 22px rgba(0,0,0,0.25), 0 0 16px var(--glass-border-glow); 
             border: 1.5px solid var(--glass-border-glow);
-            transition: opacity 0.2s, transform 0.2s;
+            transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s ease;
+        }
+        body.hide-bottom-nav .bottom-nav {
+            display: none !important;
+            visibility: hidden !important;
+            opacity: 0 !important;
+            pointer-events: none !important;
         }
         .bottom-nav button { 
             background: var(--md-sys-color-surface-container-high); border: 1px solid var(--md-sys-color-outline-variant); 
@@ -558,39 +573,52 @@
            4. ULTRA-SLIM & UNCONSTRAINED RESIZABLE MINI PREVIEW WIDGET
            ========================================================================== */
         .mini-preview-widget {
-            position: fixed; top: 110px; left: 60px; width: 230px; height: 300px;
+            position: fixed; top: 110px; left: 60px; width: 280px; height: 380px;
             background: var(--md-sys-color-surface);
             backdrop-filter: blur(var(--m3-blur-intensity)) saturate(180%);
             -webkit-backdrop-filter: blur(var(--m3-blur-intensity)) saturate(180%);
             border-radius: 14px; border: 1.5px solid var(--glass-border-glow);
             box-shadow: 0 10px 35px rgba(0,0,0,0.55), 0 0 20px var(--glass-border-glow);
-            z-index: 9600; display: none; flex-direction: column; overflow: hidden; resize: both;
-            min-width: 140px; min-height: 160px;
+            z-index: 9600; display: none; flex-direction: column; overflow: hidden;
+            min-width: 140px; min-height: 140px; box-sizing: border-box;
+            touch-action: none;
         }
         .mini-preview-header {
             background: var(--md-sys-color-surface-container-high);
-            color: var(--md-sys-color-primary); padding: 3px 6px; height: 28px;
+            color: var(--md-sys-color-primary); padding: 4px 8px; height: 32px;
             display: flex; justify-content: space-between; align-items: center;
             font-weight: 800; font-size: 11px; border-bottom: 1px solid var(--md-sys-color-outline);
-            cursor: move;
+            cursor: move; user-select: none; flex-shrink: 0;
         }
         .mini-nav-btn {
             background: var(--md-sys-color-surface-container); border: 1px solid var(--md-sys-color-outline-variant);
-            color: var(--md-sys-color-on-background); border-radius: 4px; width: 20px; height: 20px;
+            color: var(--md-sys-color-on-background); border-radius: 4px; width: 22px; height: 22px;
             display: flex; align-items: center; justify-content: center; cursor: pointer; transition: var(--transition-fast);
         }
         .mini-nav-btn:hover { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
+        .mini-nav-btn.active-mode { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
         
         .mini-preview-body {
-            flex: 1; overflow: auto; background: #0b0f19; padding: 6px; position: relative;
-            display: block; text-align: center;
+            flex: 1; overflow: auto; background: #0b0f19; padding: 8px; position: relative;
+            display: flex; align-items: center; justify-content: center;
+            scroll-behavior: smooth; min-width: 0; min-height: 0;
         }
         .mini-preview-canvas-wrap {
-            display: inline-block; position: relative; margin: 0 auto; text-align: left;
+            display: block; position: relative; margin: auto; text-align: left;
+            cursor: crosshair; user-select: none; flex-shrink: 0;
         }
         .mini-preview-canvas {
             box-shadow: 0 6px 20px rgba(0,0,0,0.9); border-radius: 4px; background: #ffffff;
             display: block; max-width: none !important;
+        }
+        .mini-preview-viewport-rect {
+            position: absolute; border: 2px solid #00d2d3; background: rgba(0, 210, 211, 0.18);
+            border-radius: 3px; pointer-events: auto; cursor: grab; z-index: 25;
+            box-shadow: 0 0 10px rgba(0, 210, 211, 0.6);
+            transition: border-color 0.15s, background-color 0.15s;
+        }
+        .mini-preview-viewport-rect:hover {
+            border-color: #00ff66; background: rgba(0, 255, 102, 0.25);
         }
 
         /* Floating Side Zoom Bar on Paper */
@@ -602,7 +630,7 @@
         }
         .mini-preview-zoom-bar button {
             background: transparent; border: none; color: var(--md-sys-color-on-background);
-            width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center;
+            width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center;
             justify-content: center; cursor: pointer; transition: var(--transition-fast);
         }
         .mini-preview-zoom-bar button:hover {
@@ -612,6 +640,24 @@
             font-size: 7.5px; font-weight: 900; color: var(--md-sys-color-primary);
             text-align: center; user-select: none;
         }
+
+        /* 8-Directional Complete Freeform Resizer Handles */
+        .mini-resize-handle {
+            position: absolute; z-index: 45; background: transparent; user-select: none;
+        }
+        .mini-resize-handle.handle-nw { top: 0; left: 0; width: 12px; height: 12px; cursor: nwse-resize; }
+        .mini-resize-handle.handle-ne { top: 0; right: 0; width: 12px; height: 12px; cursor: nesw-resize; }
+        .mini-resize-handle.handle-sw { bottom: 0; left: 0; width: 12px; height: 12px; cursor: nesw-resize; }
+        .mini-resize-handle.handle-se { 
+            bottom: 0; right: 0; width: 16px; height: 16px; cursor: nwse-resize; 
+            display: flex; align-items: flex-end; justify-content: flex-end;
+            color: var(--md-sys-color-primary); padding: 1px; opacity: 0.85;
+        }
+        .mini-resize-handle.handle-se:hover { opacity: 1; transform: scale(1.1); }
+        .mini-resize-handle.handle-n { top: 0; left: 12px; right: 12px; height: 6px; cursor: ns-resize; }
+        .mini-resize-handle.handle-s { bottom: 0; left: 12px; right: 12px; height: 6px; cursor: ns-resize; }
+        .mini-resize-handle.handle-w { top: 12px; bottom: 12px; left: 0; width: 6px; cursor: ew-resize; }
+        .mini-resize-handle.handle-e { top: 12px; bottom: 12px; right: 0; width: 6px; cursor: ew-resize; }
 
         /* Pomodoro Timer */
         .pomodoro-widget {
@@ -834,6 +880,45 @@
             transition: transform 0.22s var(--md-sys-motion-bounce), opacity 0.22s;
         }
         #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+        /* Floating Text Selection Quick Highlighter Bar */
+        .floating-text-toolbar {
+            position: fixed; z-index: 15000;
+            display: none; align-items: center;
+            animation: fadeInScale 0.18s cubic-bezier(0.1, 0.9, 0.2, 1);
+        }
+        @keyframes fadeInScale {
+            from { opacity: 0; transform: translateY(6px) scale(0.96); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .floating-pill-menu {
+            background: var(--md-sys-color-surface-container-high);
+            border: 1.5px solid var(--md-sys-color-outline);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.5), 0 0 15px var(--glass-border-glow);
+            border-radius: 50px; padding: 5px 10px;
+            display: flex; align-items: center; gap: 7px;
+            backdrop-filter: blur(16px);
+        }
+        .floating-pill-menu .color-btn {
+            width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,0.4);
+            cursor: pointer; transition: transform 0.15s ease;
+        }
+        .floating-pill-menu .color-btn:hover { transform: scale(1.25); }
+        .floating-pill-menu .divider { width: 1px; height: 18px; background: var(--md-sys-color-outline-variant); margin: 0 2px; }
+        .floating-pill-menu .action-btn {
+            background: transparent; border: none; color: var(--md-sys-color-on-background);
+            width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            cursor: pointer; transition: background 0.15s ease, transform 0.15s ease;
+        }
+        .floating-pill-menu .action-btn:hover {
+            background: var(--md-sys-color-primary-container); color: var(--md-sys-color-primary); transform: scale(1.12);
+        }
+        .floating-pill-menu .action-btn span { font-size: 16px; }
+
+        /* Rough Pad toolbar */
+        .rough-tools { display: flex; gap: 6px; align-items: center; }
+        .rough-tool-btn { background: var(--md-sys-color-surface); border: 1px solid var(--md-sys-color-outline-variant); color: var(--md-sys-color-on-background); border-radius: 6px; padding: 2px 6px; font-size: 11px; cursor: pointer; display: flex; align-items: center; gap: 3px; font-weight: 700; }
+        .rough-tool-btn:hover { background: var(--md-sys-color-primary-container); color: var(--md-sys-color-primary); }
     </style>
 </head>
 <body>
@@ -846,10 +931,10 @@
                 <span>Adarsh's PDF Viewer</span>
             </div>
             <div class="tabs">
-                <div class="tab active" onmouseenter="switchTab('home')">Home</div>
-                <div class="tab insert-tab" onmouseenter="switchTab('insert')">Insert</div>
-                <div class="tab comment-tab" onmouseenter="switchTab('comment')">Comment</div>
-                <div class="tab neet-tab" onmouseenter="switchTab('tools')">Tools</div>
+                <div class="tab active" data-tab="home" onmouseenter="switchTab('home', this)" onclick="switchTab('home', this)">Home</div>
+                <div class="tab insert-tab" data-tab="insert" onmouseenter="switchTab('insert', this)" onclick="switchTab('insert', this)">Insert</div>
+                <div class="tab comment-tab" data-tab="comment" onmouseenter="switchTab('comment', this)" onclick="switchTab('comment', this)">Comment</div>
+                <div class="tab neet-tab" data-tab="tools" onmouseenter="switchTab('tools', this)" onclick="switchTab('tools', this)">Tools</div>
             </div>
             
             <button class="tool-btn" style="width:38px; height:38px;" onclick="toggleSettings(true)" title="Customization & Settings">
@@ -909,6 +994,20 @@
                     <button class="tool-btn" style="width:32px; height:32px;" onclick="zoomIn()"><span class="material-symbols-rounded" style="font-size:17px;">zoom_in</span></button>
                 </div>
 
+                <div style="width:1px; height:26px; background:var(--md-sys-color-outline-variant); margin:0 4px;"></div>
+
+                <!-- ADJUST WIDTH & ADJUST HEIGHT (LENGTH) -->
+                <button class="tool-btn" onclick="adjustPdfWidth()" title="Adjust Width: Match PDF Width directly to Screen/Laptop Width">
+                    <span class="material-symbols-rounded" style="color:var(--md-sys-color-primary);">fit_screen</span>
+                    <span class="label">Adjust Width</span>
+                </button>
+                <button class="tool-btn" onclick="adjustPdfHeight()" title="Adjust Height: Match PDF Height directly to Screen/Laptop Height">
+                    <span class="material-symbols-rounded" style="color:var(--md-sys-color-secondary);">height</span>
+                    <span class="label">Adjust Height</span>
+                </button>
+
+                <div style="width:1px; height:26px; background:var(--md-sys-color-outline-variant); margin:0 4px;"></div>
+
                 <button class="tool-btn" onclick="rotatePage()"><span class="material-symbols-rounded">rotate_right</span><span class="label">Rotate</span></button>
             </div>
 
@@ -930,10 +1029,11 @@
                     <div class="sub-menu" id="shapeSubMenu" onmouseenter="clearTimeout(shapeTimer)" onmouseleave="closeShapeMenuDelayed()">
                         <span class="material-symbols-rounded" onclick="setMode('shape_arrow', this.parentElement.parentElement)" title="Arrow">east</span>
                         <span class="material-symbols-rounded" onclick="setMode('shape_line', this.parentElement.parentElement)" title="Line">horizontal_rule</span>
-                        <span class="material-symbols-rounded" onclick="setMode('shape_pentagon', this.parentElement.parentElement)" title="Pentagon">pentagon</span>
+                        <span class="material-symbols-rounded" onclick="setMode('shape_triangle', this.parentElement.parentElement)" title="Triangle">change_history</span>
                         <span class="material-symbols-rounded" onclick="setMode('shape_rect', this.parentElement.parentElement)" title="Rectangle">rectangle</span>
                         <span class="material-symbols-rounded" onclick="setMode('shape_round_rect', this.parentElement.parentElement)" title="Rounded Rect">crop_square</span>
                         <span class="material-symbols-rounded" onclick="setMode('shape_circle', this.parentElement.parentElement)" title="Circle">radio_button_unchecked</span>
+                        <span class="material-symbols-rounded" onclick="setMode('shape_pentagon', this.parentElement.parentElement)" title="Pentagon">pentagon</span>
                     </div>
                 </button>
             </div>
@@ -956,7 +1056,7 @@
                 <button class="tool-btn" onclick="showToast('💡 Select text directly to highlight!')"><span class="material-symbols-rounded" style="color:#ffbe76;">format_ink_highlighter</span><span class="label">Highlight Text</span></button>
                 <button class="tool-btn" onclick="addCallOutPrompt()"><span class="material-symbols-rounded" style="color:#686de0;">speaker_notes</span><span class="label">Call Out</span></button>
                 <button class="tool-btn" onclick="setMode('remove_area', this)"><span class="material-symbols-rounded" style="color:#ff7979;">ink_eraser</span><span class="label">Remove Area</span></button>
-                <button class="tool-btn" onclick="addStickyNote()"><span class="material-symbols-rounded" style="color:#f6b93b;">notes</span><span class="label">Notes</span></button>
+                <button class="tool-btn" onclick="addStickyNote()" title="Sticky Note (Shortcut: Alt+S)"><span class="material-symbols-rounded" style="color:#f6b93b;">notes</span><span class="label">Notes</span></button>
                 <button class="tool-btn" onclick="toggleRoughPad()"><span class="material-symbols-rounded" style="color:#51606f;">draw</span><span class="label">Rough Pad</span></button>
             </div>
 
@@ -969,9 +1069,9 @@
                 
                 <div style="width:1px; height:26px; background:var(--md-sys-color-outline-variant); margin:0 4px;"></div>
                 
-                <button class="tool-btn" onclick="setNeetBoxMode('DPP Question', this)"><span class="material-symbols-rounded" style="color:#e84118;">assignment</span><span class="label">DPP Box</span></button>
-                <button class="tool-btn" onclick="setNeetBoxMode('Revision Question', this)"><span class="material-symbols-rounded" style="color:#27ae60;">auto_stories</span><span class="label">Rev Box</span></button>
-                <button class="tool-btn" onclick="setNeetBoxMode('Conceptual Question', this)"><span class="material-symbols-rounded" style="color:#2980b9;">psychology</span><span class="label">Concept</span></button>
+                <button class="tool-btn" id="btnDppBox" onclick="setNeetBoxMode('DPP Question', this)" title="DPP Box (Shortcut: Alt+D)"><span class="material-symbols-rounded" style="color:#e84118;">assignment</span><span class="label">DPP Box</span></button>
+                <button class="tool-btn" id="btnRevBox" onclick="setNeetBoxMode('Revision Question', this)" title="Revision Box (Shortcut: Alt+R)"><span class="material-symbols-rounded" style="color:#27ae60;">auto_stories</span><span class="label">Rev Box</span></button>
+                <button class="tool-btn" id="btnConceptBox" onclick="setNeetBoxMode('Conceptual Question', this)" title="Conceptual Box (Shortcut: Alt+C)"><span class="material-symbols-rounded" style="color:#2980b9;">psychology</span><span class="label">Concept</span></button>
                 
                 <div style="display:flex; flex-direction:column; gap:2px; margin-left: 4px;">
                     <div class="color-picker-group">
@@ -1033,32 +1133,48 @@
 
     <!-- FLOATING RESIZABLE MINI PREVIEW WIDGET (UNCONSTRAINED COMPACT SIZE) -->
     <div class="mini-preview-widget" id="miniPreviewWidget">
+        <!-- 8-Directional Resizing Handles -->
+        <div class="mini-resize-handle handle-nw" data-dir="nw"></div>
+        <div class="mini-resize-handle handle-ne" data-dir="ne"></div>
+        <div class="mini-resize-handle handle-sw" data-dir="sw"></div>
+        <div class="mini-resize-handle handle-se" data-dir="se" id="miniPreviewResizer" title="Drag to Resize Mini Preview">
+            <span class="material-symbols-rounded" style="font-size:14px; opacity:0.8;">signal_cellular_0_bar</span>
+        </div>
+        <div class="mini-resize-handle handle-n" data-dir="n"></div>
+        <div class="mini-resize-handle handle-s" data-dir="s"></div>
+        <div class="mini-resize-handle handle-w" data-dir="w"></div>
+        <div class="mini-resize-handle handle-e" data-dir="e"></div>
+
         <div class="mini-preview-header" id="miniPreviewHeader">
             <div style="display:flex; align-items:center; gap:4px;">
                 <span class="material-symbols-rounded" style="font-size:14px; color:var(--md-sys-color-primary);">preview</span>
                 <span id="miniPreviewTitle" style="font-size:10.5px; font-weight:800; white-space:nowrap;">P. 1</span>
             </div>
             <div style="display:flex; align-items:center; gap:3px;">
-                <button class="mini-nav-btn" onclick="prevMiniPreviewPage()" title="Previous Page"><span class="material-symbols-rounded" style="font-size:14px;">chevron_left</span></button>
-                <select id="miniPreviewPageSelect" onchange="renderMiniPreviewPage(parseInt(this.value))" style="font-size:10px; padding:1px 4px; border-radius:4px; background:var(--md-sys-color-surface-container); color:var(--md-sys-color-on-background); border:1px solid var(--md-sys-color-outline); outline:none; cursor:pointer;">
+                <button class="mini-nav-btn" onclick="prevMiniPreviewPage()" title="Previous Page (View any page)"><span class="material-symbols-rounded" style="font-size:14px;">chevron_left</span></button>
+                <select id="miniPreviewPageSelect" onchange="renderMiniPreviewPage(parseInt(this.value))" style="font-size:10px; padding:1px 4px; border-radius:4px; background:var(--md-sys-color-surface-container); color:var(--md-sys-color-on-background); border:1px solid var(--md-sys-color-outline); outline:none; cursor:pointer;" title="Select any Page to inspect independently">
                     <option value="1">1</option>
                 </select>
-                <button class="mini-nav-btn" onclick="nextMiniPreviewPage()" title="Next Page"><span class="material-symbols-rounded" style="font-size:14px;">chevron_right</span></button>
+                <button class="mini-nav-btn" onclick="nextMiniPreviewPage()" title="Next Page (View any page)"><span class="material-symbols-rounded" style="font-size:14px;">chevron_right</span></button>
+                <button id="btnMiniSyncLock" class="mini-nav-btn" onclick="toggleMiniSyncLock()" title="Auto-Follow Workspace Page (Lock/Unlock)"><span class="material-symbols-rounded" id="miniSyncIcon" style="font-size:13px;">lock_open</span></button>
                 <button onclick="gotoMiniPreviewPage()" style="background:var(--md-sys-color-primary); color:var(--md-sys-color-on-primary); border:none; padding:2px 6px; border-radius:4px; font-weight:800; font-size:10px; cursor:pointer;" title="Jump Main Workspace to this Page">Go</button>
-                <button class="mini-nav-btn" onclick="hideMiniPreview()" title="Hide Mini Preview (Click Mini Preview in Tools to bring back)"><span class="material-symbols-rounded" style="font-size:14px;">visibility_off</span></button>
+                <button class="mini-nav-btn" onclick="hideMiniPreview()" title="Hide Mini Preview"><span class="material-symbols-rounded" style="font-size:14px;">visibility_off</span></button>
                 <span class="material-symbols-rounded" style="cursor:pointer; font-size:16px; color:var(--md-sys-color-on-background); margin-left:2px;" onclick="closeMiniPreview()" title="Close">close</span>
             </div>
         </div>
         <div class="mini-preview-body" id="miniPreviewBody">
-            <div class="mini-preview-canvas-wrap" id="miniPreviewCanvasWrap">
+            <div class="mini-preview-canvas-wrap" id="miniPreviewCanvasWrap" onclick="handleMiniPreviewCanvasClick(event)">
                 <canvas class="mini-preview-canvas" id="miniPreviewCanvas"></canvas>
+                <div class="mini-preview-viewport-rect" id="miniPreviewViewportRect" title="Active Viewport Indicator (Drag or Click to navigate)"></div>
             </div>
-            <!-- Floating Side Zoom Controls -->
+            <!-- Floating Side Zoom & View Controls -->
             <div class="mini-preview-zoom-bar">
                 <button onclick="zoomInMiniPreview()" title="Zoom In (+)"><span class="material-symbols-rounded" style="font-size:15px;">add</span></button>
                 <span id="miniPreviewZoomBadge" class="mini-zoom-val">100%</span>
                 <button onclick="zoomOutMiniPreview()" title="Zoom Out (-)"><span class="material-symbols-rounded" style="font-size:15px;">remove</span></button>
-                <button onclick="resetMiniPreviewZoom()" title="Reset Fit"><span class="material-symbols-rounded" style="font-size:13px;">restart_alt</span></button>
+                <button onclick="resetMiniPreviewZoom()" title="Reset Full Page Fit"><span class="material-symbols-rounded" style="font-size:13px;">restart_alt</span></button>
+                <button onclick="fitMiniPreviewHalf('top')" title="Inspect Top Half (Page Header/Questions)"><span class="material-symbols-rounded" style="font-size:13px;">vertical_align_top</span></button>
+                <button onclick="fitMiniPreviewHalf('bottom')" title="Inspect Bottom Half (Answers/Footers)"><span class="material-symbols-rounded" style="font-size:13px;">vertical_align_bottom</span></button>
             </div>
         </div>
     </div>
@@ -1105,10 +1221,39 @@
     <!-- Rough Pad -->
     <div class="rough-pad" id="roughPad">
         <div class="rough-header" id="roughHeader">
-            <span><span class="material-symbols-rounded" style="font-size:15px;">draw</span> Rough Pad</span>
-            <span class="material-symbols-rounded" style="cursor:pointer;" onclick="toggleRoughPad()">close</span>
+            <div style="display:flex; align-items:center; gap:6px;">
+                <span class="material-symbols-rounded" style="font-size:16px;">draw</span>
+                <span>Rough Pad</span>
+            </div>
+            <div class="rough-tools">
+                <input type="color" id="roughColorPicker" value="#111111" onchange="rColor=this.value; rIsEraser=false;" title="Pen Color" style="width:18px; height:18px; border:none; border-radius:50%; cursor:pointer;">
+                <button class="rough-tool-btn" onclick="rIsEraser=!rIsEraser; this.style.color=rIsEraser?'var(--md-sys-color-primary)':'inherit';" title="Toggle Eraser">
+                    <span class="material-symbols-rounded" style="font-size:14px;">ink_eraser</span> Eraser
+                </button>
+                <button class="rough-tool-btn" onclick="clearRoughPad()" title="Clear Scratchpad">
+                    <span class="material-symbols-rounded" style="font-size:14px;">delete_sweep</span> Clear
+                </button>
+                <button class="rough-tool-btn" onclick="downloadRoughPad()" title="Save Image">
+                    <span class="material-symbols-rounded" style="font-size:14px;">download</span>
+                </button>
+                <span class="material-symbols-rounded" style="cursor:pointer; font-size:18px; margin-left:4px;" onclick="toggleRoughPad()">close</span>
+            </div>
         </div>
         <canvas class="rough-canvas" id="roughCanvas"></canvas>
+    </div>
+
+    <!-- Floating Text Selection Quick Highlighter Bar -->
+    <div id="textSelectToolbar" class="floating-text-toolbar">
+        <div class="floating-pill-menu">
+            <button onclick="highlightSelectedText('rgba(255, 235, 59, 0.45)', '#ffeb3b')" title="Yellow Highlight" class="color-btn" style="background:#ffeb3b;"></button>
+            <button onclick="highlightSelectedText('rgba(0, 230, 118, 0.45)', '#00e676')" title="Green Highlight" class="color-btn" style="background:#00e676;"></button>
+            <button onclick="highlightSelectedText('rgba(0, 176, 255, 0.45)', '#00b0ff')" title="Blue Highlight" class="color-btn" style="background:#00b0ff;"></button>
+            <button onclick="highlightSelectedText('rgba(255, 64, 129, 0.45)', '#ff4081')" title="Pink Highlight" class="color-btn" style="background:#ff4081;"></button>
+            <div class="divider"></div>
+            <button onclick="copySelectedText()" title="Copy Text" class="action-btn"><span class="material-symbols-rounded">content_copy</span></button>
+            <button onclick="speakSelectedText()" title="Speak / Read Aloud" class="action-btn"><span class="material-symbols-rounded">volume_up</span></button>
+            <button onclick="createNoteFromSelection()" title="Create Sticky Note" class="action-btn"><span class="material-symbols-rounded">note_add</span></button>
+        </div>
     </div>
 
     <!-- Scientific M3 Calculator -->
@@ -1187,6 +1332,14 @@
                 <input type="checkbox" class="m3-checkbox" id="blur-mode-toggle">
             </div>
 
+            <div class="settings-row" id="hide-bottom-nav-row">
+                <div class="settings-label">
+                    <span>Hide Bottom Page Navigation Tab</span>
+                    <span>Hide floating "Prev / Page X of Y / Next" bar at the bottom</span>
+                </div>
+                <input type="checkbox" class="m3-checkbox" id="hide-bottom-nav-toggle">
+            </div>
+
             <div class="settings-row">
                 <div class="settings-label">
                     <span>Appearance Mode</span>
@@ -1252,9 +1405,11 @@
     <script>
         /* --- RELOAD CONFIRMATION PROMPT --- */
         window.addEventListener('beforeunload', (e) => {
-            e.preventDefault();
-            e.returnValue = "Are you sure you want to reload? Your workspace and annotations will be lost.";
-            return e.returnValue;
+            if (pdfDoc && (Object.keys(pageCanvasStates).length > 0 || Object.keys(pageAnnotationsStore).length > 0)) {
+                e.preventDefault();
+                e.returnValue = "Are you sure you want to reload? Any unsaved edits will be lost.";
+                return e.returnValue;
+            }
         });
 
         /* --- 1. LOCALSTORAGE STATE & SETTINGS SYSTEM --- */
@@ -1262,6 +1417,7 @@
             mode: localStorage.getItem('pdf_mode') || 'dark',
             pureDark: localStorage.getItem('pdf_puredark') === 'true',
             blurMode: localStorage.getItem('pdf_blur_mode') === 'true',
+            hideBottomNav: localStorage.getItem('pdf_hide_bottom_nav') === 'true',
             customColor: localStorage.getItem('pdf_custom_color') || '#00FF66',
             font: localStorage.getItem('pdf_font') || "'Google Sans Flex', sans-serif"
         };
@@ -1291,6 +1447,13 @@
             
             pureDarkRow.style.display = (AppState.mode === 'dark') ? 'flex' : 'none';
 
+            // Toggle bottom nav bar visibility
+            if (AppState.hideBottomNav) {
+                document.body.classList.add('hide-bottom-nav');
+            } else {
+                document.body.classList.remove('hide-bottom-nav');
+            }
+
             let activeAccent = AppState.customColor;
             document.documentElement.style.setProperty('--md-sys-color-primary', activeAccent);
             document.documentElement.style.setProperty('--md-sys-color-primary-container', hexToRgba(activeAccent, 0.25));
@@ -1308,6 +1471,7 @@
             localStorage.setItem('pdf_mode', AppState.mode);
             localStorage.setItem('pdf_puredark', AppState.pureDark);
             localStorage.setItem('pdf_blur_mode', AppState.blurMode);
+            localStorage.setItem('pdf_hide_bottom_nav', AppState.hideBottomNav);
             localStorage.setItem('pdf_custom_color', AppState.customColor);
             localStorage.setItem('pdf_font', AppState.font);
 
@@ -1317,6 +1481,7 @@
             document.getElementById('font-select').value = AppState.font;
             document.getElementById('pure-dark-toggle').checked = AppState.pureDark;
             document.getElementById('blur-mode-toggle').checked = AppState.blurMode;
+            document.getElementById('hide-bottom-nav-toggle').checked = AppState.hideBottomNav;
             document.getElementById('custom-ui-color-picker').value = AppState.customColor;
         }
         applySettings();
@@ -1334,6 +1499,11 @@
             AppState.blurMode = e.target.checked;
             applySettings();
             showToast(AppState.blurMode ? "Ultra Blurry Glass ON" : "Normal Glass ON");
+        });
+        document.getElementById('hide-bottom-nav-toggle').addEventListener('change', (e) => {
+            AppState.hideBottomNav = e.target.checked;
+            applySettings();
+            showToast(AppState.hideBottomNav ? "Bottom Page Tab Hidden" : "Bottom Page Tab Shown");
         });
         document.querySelectorAll('#mode-segmented .segmented-btn').forEach(btn => {
             btn.addEventListener('click', () => {
@@ -1587,7 +1757,17 @@
                         document.getElementById('pageIndicator').innerText = `Page ${pageNum} of ${pdfDoc.numPages}`;
                         
                         if (isMiniPreviewModeActive && document.getElementById('miniPreviewWidget').style.display !== 'none') {
-                            renderMiniPreviewPage(pageNum);
+                            if (isMiniPreviewSyncLocked) {
+                                renderMiniPreviewPage(pageNum);
+                            } else {
+                                // If viewing current page, update the viewport indicator
+                                if (currentMiniPreviewPage === pageNum) {
+                                    pdfDoc.getPage(pageNum).then(pg => {
+                                        const unscaled = pg.getViewport({ scale: 1.0 });
+                                        updateMiniPreviewViewportRect(pageNum, unscaled, 1.0);
+                                    });
+                                }
+                            }
                         }
                     }
                 });
@@ -1605,6 +1785,19 @@
             // Immediate render for Page 1 & nearby pages
             renderSinglePageLazy(pageNum);
             if(pageNum + 1 <= pdfDoc.numPages) renderSinglePageLazy(pageNum + 1);
+
+            // Live viewport box tracking on workspace scroll
+            let miniScrollRaf = null;
+            workspaceEl.addEventListener('scroll', () => {
+                if (isMiniPreviewModeActive && document.getElementById('miniPreviewWidget') && document.getElementById('miniPreviewWidget').style.display !== 'none') {
+                    if (!miniScrollRaf) {
+                        miniScrollRaf = requestAnimationFrame(() => {
+                            miniScrollRaf = null;
+                            syncMiniPreviewOnWorkspaceScroll();
+                        });
+                    }
+                }
+            }, { passive: true });
         }
 
         async function renderSinglePageLazy(num) {
@@ -1737,29 +1930,31 @@
 
             try {
                 saveAllActiveCanvasStates();
-                const baseName = originalFileName.replace(/\.pdf$/i, '');
+                const baseName = (originalFileName || 'PDF_Export').replace(/\.pdf$/i, '');
                 
                 for(let i = 1; i <= pdfDoc.numPages; i++) {
                     document.getElementById('loadingMsg').innerText = `Exporting Page ${i} of ${pdfDoc.numPages}...`;
                     await renderSinglePageLazy(i);
                     let wrapper = document.getElementById(`pdfWrapper-${i}`);
+                    if (!wrapper) continue;
                     
                     document.querySelectorAll('.is-selected').forEach(el => el.classList.remove('is-selected'));
                     wrapper.classList.add('is-exporting');
 
-                    const canvas = await html2canvas(wrapper, { 
-                        scale: 2.2, 
-                        useCORS: true, 
-                        allowTaint: true,
-                        logging: false,
-                        backgroundColor: (currentActiveThemeMode === 'warm') ? '#e8d4a0' : ((currentActiveThemeMode === 'oled') ? '#121212' : '#ffffff')
-                    });
-                    
-                    wrapper.classList.remove('is-exporting');
-
-                    const dataUrl = canvas.toDataURL('image/png');
-                    const base64Data = dataUrl.replace(/^data:image\/png;base64,/, "");
-                    zip.file(`${baseName}_Page_${i}.png`, base64Data, { base64: true });
+                    try {
+                        const canvas = await html2canvas(wrapper, { 
+                            scale: 2.0, 
+                            useCORS: true, 
+                            allowTaint: true,
+                            logging: false,
+                            backgroundColor: (currentActiveThemeMode === 'warm') ? '#e8d4a0' : ((currentActiveThemeMode === 'oled') ? '#121212' : '#ffffff')
+                        });
+                        const dataUrl = canvas.toDataURL('image/png');
+                        const base64Data = dataUrl.replace(/^data:image\/png;base64,/, "");
+                        zip.file(`${baseName}_Page_${i}.png`, base64Data, { base64: true });
+                    } finally {
+                        wrapper.classList.remove('is-exporting');
+                    }
                 }
 
                 document.getElementById('loadingMsg').innerText = "Generating ZIP file...";
@@ -1774,40 +1969,51 @@
                 console.error(err);
                 alert("Error exporting PNGs: " + err.message);
             } finally {
+                document.querySelectorAll('.is-exporting').forEach(w => w.classList.remove('is-exporting'));
                 document.getElementById('loadingOverlay').style.display = 'none';
             }
         }
 
         async function saveRealHDPDF() {
-            if(!pdfDoc) return;
+            if(!pdfDoc) {
+                showToast("⚠️ Please open a PDF first!");
+                return;
+            }
             document.getElementById('loadingMsg').innerText = "Saving HD PDF with All Edits...";
             document.getElementById('loadingOverlay').style.display = 'flex';
             
             setTimeout(async () => {
                 try {
-                    const { jsPDF } = window.jspdf; 
+                    const jsPDFConstructor = (window.jspdf && window.jspdf.jsPDF) ? window.jspdf.jsPDF : window.jsPDF;
+                    if (!jsPDFConstructor) {
+                        throw new Error("jsPDF library not loaded.");
+                    }
                     let pdf = null;
                     saveAllActiveCanvasStates();
 
-                    for(let i=1; i<=pdfDoc.numPages; i++) {
+                    for(let i = 1; i <= pdfDoc.numPages; i++) {
                         document.getElementById('loadingMsg').innerText = `Baking & Saving Page ${i} of ${pdfDoc.numPages}...`;
                         await renderSinglePageLazy(i);
                         let wrapper = document.getElementById(`pdfWrapper-${i}`);
+                        if (!wrapper) continue;
                         
                         document.querySelectorAll('.is-selected').forEach(el => el.classList.remove('is-selected'));
                         wrapper.classList.add('is-exporting');
                         
-                        const canvas = await html2canvas(wrapper, { 
-                            scale: 2.5, 
-                            useCORS: true, 
-                            allowTaint: true,
-                            logging: false,
-                            backgroundColor: (currentActiveThemeMode === 'warm') ? '#e8d4a0' : ((currentActiveThemeMode === 'oled') ? '#121212' : '#ffffff')
-                        });
+                        let canvas;
+                        try {
+                            canvas = await html2canvas(wrapper, { 
+                                scale: 2.0, 
+                                useCORS: true, 
+                                allowTaint: true,
+                                logging: false,
+                                backgroundColor: (currentActiveThemeMode === 'warm') ? '#e8d4a0' : ((currentActiveThemeMode === 'oled') ? '#121212' : '#ffffff')
+                            });
+                        } finally {
+                            wrapper.classList.remove('is-exporting');
+                        }
                         
-                        wrapper.classList.remove('is-exporting');
-                        const imgData = canvas.toDataURL('image/jpeg', 0.96);
-                        
+                        const imgData = canvas.toDataURL('image/jpeg', 0.95);
                         const page = await pdfDoc.getPage(i);
                         const nativeViewport = page.getViewport({ scale: 1.0 });
                         const ptWidth = nativeViewport.width;
@@ -1815,7 +2021,7 @@
                         const orientation = ptWidth > ptHeight ? 'landscape' : 'portrait';
 
                         if(i === 1) { 
-                            pdf = new jsPDF({ 
+                            pdf = new jsPDFConstructor({ 
                                 orientation: orientation, 
                                 unit: 'pt', 
                                 format: [ptWidth, ptHeight],
@@ -1827,15 +2033,18 @@
                         pdf.addImage(imgData, 'JPEG', 0, 0, ptWidth, ptHeight, undefined, 'FAST');
                     }
 
-                    pdf.save(originalFileName); 
+                    const outName = (originalFileName || 'Document.pdf').endsWith('.pdf') ? originalFileName : `${originalFileName}.pdf`;
+                    pdf.save(outName); 
                     document.getElementById('loadingOverlay').style.display = 'none';
                     showToast("✅ PDF with All Drawings & Edits Saved Perfectly!");
                 } catch(e) {
                     console.error(e); 
                     alert("Error saving PDF: " + e.message);
+                } finally {
+                    document.querySelectorAll('.is-exporting').forEach(w => w.classList.remove('is-exporting'));
                     document.getElementById('loadingOverlay').style.display = 'none';
                 }
-            }, 300);
+            }, 250);
         }
 
         /* --- 6. LIVE ZOOM SCALER & NAVIGATION --- */
@@ -1868,6 +2077,59 @@
             saveAllActiveCanvasStates();
             initSeamlessDocument();
         }
+
+        async function adjustPdfWidth() {
+            if (!pdfDoc) {
+                showToast("Please open a PDF first!");
+                return;
+            }
+            try {
+                const page = await pdfDoc.getPage(pageNum || 1);
+                const unscaled = page.getViewport({ scale: 1.0 });
+                const workspaceEl = document.getElementById('workspace');
+                const availableW = Math.max(200, (workspaceEl ? workspaceEl.clientWidth : window.innerWidth) - 20);
+                
+                let targetScale = availableW / unscaled.width;
+                targetScale = Math.max(0.4, Math.min(3.5, parseFloat(targetScale.toFixed(2))));
+                
+                customScale = targetScale;
+                const slider = document.getElementById('zoomSlider');
+                if (slider) slider.value = customScale;
+                updateZoomPercentDisplay(customScale);
+                saveAllActiveCanvasStates();
+                await initSeamlessDocument();
+                showToast(`↔️ Adjust Width: PDF Matched to Screen Width (${Math.round(customScale * 100)}%)`);
+            } catch(e) {
+                console.error("Adjust width failed:", e);
+            }
+        }
+
+        async function adjustPdfHeight() {
+            if (!pdfDoc) {
+                showToast("Please open a PDF first!");
+                return;
+            }
+            try {
+                const page = await pdfDoc.getPage(pageNum || 1);
+                const unscaled = page.getViewport({ scale: 1.0 });
+                const workspaceEl = document.getElementById('workspace');
+                const availableH = Math.max(200, (workspaceEl ? workspaceEl.clientHeight : (window.innerHeight - 100)) - 32);
+                
+                let targetScale = availableH / unscaled.height;
+                targetScale = Math.max(0.4, Math.min(3.5, parseFloat(targetScale.toFixed(2))));
+                
+                customScale = targetScale;
+                const slider = document.getElementById('zoomSlider');
+                if (slider) slider.value = customScale;
+                updateZoomPercentDisplay(customScale);
+                saveAllActiveCanvasStates();
+                await initSeamlessDocument();
+                showToast(`↕️ Adjust Height: PDF Matched to Screen Height (${Math.round(customScale * 100)}%)`);
+            } catch(e) {
+                console.error("Adjust height failed:", e);
+            }
+        }
+
         function rotatePage() { 
             document.querySelectorAll('.pdf-canvas').forEach(cvs => cvs.style.transform = `rotate(90deg)`); 
         }
@@ -1934,6 +2196,43 @@
                 }
             }
 
+            // ALT KEY TOOL SHORTCUTS (ALT+C, ALT+D, ALT+R, ALT+S)
+            if (e.altKey && !isTyping) {
+                const k = (e.key || '').toLowerCase();
+                const code = e.code || '';
+                
+                if (k === 'c' || code === 'KeyC') {
+                    e.preventDefault();
+                    switchTab('tools');
+                    const btn = document.getElementById('btnConceptBox') || document.querySelector('button[onclick*="Conceptual Question"]');
+                    setNeetBoxMode('Conceptual Question', btn);
+                    showToast("🧠 Conceptual Box Mode Active (Alt+C)");
+                    return;
+                }
+                if (k === 'd' || code === 'KeyD') {
+                    e.preventDefault();
+                    switchTab('tools');
+                    const btn = document.getElementById('btnDppBox') || document.querySelector('button[onclick*="DPP Question"]');
+                    setNeetBoxMode('DPP Question', btn);
+                    showToast("📝 DPP Box Mode Active (Alt+D)");
+                    return;
+                }
+                if (k === 'r' || code === 'KeyR') {
+                    e.preventDefault();
+                    switchTab('tools');
+                    const btn = document.getElementById('btnRevBox') || document.querySelector('button[onclick*="Revision Question"]');
+                    setNeetBoxMode('Revision Question', btn);
+                    showToast("📖 Revision Box Mode Active (Alt+R)");
+                    return;
+                }
+                if (k === 's' || code === 'KeyS') {
+                    e.preventDefault();
+                    switchTab('comment');
+                    addStickyNote();
+                    return;
+                }
+            }
+
             if (!isTyping) {
                 if (e.code === 'Space') {
                     e.preventDefault();
@@ -1968,10 +2267,16 @@
             }
         }
 
-        function switchTab(tabId) { 
-            document.querySelectorAll('.tab').forEach(el => el.classList.remove('active')); 
-            event.target.classList.add('active'); 
-            document.querySelectorAll('.toolbar-group').forEach(el => el.classList.remove('active')); 
+        function switchTab(tabId, el) { 
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active')); 
+            if (el && el.classList) {
+                el.classList.add('active');
+            } else {
+                const targetTab = document.querySelector(`.tab[data-tab="${tabId}"]`) || 
+                                  Array.from(document.querySelectorAll('.tab')).find(t => t.textContent.toLowerCase().trim() === tabId.toLowerCase());
+                if (targetTab) targetTab.classList.add('active');
+            }
+            document.querySelectorAll('.toolbar-group').forEach(tb => tb.classList.remove('active')); 
             const targetTb = document.getElementById('tb-' + tabId);
             if (targetTb) targetTb.classList.add('active'); 
         }
@@ -2039,21 +2344,149 @@
         document.getElementById('roughHeader').addEventListener('pointerdown', (e) => dragContainer(e, document.getElementById('roughPad')));
         document.getElementById('miniPreviewHeader').addEventListener('pointerdown', (e) => dragContainer(e, document.getElementById('miniPreviewWidget')));
 
-        /* --- 9. INDEPENDENT MINI PREVIEW MODE (COMPACT & HIDE CAPABLE) --- */
+        /* --- 9. ENHANCED MULTI-EDGE RESIZABLE MINI PREVIEW & PAGE INSPECTION ENGINE --- */
         let isMiniPreviewModeActive = false;
         let currentMiniPreviewPage = 1;
         let miniPreviewZoomLevel = 1.0;
+        let isMiniPreviewSyncLocked = false;
+        let miniPreviewResizeObserver = null;
+        let activeMiniRenderTask = null;
+
+        function initMiniPreviewEngine() {
+            const widget = document.getElementById('miniPreviewWidget');
+            if (!widget) return;
+
+            // 8-Directional Resizer Handler
+            const handles = widget.querySelectorAll('.mini-resize-handle');
+            handles.forEach(handle => {
+                handle.addEventListener('pointerdown', (e) => {
+                    e.stopPropagation();
+                    e.preventDefault();
+                    const dir = handle.dataset.dir || 'se';
+                    const startX = e.clientX;
+                    const startY = e.clientY;
+                    const startW = widget.offsetWidth;
+                    const startH = widget.offsetHeight;
+                    const startL = widget.offsetLeft;
+                    const startT = widget.offsetTop;
+
+                    function onResizeMove(ev) {
+                        let dx = ev.clientX - startX;
+                        let dy = ev.clientY - startY;
+
+                        let newW = startW;
+                        let newH = startH;
+                        let newL = startL;
+                        let newT = startT;
+
+                        if (dir.includes('e')) {
+                            newW = Math.max(140, startW + dx);
+                        }
+                        if (dir.includes('s')) {
+                            newH = Math.max(140, startH + dy);
+                        }
+                        if (dir.includes('w')) {
+                            newW = Math.max(140, startW - dx);
+                            if (newW > 140) newL = startL + dx;
+                        }
+                        if (dir.includes('n')) {
+                            newH = Math.max(140, startH - dy);
+                            if (newH > 140) newT = startT + dy;
+                        }
+
+                        widget.style.width = newW + 'px';
+                        widget.style.height = newH + 'px';
+                        widget.style.left = newL + 'px';
+                        widget.style.top = newT + 'px';
+                    }
+
+                    function onResizeUp() {
+                        document.removeEventListener('pointermove', onResizeMove);
+                        document.removeEventListener('pointerup', onResizeUp);
+                        renderMiniPreviewPage(currentMiniPreviewPage);
+                    }
+
+                    document.addEventListener('pointermove', onResizeMove);
+                    document.addEventListener('pointerup', onResizeUp);
+                });
+            });
+
+            // Viewport drag support on the minimap
+            const vRect = document.getElementById('miniPreviewViewportRect');
+            if (vRect) {
+                vRect.addEventListener('pointerdown', (e) => {
+                    e.stopPropagation();
+                    e.preventDefault();
+                    const startY = e.clientY;
+                    const startVTop = vRect.offsetTop;
+                    const canvas = document.getElementById('miniPreviewCanvas');
+                    const cH = canvas ? (parseFloat(canvas.style.height) || canvas.height) : 200;
+
+                    function onDragViewport(ev) {
+                        const dY = ev.clientY - startY;
+                        const newVTop = Math.max(0, Math.min(cH - vRect.offsetHeight, startVTop + dY));
+                        vRect.style.top = `${newVTop}px`;
+
+                        const percent = newVTop / (cH || 1);
+                        const targetWrapper = document.getElementById(`pdfWrapper-${currentMiniPreviewPage}`);
+                        const workspaceEl = document.getElementById('workspace');
+                        if (targetWrapper && workspaceEl) {
+                            const targetOffset = targetWrapper.offsetTop - 90 + (percent * targetWrapper.offsetHeight);
+                            workspaceEl.scrollTo({ top: targetOffset, behavior: 'auto' });
+                        }
+                    }
+
+                    function onStopDragViewport() {
+                        document.removeEventListener('pointermove', onDragViewport);
+                        document.removeEventListener('pointerup', onStopDragViewport);
+                    }
+
+                    document.addEventListener('pointermove', onDragViewport);
+                    document.addEventListener('pointerup', onStopDragViewport);
+                });
+            }
+
+            const bodyEl = document.getElementById('miniPreviewBody');
+            if (bodyEl && window.ResizeObserver) {
+                let resizeTimer = null;
+                miniPreviewResizeObserver = new ResizeObserver(() => {
+                    if (isMiniPreviewModeActive && widget.style.display !== 'none') {
+                        if (resizeTimer) clearTimeout(resizeTimer);
+                        resizeTimer = setTimeout(() => {
+                            renderMiniPreviewPage(currentMiniPreviewPage);
+                        }, 60);
+                    }
+                });
+                miniPreviewResizeObserver.observe(widget);
+            }
+        }
+
+        function toggleMiniSyncLock() {
+            isMiniPreviewSyncLocked = !isMiniPreviewSyncLocked;
+            const btn = document.getElementById('btnMiniSyncLock');
+            const icon = document.getElementById('miniSyncIcon');
+            if (isMiniPreviewSyncLocked) {
+                if (btn) btn.classList.add('active-mode');
+                if (icon) icon.innerText = 'lock';
+                showToast("🔒 Mini Preview Locked to Current Main Page");
+                renderMiniPreviewPage(pageNum);
+            } else {
+                if (btn) btn.classList.remove('active-mode');
+                if (icon) icon.innerText = 'lock_open';
+                showToast("🔓 Mini Preview Free Inspection: Browse Any Page Independent of Workspace");
+            }
+        }
 
         function toggleMiniPreviewMode() {
             isMiniPreviewModeActive = !isMiniPreviewModeActive;
             const btn = document.getElementById('btnMiniPreview');
             const widget = document.getElementById('miniPreviewWidget');
             if (isMiniPreviewModeActive) {
-                btn.classList.add('active');
+                if (btn) btn.classList.add('active');
                 openMiniPreview(pageNum);
-                showToast("🔍 Mini Preview Active");
+                showToast("🔍 Mini Preview Active (Resize from any side or inspect any page)");
             } else {
-                btn.classList.remove('active');
+                if (btn) btn.classList.remove('active');
                 widget.style.display = 'none';
                 showToast("Mini Preview Hidden");
             }
@@ -2067,6 +2500,19 @@
                 if (btn) btn.classList.add('active');
             }
             openMiniPreview(pageNum);
+        }
+
+        function updateMiniPreviewSelector() {
+            const sel = document.getElementById('miniPreviewPageSelect');
+            if (!sel || !pdfDoc) return;
+            sel.innerHTML = '';
+            for (let i = 1; i <= pdfDoc.numPages; i++) {
+                const opt = document.createElement('option');
+                opt.value = i;
+                opt.textContent = `Page ${i}`;
+                if (i === currentMiniPreviewPage) opt.selected = true;
+                sel.appendChild(opt);
+            }
         }
 
         function openMiniPreview(targetPage) {
@@ -2083,7 +2529,7 @@
 
         function hideMiniPreview() {
             document.getElementById('miniPreviewWidget').style.display = 'none';
-            showToast("Mini Preview hidden (Tap Mini Preview in Tools to bring back)");
+            showToast("Mini Preview hidden (Tap Mini Preview in Tools to show)");
         }
 
         function closeMiniPreview() {
@@ -2114,34 +2560,177 @@
             }
         }
 
+        function updateMiniPreviewViewportRect(targetNum) {
+            const tNum = targetNum || currentMiniPreviewPage;
+            const vRect = document.getElementById('miniPreviewViewportRect');
+            const targetWrapper = document.getElementById(`pdfWrapper-${tNum}`);
+            const workspaceEl = document.getElementById('workspace');
+            if (!vRect || !targetWrapper || !workspaceEl) {
+                if (vRect) vRect.style.display = 'none';
+                return;
+            }
+
+            const wRect = workspaceEl.getBoundingClientRect();
+            const pRect = targetWrapper.getBoundingClientRect();
+
+            // Calculate vertical overlap between workspace viewport and this page wrapper
+            const visibleTop = Math.max(wRect.top, pRect.top);
+            const visibleBottom = Math.min(wRect.bottom, pRect.bottom);
+            const visibleHeight = Math.max(0, visibleBottom - visibleTop);
+
+            if (visibleHeight <= 0 || pRect.height <= 0) {
+                vRect.style.display = 'none';
+                return;
+            }
+
+            vRect.style.display = 'block';
+            const relYPercent = (visibleTop - pRect.top) / pRect.height;
+            const relHPercent = visibleHeight / pRect.height;
+
+            // Horizontal overlap
+            const visibleLeft = Math.max(wRect.left, pRect.left);
+            const visibleRight = Math.min(wRect.right, pRect.right);
+            const visibleWidth = Math.max(0, visibleRight - visibleLeft);
+            const relXPercent = pRect.width > 0 ? Math.max(0, (visibleLeft - pRect.left) / pRect.width) : 0;
+            const relWPercent = pRect.width > 0 ? Math.min(1, visibleWidth / pRect.width) : 1;
+
+            const canvas = document.getElementById('miniPreviewCanvas');
+            if (!canvas) return;
+
+            const cW = parseFloat(canvas.style.width) || canvas.width;
+            const cH = parseFloat(canvas.style.height) || canvas.height;
+
+            vRect.style.left = `${Math.floor(relXPercent * cW)}px`;
+            vRect.style.width = `${Math.max(10, Math.min(cW, Math.floor(relWPercent * cW)))}px`;
+            vRect.style.top = `${Math.floor(relYPercent * cH)}px`;
+            vRect.style.height = `${Math.max(8, Math.min(cH, Math.floor(relHPercent * cH)))}px`;
+        }
+
+        function syncMiniPreviewOnWorkspaceScroll() {
+            if (!pdfDoc || !isMiniPreviewModeActive) return;
+            const widget = document.getElementById('miniPreviewWidget');
+            if (!widget || widget.style.display === 'none') return;
+
+            const workspaceEl = document.getElementById('workspace');
+            if (!workspaceEl) return;
+
+            // If auto-sync is on (not locked to another page), find which page is in viewport
+            if (!isMiniPreviewSyncLocked) {
+                const wRect = workspaceEl.getBoundingClientRect();
+                const midY = wRect.top + wRect.height * 0.4;
+                let activeVisiblePage = pageNum;
+
+                const wrappers = document.querySelectorAll('.pdf-wrapper');
+                for (let i = 0; i < wrappers.length; i++) {
+                    const wrap = wrappers[i];
+                    const r = wrap.getBoundingClientRect();
+                    if (r.top <= midY && r.bottom >= midY) {
+                        activeVisiblePage = parseInt(wrap.dataset.page) || activeVisiblePage;
+                        break;
+                    }
+                }
+
+                if (activeVisiblePage && activeVisiblePage !== currentMiniPreviewPage) {
+                    currentMiniPreviewPage = activeVisiblePage;
+                    renderMiniPreviewPage(currentMiniPreviewPage);
+                    return;
+                }
+            }
+
+            updateMiniPreviewViewportRect(currentMiniPreviewPage);
+        }
+
+        function handleMiniPreviewCanvasClick(e) {
+            if (!pdfDoc) return;
+            const canvasWrap = document.getElementById('miniPreviewCanvasWrap');
+            if (!canvasWrap) return;
+            const rect = canvasWrap.getBoundingClientRect();
+            const clickY = e.clientY - rect.top;
+            const clickPercent = Math.max(0, Math.min(1, clickY / rect.height));
+
+            const targetWrapper = document.getElementById(`pdfWrapper-${currentMiniPreviewPage}`);
+            const workspaceEl = document.getElementById('workspace');
+            if (targetWrapper && workspaceEl) {
+                const targetOffset = targetWrapper.offsetTop - 90 + (clickPercent * targetWrapper.offsetHeight);
+                workspaceEl.scrollTo({ top: targetOffset, behavior: 'smooth' });
+                pageNum = currentMiniPreviewPage;
+                document.getElementById('pageIndicator').innerText = `Page ${pageNum} of ${pdfDoc.numPages}`;
+            }
+        }
+
         function renderMiniPreviewPage(targetNum) {
             if (!pdfDoc || targetNum < 1 || targetNum > pdfDoc.numPages) return;
             currentMiniPreviewPage = targetNum;
-            document.getElementById('miniPreviewTitle').innerText = `P. ${targetNum}/${pdfDoc.numPages}`;
+            const titleEl = document.getElementById('miniPreviewTitle');
+            if (titleEl) titleEl.innerText = `P. ${targetNum}/${pdfDoc.numPages}`;
             const sel = document.getElementById('miniPreviewPageSelect');
             if (sel) sel.value = targetNum;
 
+            if (activeMiniRenderTask) {
+                try { activeMiniRenderTask.cancel(); } catch (e) {}
+                activeMiniRenderTask = null;
+            }
+
+            const bodyEl = document.getElementById('miniPreviewBody');
+            const availW = Math.max(80, (bodyEl ? bodyEl.clientWidth : 240) - 24);
+            const availH = Math.max(80, (bodyEl ? bodyEl.clientHeight : 320) - 24);
+
             pdfDoc.getPage(targetNum).then(page => {
-                const baseScale = 0.65 * miniPreviewZoomLevel;
-                const viewport = page.getViewport({ scale: baseScale * 1.5 });
+                const unscaled = page.getViewport({ scale: 1.0 });
+                const baseFitScale = Math.min(availW / unscaled.width, availH / unscaled.height);
+                const finalScale = (baseFitScale || 0.35) * miniPreviewZoomLevel;
+
+                const hiDpiFactor = window.devicePixelRatio && window.devicePixelRatio > 1 ? window.devicePixelRatio : 1.5;
+                const viewport = page.getViewport({ scale: finalScale * hiDpiFactor });
                 const canvas = document.getElementById('miniPreviewCanvas');
+                if (!canvas) return;
                 const ctx = canvas.getContext('2d');
                 
-                canvas.width = viewport.width;
-                canvas.height = viewport.height;
-                canvas.style.width = (viewport.width / 1.5) + 'px';
-                canvas.style.height = (viewport.height / 1.5) + 'px';
+                const cssW = Math.floor(viewport.width / hiDpiFactor);
+                const cssH = Math.floor(viewport.height / hiDpiFactor);
+
+                canvas.width = Math.floor(viewport.width);
+                canvas.height = Math.floor(viewport.height);
+                canvas.style.width = `${cssW}px`;
+                canvas.style.height = `${cssH}px`;
+
+                const wrap = document.getElementById('miniPreviewCanvasWrap');
+                if (wrap) {
+                    wrap.style.width = `${cssW}px`;
+                    wrap.style.height = `${cssH}px`;
+                }
                 
                 const renderContext = {
                     canvasContext: ctx,
                     viewport: viewport
                 };
-                page.render(renderContext);
+
+                const renderTask = page.render(renderContext);
+                activeMiniRenderTask = renderTask;
+
+                renderTask.promise.then(() => {
+                    activeMiniRenderTask = null;
+
+                    // Draw saved drawings on mini preview canvas if present
+                    if (pageCanvasStates[targetNum]) {
+                        const img = new Image();
+                        img.onload = () => {
+                            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                        };
+                        img.src = pageCanvasStates[targetNum];
+                    }
+
+                    updateMiniPreviewViewportRect(targetNum);
+                }).catch(err => {
+                    if (err && err.name !== 'RenderingCancelledException') console.error("Mini preview render error", err);
+                });
+            }).catch(e => {
+                console.error("Failed to load page for mini preview", e);
             });
         }
 
         function zoomInMiniPreview() {
-            miniPreviewZoomLevel = Math.min(3.5, miniPreviewZoomLevel + 0.25);
+            miniPreviewZoomLevel = Math.min(4.0, miniPreviewZoomLevel + 0.25);
             document.getElementById('miniPreviewZoomBadge').innerText = `${Math.round(miniPreviewZoomLevel * 100)}%`;
             renderMiniPreviewPage(currentMiniPreviewPage);
         }
@@ -2156,6 +2745,28 @@
             miniPreviewZoomLevel = 1.0;
             document.getElementById('miniPreviewZoomBadge').innerText = "100%";
             renderMiniPreviewPage(currentMiniPreviewPage);
+            const bodyEl = document.getElementById('miniPreviewBody');
+            if (bodyEl) bodyEl.scrollTop = 0;
+        }
+
+        function fitMiniPreviewHalf(section) {
+            miniPreviewZoomLevel = 1.8;
+            document.getElementById('miniPreviewZoomBadge').innerText = "180%";
+            renderMiniPreviewPage(currentMiniPreviewPage);
+            setTimeout(() => {
+                const bodyEl = document.getElementById('miniPreviewBody');
+                if (bodyEl) {
+                    if (section === 'top') bodyEl.scrollTop = 0;
+                    else if (section === 'bottom') bodyEl.scrollTop = bodyEl.scrollHeight;
+                }
+            }, 100);
+            showToast(`Inspecting ${section === 'top' ? 'Top Half (Header/Questions)' : 'Bottom Half (Footer/Answers)'} of Page ${currentMiniPreviewPage}`);
+        }
+
+        // Initialize Mini Preview Resizer on DOM load
+        document.addEventListener('DOMContentLoaded', initMiniPreviewEngine);
+        if (document.readyState === 'complete' || document.readyState === 'interactive') {
+            setTimeout(initMiniPreviewEngine, 100);
         }
 
         /* --- 10. MULTILINGUAL FONTS & KaTeX MATH PARSING ENGINE --- */
@@ -2751,18 +3362,312 @@
             document.getElementById('calcOutput').innerText = calcVal || "0"; 
         }
         function calcEval() { 
-            try { calcVal = eval(calcVal.replace(/×/g, '*').replace(/÷/g, '/').replace(/π/g, 'Math.PI')).toString(); document.getElementById('calcOutput').innerText = calcVal; } 
-            catch(e) { document.getElementById('calcOutput').innerText = "Error"; calcVal = ""; } 
+            try { 
+                calcVal = eval(calcVal.replace(/×/g, '*').replace(/÷/g, '/').replace(/π/g, 'Math.PI')).toString(); 
+                document.getElementById('calcOutput').innerText = calcVal; 
+            } catch(e) { 
+                document.getElementById('calcOutput').innerText = "Error"; calcVal = ""; 
+            } 
         }
 
+        /* Rough Pad Engine */
+        let rColor = '#111111';
+        let rSize = 3;
+        let rIsEraser = false;
+        let rPadInitialized = false;
+        const rCanvas = document.getElementById('roughCanvas'); 
+        const rCtx = rCanvas ? rCanvas.getContext('2d') : null; 
+        let rDraw = false;
+
         function toggleRoughPad() {
-            const pad = document.getElementById('roughPad'); pad.style.display = pad.style.display === 'none' ? 'flex' : 'none';
-            if(pad.style.display === 'flex') { const rc = document.getElementById('roughCanvas'); rc.width = pad.clientWidth; rc.height = pad.clientHeight - 38; rCtx.lineCap = 'round'; rCtx.lineJoin = 'round'; }
+            const pad = document.getElementById('roughPad');
+            if (!pad) return;
+            const isOpen = pad.style.display === 'flex';
+            if (!isOpen) {
+                pad.style.display = 'flex';
+                initOrResizeRoughCanvas();
+            } else {
+                pad.style.display = 'none';
+            }
         }
-        const rCanvas = document.getElementById('roughCanvas'); const rCtx = rCanvas.getContext('2d'); let rDraw = false;
-        rCanvas.addEventListener('pointerdown', e => { rDraw = true; rCtx.beginPath(); rCtx.moveTo(e.offsetX, e.offsetY); });
-        rCanvas.addEventListener('pointermove', e => { if(rDraw){ requestAnimationFrame(() => { rCtx.lineTo(e.offsetX, e.offsetY); rCtx.strokeStyle='black'; rCtx.lineWidth=2; rCtx.stroke(); }); }});
-        rCanvas.addEventListener('pointerup', () => rDraw = false);
+
+        function initOrResizeRoughCanvas() {
+            const pad = document.getElementById('roughPad');
+            const rc = document.getElementById('roughCanvas');
+            if (!pad || !rc || !rCtx) return;
+            const targetW = Math.max(300, pad.clientWidth || 340);
+            const targetH = Math.max(200, (pad.clientHeight || 300) - 44);
+
+            if (!rPadInitialized) {
+                rc.width = targetW;
+                rc.height = targetH;
+                rCtx.lineCap = 'round';
+                rCtx.lineJoin = 'round';
+                rPadInitialized = true;
+
+                if (window.AMPdfStorage) {
+                    window.AMPdfStorage.loadRoughPad().then(dataUrl => {
+                        if (dataUrl) {
+                            const img = new Image();
+                            img.onload = () => { rCtx.drawImage(img, 0, 0); };
+                            img.src = dataUrl;
+                        }
+                    }).catch(e => console.warn('Could not load rough pad', e));
+                }
+            } else if (rc.width !== targetW || rc.height !== targetH) {
+                const tempCanvas = document.createElement('canvas');
+                tempCanvas.width = rc.width;
+                tempCanvas.height = rc.height;
+                const tempCtx = tempCanvas.getContext('2d');
+                tempCtx.drawImage(rc, 0, 0);
+
+                rc.width = targetW;
+                rc.height = targetH;
+                rCtx.lineCap = 'round';
+                rCtx.lineJoin = 'round';
+                rCtx.drawImage(tempCanvas, 0, 0);
+            }
+        }
+
+        function clearRoughPad() {
+            const rc = document.getElementById('roughCanvas');
+            if (!rc || !rCtx) return;
+            rCtx.clearRect(0, 0, rc.width, rc.height);
+            if (window.AMPdfStorage) {
+                window.AMPdfStorage.saveRoughPad(rc.toDataURL());
+            }
+            showToast("Rough Pad Cleared!");
+        }
+
+        function downloadRoughPad() {
+            const rc = document.getElementById('roughCanvas');
+            if (!rc) return;
+            const link = document.createElement('a');
+            link.download = `Rough_Pad_${Date.now()}.png`;
+            link.href = rc.toDataURL('image/png');
+            link.click();
+            showToast("Rough Pad Image Saved!");
+        }
+
+        if (rCanvas) {
+            rCanvas.addEventListener('pointerdown', e => { 
+                rDraw = true; 
+                rCtx.beginPath(); 
+                rCtx.moveTo(e.offsetX, e.offsetY); 
+            });
+            rCanvas.addEventListener('pointermove', e => { 
+                if(rDraw){ 
+                    requestAnimationFrame(() => { 
+                        rCtx.lineTo(e.offsetX, e.offsetY); 
+                        if (rIsEraser) {
+                            rCtx.strokeStyle = '#ffffff';
+                            rCtx.lineWidth = 16;
+                        } else {
+                            rCtx.strokeStyle = rColor; 
+                            rCtx.lineWidth = rSize;
+                        }
+                        rCtx.stroke(); 
+                    }); 
+                }
+            });
+            ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => {
+                rCanvas.addEventListener(ev, () => {
+                    if (rDraw) {
+                        rDraw = false;
+                        if (window.AMPdfStorage) {
+                            window.AMPdfStorage.saveRoughPad(rCanvas.toDataURL()).catch(() => {});
+                        }
+                    }
+                });
+            });
+        }
+
+        /* --- Quick Text Selection Action Toolbar Engine --- */
+        let selectedTextRange = null;
+        let selectedTextContent = "";
+        let selectedTargetWrapper = null;
+
+        document.addEventListener('mouseup', handleTextSelectionEvent);
+        document.addEventListener('touchend', handleTextSelectionEvent);
+
+        function handleTextSelectionEvent(e) {
+            if (e && e.target && e.target.closest('#textSelectToolbar')) return;
+            
+            setTimeout(() => {
+                const selection = window.getSelection();
+                const toolbar = document.getElementById('textSelectToolbar');
+                if (!selection || selection.isCollapsed || !selection.toString().trim()) {
+                    if (toolbar) toolbar.style.display = 'none';
+                    selectedTextRange = null;
+                    selectedTextContent = "";
+                    selectedTargetWrapper = null;
+                    return;
+                }
+
+                const range = selection.getRangeAt(0);
+                const text = selection.toString().trim();
+                const container = range.commonAncestorContainer;
+                const textLayer = (container.nodeType === 1 ? container : container.parentElement).closest('.text-layer');
+                const wrapper = textLayer ? textLayer.closest('.pdf-wrapper') : null;
+
+                if (!wrapper) {
+                    if (toolbar) toolbar.style.display = 'none';
+                    return;
+                }
+
+                selectedTextRange = range.cloneRange();
+                selectedTextContent = text;
+                selectedTargetWrapper = wrapper;
+
+                const rects = range.getClientRects();
+                if (!rects || rects.length === 0) {
+                    if (toolbar) toolbar.style.display = 'none';
+                    return;
+                }
+
+                const firstRect = rects[0];
+                const lastRect = rects[rects.length - 1];
+                const top = Math.max(12, firstRect.top - 46);
+                const left = Math.max(12, Math.min(window.innerWidth - 260, (firstRect.left + lastRect.right) / 2 - 120));
+
+                if (toolbar) {
+                    toolbar.style.top = `${top}px`;
+                    toolbar.style.left = `${left}px`;
+                    toolbar.style.display = 'flex';
+                }
+            }, 60);
+        }
+
+        function highlightSelectedText(bgColor, borderColor) {
+            if (!selectedTextRange || !selectedTargetWrapper) {
+                showToast("Please select text first!");
+                return;
+            }
+            const wrapper = selectedTargetWrapper;
+            const pageIndex = parseInt(wrapper.dataset.page) || pageNum;
+            const wrapRect = wrapper.getBoundingClientRect();
+            const rects = selectedTextRange.getClientRects();
+
+            for (let i = 0; i < rects.length; i++) {
+                const r = rects[i];
+                if (r.width < 1 || r.height < 1) continue;
+
+                const hl = document.createElement('div');
+                hl.className = 'highlight-area-annotation page-linked is-selected';
+                hl.dataset.page = pageIndex;
+                hl.style.left = `${r.left - wrapRect.left}px`;
+                hl.style.top = `${r.top - wrapRect.top}px`;
+                hl.style.width = `${r.width}px`;
+                hl.style.height = `${r.height}px`;
+                hl.style.backgroundColor = bgColor;
+                
+                hl.innerHTML = `
+                    <div class="highlight-toolbar" onpointerdown="event.stopPropagation()">
+                        <span class="material-symbols-rounded drag-btn" onpointerdown="dragContainer(event, this.parentElement.parentElement)" style="font-size:15px; cursor:move;" title="Drag">drag_indicator</span>
+                        <input type="color" value="${borderColor}" onchange="this.parentElement.parentElement.style.backgroundColor = hexToRgba(this.value, 0.45)" title="Color" style="width:18px; height:18px; border:none; border-radius:50%; cursor:pointer;">
+                        <div style="display:flex; gap:3px;">
+                            <span style="width:12px; height:12px; border-radius:50%; background:#ffeb3b; cursor:pointer;" onclick="this.parentElement.parentElement.parentElement.style.backgroundColor='rgba(255, 235, 59, 0.45)'" title="Yellow"></span>
+                            <span style="width:12px; height:12px; border-radius:50%; background:#00e676; cursor:pointer;" onclick="this.parentElement.parentElement.parentElement.style.backgroundColor='rgba(0, 230, 118, 0.45)'" title="Green"></span>
+                            <span style="width:12px; height:12px; border-radius:50%; background:#00b0ff; cursor:pointer;" onclick="this.parentElement.parentElement.parentElement.style.backgroundColor='rgba(0, 176, 255, 0.45)'" title="Blue"></span>
+                            <span style="width:12px; height:12px; border-radius:50%; background:#ff4081; cursor:pointer;" onclick="this.parentElement.parentElement.parentElement.style.backgroundColor='rgba(255, 64, 129, 0.45)'" title="Pink"></span>
+                        </div>
+                        <span class="material-symbols-rounded" style="font-size:15px; color:#ff4757; cursor:pointer;" onclick="deleteElementWithHistory(this.parentElement.parentElement)" title="Delete">delete</span>
+                    </div>
+                `;
+
+                hl.onpointerdown = (ev) => {
+                    if (ev.target.closest('.highlight-toolbar') || ev.target.closest('.custom-resizer')) return;
+                    document.querySelectorAll('.is-selected').forEach(el => el.classList.remove('is-selected'));
+                    hl.classList.add('is-selected');
+                    dragContainer(ev, hl);
+                };
+
+                applyGenericResizer(hl);
+                wrapper.appendChild(hl);
+
+                UndoRedoManager.push({
+                    undo: () => { hl.remove(); saveCanvasStates(pageIndex); },
+                    redo: () => { wrapper.appendChild(hl); saveCanvasStates(pageIndex); }
+                });
+            }
+
+            saveCanvasStates(pageIndex);
+            window.getSelection().removeAllRanges();
+            const tb = document.getElementById('textSelectToolbar');
+            if (tb) tb.style.display = 'none';
+            showToast("✨ Text Highlighted!");
+        }
+
+        function copySelectedText() {
+            if (!selectedTextContent) return;
+            navigator.clipboard.writeText(selectedTextContent).then(() => {
+                showToast("📋 Copied to clipboard!");
+            }).catch(() => {
+                showToast("Copied text!");
+            });
+            const tb = document.getElementById('textSelectToolbar');
+            if (tb) tb.style.display = 'none';
+        }
+
+        function speakSelectedText() {
+            if (!selectedTextContent) return;
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(selectedTextContent);
+                utterance.rate = 1.0;
+                window.speechSynthesis.speak(utterance);
+                showToast("🔊 Reading text aloud...");
+            } else {
+                showToast("TTS not supported in this browser.");
+            }
+            const tb = document.getElementById('textSelectToolbar');
+            if (tb) tb.style.display = 'none';
+        }
+
+        function createNoteFromSelection() {
+            if (!selectedTextContent || !selectedTargetWrapper) return;
+            const wrapper = selectedTargetWrapper;
+            const pageIndex = parseInt(wrapper.dataset.page) || pageNum;
+
+            let note = document.createElement('div'); 
+            note.className = 'sticky-note page-linked is-selected'; 
+            note.dataset.page = pageIndex;
+            note.style.top = '140px'; note.style.left = '100px'; note.style.width = '260px'; note.style.height = '140px';
+            
+            note.innerHTML = `
+                <div class="sticky-header">
+                    <div class="sticky-drag-bar" onpointerdown="dragContainer(event, this.parentElement.parentElement)">
+                        <span class="material-symbols-rounded" style="font-size:14px; color:#713f12;">notes</span>
+                        <span>Selection Note</span>
+                    </div>
+                    <div class="sticky-actions">
+                        <button onclick="sanitizeAndFormatContent(this.closest('.sticky-note').querySelector('.sticky-content'))" style="font-size:10px; font-weight:800; background:#fff; color:#713f12; border:1px solid #eab308; padding:2px 6px; border-radius:4px; cursor:pointer;" title="Convert LaTeX formulas to KaTeX">f(x)</button>
+                        <select onchange="this.closest('.sticky-note').querySelector('.sticky-content').style.fontFamily = this.value" style="font-size:10px; background:#fff; color:#222; border:1px solid #eab308; border-radius:4px; padding:1px 3px; cursor:pointer; outline:none;">
+                            <option value="'Kalam', cursive">Kalam (Hindi)</option>
+                            <option value="'Comic Neue', cursive">Comic Neue (Eng)</option>
+                            <option value="'Google Sans Flex', sans-serif">Google Sans</option>
+                            <option value="'Fira Code', monospace">Fira Code</option>
+                        </select>
+                        <span class="material-symbols-rounded" style="cursor:pointer; font-size:15px; color:#dc2626;" onclick="deleteElementWithHistory(this.closest('.sticky-note'))">close</span>
+                    </div>
+                </div>
+                <div class="sticky-content" contenteditable="true" spellcheck="false" onpointerdown="event.stopPropagation()">${selectedTextContent}</div>
+            `;
+            
+            const contentArea = note.querySelector('.sticky-content');
+            attachSmartMultilingualListeners(contentArea);
+            applyGenericResizer(note);
+
+            wrapper.appendChild(note);
+            saveCanvasStates(pageIndex);
+            UndoRedoManager.push({
+                undo: () => { note.remove(); saveCanvasStates(pageIndex); },
+                redo: () => { wrapper.appendChild(note); saveCanvasStates(pageIndex); }
+            });
+            const tb = document.getElementById('textSelectToolbar');
+            if (tb) tb.style.display = 'none';
+            showToast("📝 Sticky Note Created from Selection!");
+        }
 
         /* --- 16. DRAWING, PEN STRAIGHT LINE (SHIFT SNAP), SHAPES & NEET BOXES --- */
         let isDrawing = false, cMode = 'select', bColor = '#e056fd', bSize = 3;
@@ -2788,43 +3693,391 @@
             if(type.includes('Concept')) { neetDefColor = '#2980b9'; document.getElementById('neetBoxColor').value = '#2980b9'; }
         }
 
+        const SNAP_ANGLES_DEG = [-180, -150, -143, -135, -127, -120, -90, -60, -53, -45, -37, -30, 0, 30, 37, 45, 53, 60, 90, 120, 127, 135, 143, 150, 180];
+        const SNAP_ANGLES_RAD = SNAP_ANGLES_DEG.map(deg => deg * Math.PI / 180);
+
+        function findClosestSnapAngle(rawRad) {
+            let closestRad = SNAP_ANGLES_RAD[0];
+            let minDiff = Infinity;
+            for (let i = 0; i < SNAP_ANGLES_RAD.length; i++) {
+                let targetRad = SNAP_ANGLES_RAD[i];
+                let diff = Math.atan2(Math.sin(rawRad - targetRad), Math.cos(rawRad - targetRad));
+                let absDiff = Math.abs(diff);
+                if (absDiff < minDiff) {
+                    minDiff = absDiff;
+                    closestRad = targetRad;
+                }
+            }
+            return closestRad;
+        }
+
         function getSnappedCoords(startX, startY, curX, curY, isShift, mode) {
             let dx = curX - startX;
             let dy = curY - startY;
+            let dist = Math.sqrt(dx * dx + dy * dy);
 
             if (isShift) {
                 if (mode === 'pen' || mode === 'shape_line' || mode === 'shape_arrow') {
-                    let angle = Math.atan2(dy, dx);
-                    let snapAngle = Math.round(angle / (Math.PI / 4)) * (Math.PI / 4);
-                    let dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist < 1) return { x: startX, y: startY, endX: startX, endY: startY, w: 0, h: 0, angleDeg: 0 };
+                    let rawAngle = Math.atan2(dy, dx);
+                    let snapRad = findClosestSnapAngle(rawAngle);
+                    let snapDeg = Math.round(snapRad * 180 / Math.PI);
+                    let endX = startX + dist * Math.cos(snapRad);
+                    let endY = startY + dist * Math.sin(snapRad);
                     return {
-                        x: startX, y: startY,
-                        endX: startX + dist * Math.cos(snapAngle),
-                        endY: startY + dist * Math.sin(snapAngle),
-                        w: dist * Math.cos(snapAngle),
-                        h: dist * Math.sin(snapAngle)
+                        x: startX,
+                        y: startY,
+                        endX: endX,
+                        endY: endY,
+                        w: endX - startX,
+                        h: endY - startY,
+                        angleDeg: snapDeg
                     };
-                } else if (mode === 'shape_rect' || mode === 'shape_round_rect' || mode === 'shape_circle' || mode === 'shape_pentagon' || mode === 'neet_box') {
+                } else if (mode === 'shape_rect' || mode === 'shape_round_rect' || mode === 'shape_circle' || mode === 'shape_triangle' || mode === 'shape_pentagon' || mode === 'neet_box') {
                     let side = Math.max(Math.abs(dx), Math.abs(dy));
                     let signX = dx >= 0 ? 1 : -1;
                     let signY = dy >= 0 ? 1 : -1;
                     return {
-                        x: startX, y: startY,
+                        x: startX,
+                        y: startY,
                         endX: startX + side * signX,
                         endY: startY + side * signY,
                         w: side * signX,
-                        h: side * signY
+                        h: side * signY,
+                        angleDeg: 0
                     };
                 }
             }
-            return { x: startX, y: startY, endX: curX, endY: curY, w: dx, h: dy };
+            return { x: startX, y: startY, endX: curX, endY: curY, w: dx, h: dy, angleDeg: Math.round(Math.atan2(dy, dx) * 180 / Math.PI) };
+        }
+
+        let activeDrawingSession = null;
+
+        function renderLiveDrawingPreview() {
+            if (!activeDrawingSession || !activeDrawingSession.isDrawing) return;
+            const { dCanvas, pCanvas, dCtx, pCtx, sX, sY, curX, curY, isShift, mode, snapshotImg } = activeDrawingSession;
+
+            const sc = getSnappedCoords(sX, sY, curX, curY, isShift, mode);
+
+            if (mode === 'pen') {
+                if (isShift) {
+                    if (snapshotImg) {
+                        dCtx.clearRect(0, 0, dCanvas.width, dCanvas.height);
+                        dCtx.drawImage(snapshotImg, 0, 0);
+                    }
+                    pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+                    pCtx.beginPath();
+                    pCtx.moveTo(sX, sY);
+                    pCtx.lineTo(sc.endX, sc.endY);
+                    pCtx.strokeStyle = bColor;
+                    pCtx.lineWidth = bSize;
+                    pCtx.lineCap = 'round';
+                    pCtx.stroke();
+
+                    let angleText = `${((sc.angleDeg % 360) + 360) % 360}°`;
+                    pCtx.font = 'bold 11px system-ui, sans-serif';
+                    let textW = pCtx.measureText(angleText).width;
+                    pCtx.fillStyle = 'rgba(0, 0, 0, 0.8)';
+                    pCtx.beginPath();
+                    pCtx.roundRect(sc.endX + 10, sc.endY - 22, textW + 12, 20, 5);
+                    pCtx.fill();
+                    pCtx.fillStyle = '#ffffff';
+                    pCtx.fillText(angleText, sc.endX + 16, sc.endY - 8);
+                } else {
+                    pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+                    dCtx.lineTo(curX, curY);
+                    dCtx.strokeStyle = bColor;
+                    dCtx.lineWidth = bSize;
+                    dCtx.lineCap = 'round';
+                    dCtx.stroke();
+                }
+                return;
+            }
+
+            pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+
+            let left = Math.min(sX, sc.endX);
+            let top = Math.min(sY, sc.endY);
+            let width = Math.max(1, Math.abs(sc.w));
+            let height = Math.max(1, Math.abs(sc.h));
+
+            if (mode === 'snip') {
+                pCtx.strokeStyle = '#27ae60';
+                pCtx.lineWidth = 2;
+                pCtx.setLineDash([5, 5]);
+                pCtx.strokeRect(left, top, width, height);
+            } else if (mode === 'highlight_area') {
+                pCtx.fillStyle = 'rgba(255, 235, 59, 0.45)';
+                pCtx.strokeStyle = '#fbc02d';
+                pCtx.lineWidth = 1.5;
+                pCtx.setLineDash([3, 3]);
+                pCtx.fillRect(left, top, width, height);
+                pCtx.strokeRect(left, top, width, height);
+            } else if (mode === 'remove_area') {
+                pCtx.fillStyle = (currentActiveThemeMode === 'warm') ? '#e8d4a0' : ((currentActiveThemeMode === 'oled') ? '#000000' : '#ffffff');
+                pCtx.fillRect(left, top, width, height);
+            } else {
+                pCtx.strokeStyle = mode === 'neet_box' ? neetDefColor : '#e84118';
+                pCtx.lineWidth = 3;
+                if (mode === 'neet_box') pCtx.setLineDash([5, 5]); else pCtx.setLineDash([]);
+
+                if (mode === 'shape_rect') {
+                    pCtx.strokeRect(left, top, width, height);
+                } else if (mode === 'shape_round_rect' || mode === 'neet_box') {
+                    const radius = Math.min(14, width / 4, height / 4);
+                    pCtx.beginPath();
+                    pCtx.roundRect(left, top, width, height, radius);
+                    pCtx.stroke();
+                } else if (mode === 'shape_circle') {
+                    pCtx.beginPath();
+                    pCtx.ellipse(left + width / 2, top + height / 2, width / 2, height / 2, 0, 0, 2 * Math.PI);
+                    pCtx.stroke();
+                } else if (mode === 'shape_triangle') {
+                    pCtx.beginPath();
+                    pCtx.moveTo(left + width / 2, top);
+                    pCtx.lineTo(left + width, top + height);
+                    pCtx.lineTo(left, top + height);
+                    pCtx.closePath();
+                    pCtx.stroke();
+                } else if (mode === 'shape_line' || mode === 'shape_arrow') {
+                    let drawEndX = sc.endX;
+                    let drawEndY = sc.endY;
+                    let isHoriz = Math.abs(drawEndY - sY) <= 4;
+                    let isVert = Math.abs(drawEndX - sX) <= 4;
+                    if (isHoriz) drawEndY = sY;
+                    if (isVert) drawEndX = sX;
+
+                    pCtx.beginPath();
+                    pCtx.moveTo(sX, sY);
+                    pCtx.lineTo(drawEndX, drawEndY);
+                    pCtx.stroke();
+
+                    if (mode === 'shape_arrow') {
+                        let angle = Math.atan2(drawEndY - sY, drawEndX - sX);
+                        pCtx.beginPath();
+                        pCtx.moveTo(drawEndX, drawEndY);
+                        pCtx.lineTo(drawEndX - 14 * Math.cos(angle - Math.PI / 6), drawEndY - 14 * Math.sin(angle - Math.PI / 6));
+                        pCtx.lineTo(drawEndX - 14 * Math.cos(angle + Math.PI / 6), drawEndY - 14 * Math.sin(angle + Math.PI / 6));
+                        pCtx.closePath();
+                        pCtx.fillStyle = '#e84118';
+                        pCtx.fill();
+                    }
+
+                    if (isShift) {
+                        let angleText = `${((sc.angleDeg % 360) + 360) % 360}°`;
+                        pCtx.font = 'bold 11px system-ui, sans-serif';
+                        let textW = pCtx.measureText(angleText).width;
+                        pCtx.fillStyle = 'rgba(0, 0, 0, 0.8)';
+                        pCtx.beginPath();
+                        pCtx.roundRect(sc.endX + 10, sc.endY - 22, textW + 12, 20, 5);
+                        pCtx.fill();
+                        pCtx.fillStyle = '#ffffff';
+                        pCtx.fillText(angleText, sc.endX + 16, sc.endY - 8);
+                    }
+                } else if (mode === 'shape_pentagon') {
+                    let cx = left + width / 2;
+                    let cy = top + height / 2;
+                    let rx = width / 2;
+                    let ry = height / 2;
+                    pCtx.beginPath();
+                    for (let i = 0; i < 5; i++) {
+                        let a = (i * 2 * Math.PI) / 5 - Math.PI / 2;
+                        let px = cx + rx * Math.cos(a);
+                        let py = cy + ry * Math.sin(a);
+                        if (i === 0) pCtx.moveTo(px, py); else pCtx.lineTo(px, py);
+                    }
+                    pCtx.closePath();
+                    pCtx.stroke();
+                }
+            }
+        }
+
+        // Window-level Dynamic Shift Key Detection for on-the-fly straight line & shape snapping
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Shift' && activeDrawingSession && activeDrawingSession.isDrawing) {
+                activeDrawingSession.isShift = true;
+                requestAnimationFrame(renderLiveDrawingPreview);
+            }
+        });
+
+        window.addEventListener('keyup', (e) => {
+            if (e.key === 'Shift' && activeDrawingSession && activeDrawingSession.isDrawing) {
+                activeDrawingSession.isShift = false;
+                requestAnimationFrame(renderLiveDrawingPreview);
+            }
+        });
+
+        function renderShapeSVG(wrap) {
+            if (!wrap) return;
+            const type = wrap.dataset.shapeType || 'shape_rect';
+            const stroke = wrap.dataset.strokeColor || '#e84118';
+            const fill = wrap.dataset.fillColor || 'none';
+            const sw = parseFloat(wrap.dataset.strokeWidth) || 3;
+            const style = wrap.dataset.strokeStyle || 'solid';
+            const width = Math.max(1, wrap.offsetWidth);
+            const height = Math.max(1, wrap.offsetHeight);
+            const flipX = wrap.dataset.flipX === 'true';
+            const flipY = wrap.dataset.flipY === 'true';
+            const orientation = wrap.dataset.orientation || 'diagonal';
+
+            let dashArray = 'none';
+            if (style === 'dashed') dashArray = `${sw * 3},${sw * 2}`;
+            if (style === 'dotted') dashArray = `${sw},${sw * 1.5}`;
+
+            let svgContent = `<svg width="100%" height="100%" style="overflow:visible; pointer-events:none; position:absolute; top:0; left:0;">`;
+
+            if (type === 'shape_arrow' || type === 'shape_line') {
+                let x1, y1, x2, y2;
+                if (orientation === 'horizontal') {
+                    y1 = height / 2;
+                    y2 = height / 2;
+                    x1 = flipX ? width : 0;
+                    x2 = flipX ? 0 : width;
+                } else if (orientation === 'vertical') {
+                    x1 = width / 2;
+                    x2 = width / 2;
+                    y1 = flipY ? height : 0;
+                    y2 = flipY ? 0 : height;
+                } else {
+                    x1 = flipX ? width : 0;
+                    y1 = flipY ? height : 0;
+                    x2 = flipX ? 0 : width;
+                    y2 = flipY ? 0 : height;
+                }
+
+                if (type === 'shape_arrow') {
+                    const markerId = `arrow-${wrap.dataset.id || 'm'}`;
+                    svgContent += `
+                        <defs>
+                            <marker id="${markerId}" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+                                <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="${stroke}"/>
+                            </marker>
+                        </defs>
+                        <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${stroke}" stroke-width="${sw}" stroke-dasharray="${dashArray}" stroke-linecap="round" marker-end="url(#${markerId})"/>
+                    `;
+                } else {
+                    svgContent += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${stroke}" stroke-width="${sw}" stroke-dasharray="${dashArray}" stroke-linecap="round"/>`;
+                }
+            } else if (type === 'shape_rect') {
+                svgContent += `<rect x="${sw/2}" y="${sw/2}" width="${Math.max(1, width - sw)}" height="${Math.max(1, height - sw)}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-dasharray="${dashArray}"/>`;
+            } else if (type === 'shape_round_rect') {
+                const radius = Math.min(14, width / 4, height / 4);
+                svgContent += `<rect x="${sw/2}" y="${sw/2}" width="${Math.max(1, width - sw)}" height="${Math.max(1, height - sw)}" rx="${radius}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-dasharray="${dashArray}"/>`;
+            } else if (type === 'shape_circle') {
+                svgContent += `<ellipse cx="${width/2}" cy="${height/2}" rx="${Math.max(0.5, (width - sw)/2)}" ry="${Math.max(0.5, (height - sw)/2)}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-dasharray="${dashArray}"/>`;
+            } else if (type === 'shape_triangle') {
+                const p1 = `${width / 2},${sw / 2}`;
+                const p2 = `${Math.max(sw / 2, width - sw / 2)},${Math.max(sw / 2, height - sw / 2)}`;
+                const p3 = `${sw / 2},${Math.max(sw / 2, height - sw / 2)}`;
+                svgContent += `<polygon points="${p1} ${p2} ${p3}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-dasharray="${dashArray}" stroke-linejoin="round"/>`;
+            } else if (type === 'shape_pentagon') {
+                let cx = width / 2, cy = height / 2;
+                let rx = Math.max(1, (width - sw * 2) / 2);
+                let ry = Math.max(1, (height - sw * 2) / 2);
+                let points = [];
+                for (let i = 0; i < 5; i++) {
+                    let a = (i * 2 * Math.PI) / 5 - Math.PI / 2;
+                    points.push(`${cx + rx * Math.cos(a)},${cy + ry * Math.sin(a)}`);
+                }
+                svgContent += `<polygon points="${points.join(' ')}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-dasharray="${dashArray}" stroke-linejoin="round"/>`;
+            }
+            svgContent += `</svg>`;
+
+            let oldSvg = wrap.querySelector('svg');
+            if (oldSvg) oldSvg.remove();
+            wrap.insertAdjacentHTML('beforeend', svgContent);
+        }
+
+        function updateSvgShapePath(wrap) {
+            renderShapeSVG(wrap);
+        }
+
+        function applyShapeResizers(shapeWrap) {
+            const pageIndex = parseInt(shapeWrap.dataset.page) || pageNum;
+            const rotateHandle = shapeWrap.querySelector('.shape-rotate-handle');
+            if (rotateHandle) {
+                rotateHandle.onpointerdown = (ev) => {
+                    ev.stopPropagation(); ev.preventDefault();
+                    const r = shapeWrap.getBoundingClientRect();
+                    const cx = r.left + r.width / 2;
+                    const cy = r.top + r.height / 2;
+
+                    function doRotate(event) {
+                        let rad = Math.atan2(event.clientY - cy, event.clientX - cx);
+                        let deg = rad * (180 / Math.PI) - 270;
+                        if (event.shiftKey) deg = Math.round(deg / 15) * 15;
+                        shapeWrap.style.transform = `rotate(${deg}deg)`;
+                        shapeWrap.dataset.rotation = deg;
+                    }
+                    function stopRotate() {
+                        document.removeEventListener('pointermove', doRotate);
+                        document.removeEventListener('pointerup', stopRotate);
+                        saveCanvasStates(pageIndex);
+                    }
+                    document.addEventListener('pointermove', doRotate);
+                    document.addEventListener('pointerup', stopRotate);
+                };
+            }
+
+            shapeWrap.querySelectorAll('.bbox-handle').forEach(handle => {
+                handle.onpointerdown = (ev) => {
+                    ev.stopPropagation(); ev.preventDefault();
+                    const dir = handle.dataset.handle;
+                    const startW = shapeWrap.offsetWidth;
+                    const startH = shapeWrap.offsetHeight;
+                    const startL = shapeWrap.offsetLeft;
+                    const startT = shapeWrap.offsetTop;
+                    const startX = ev.clientX;
+                    const startY = ev.clientY;
+
+                    function doBboxResize(event) {
+                        requestAnimationFrame(() => {
+                            let dx = event.clientX - startX;
+                            let dy = event.clientY - startY;
+
+                            let nw = startW, nh = startH, nl = startL, nt = startT;
+
+                            if (dir.includes('e')) nw = Math.max(16, startW + dx);
+                            if (dir.includes('s')) nh = Math.max(16, startH + dy);
+                            if (dir.includes('w')) {
+                                nw = Math.max(16, startW - dx);
+                                if (nw > 16) nl = startL + dx;
+                            }
+                            if (dir.includes('n')) {
+                                nh = Math.max(16, startH - dy);
+                                if (nh > 16) nt = startT + dy;
+                            }
+
+                            shapeWrap.style.width = nw + 'px';
+                            shapeWrap.style.height = nh + 'px';
+                            shapeWrap.style.left = nl + 'px';
+                            shapeWrap.style.top = nt + 'px';
+                            renderShapeSVG(shapeWrap);
+                        });
+                    }
+                    function stopBboxResize() {
+                        document.removeEventListener('pointermove', doBboxResize);
+                        document.removeEventListener('pointerup', stopBboxResize);
+                        saveCanvasStates(pageIndex);
+                    }
+                    document.addEventListener('pointermove', doBboxResize);
+                    document.addEventListener('pointerup', stopBboxResize);
+                };
+            });
+
+            shapeWrap.onpointerdown = (ev) => {
+                if (ev.target.closest('.shape-controls') || ev.target.closest('.bbox-handle') || ev.target.closest('.shape-rotate-handle')) return;
+                document.querySelectorAll('.is-selected').forEach(el => el.classList.remove('is-selected'));
+                shapeWrap.classList.add('is-selected');
+                dragContainer(ev, shapeWrap);
+            };
         }
 
         function attachDrawingListeners(dCanvas, pCanvas, wrapper, pageIndex) {
             if(!dCanvas || !pCanvas || !wrapper) return;
             const dCtx = dCanvas.getContext('2d');
             const pCtx = pCanvas.getContext('2d');
-            let sX, sY, beforeDrawData;
+            let sX, sY, beforeDrawData, snapshotImg = null;
 
             dCanvas.onpointerdown = (e) => {
                 isDrawing = true;
@@ -2832,8 +4085,29 @@
                 sX = e.clientX - rect.left;
                 sY = e.clientY - rect.top;
 
+                beforeDrawData = dCanvas.toDataURL();
+                snapshotImg = new Image();
+                snapshotImg.src = beforeDrawData;
+
+                activeDrawingSession = {
+                    isDrawing: true,
+                    pageIndex: pageIndex,
+                    dCanvas: dCanvas,
+                    pCanvas: pCanvas,
+                    wrapper: wrapper,
+                    dCtx: dCtx,
+                    pCtx: pCtx,
+                    sX: sX,
+                    sY: sY,
+                    curX: sX,
+                    curY: sY,
+                    isShift: e.shiftKey,
+                    mode: cMode,
+                    beforeDrawData: beforeDrawData,
+                    snapshotImg: snapshotImg
+                };
+
                 if (cMode === 'pen') {
-                    beforeDrawData = dCanvas.toDataURL();
                     if (!e.shiftKey) {
                         dCtx.beginPath();
                         dCtx.moveTo(sX, sY);
@@ -2842,112 +4116,34 @@
             };
 
             dCanvas.onpointermove = (e) => {
-                if(!isDrawing) return;
+                if (!isDrawing || !activeDrawingSession) return;
                 const rect = wrapper.getBoundingClientRect();
                 const curX = e.clientX - rect.left;
                 const curY = e.clientY - rect.top;
 
-                if(cMode === 'pen') {
-                    if (e.shiftKey) {
-                        requestAnimationFrame(() => {
-                            pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
-                            const sc = getSnappedCoords(sX, sY, curX, curY, true, 'pen');
-                            pCtx.beginPath();
-                            pCtx.moveTo(sX, sY);
-                            pCtx.lineTo(sc.endX, sc.endY);
-                            pCtx.strokeStyle = bColor;
-                            pCtx.lineWidth = bSize;
-                            pCtx.lineCap = 'round';
-                            pCtx.stroke();
-                        });
-                    } else {
-                        pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
-                        requestAnimationFrame(() => { 
-                            dCtx.lineTo(curX, curY); 
-                            dCtx.strokeStyle = bColor; 
-                            dCtx.lineWidth = bSize; 
-                            dCtx.lineCap = 'round'; 
-                            dCtx.stroke(); 
-                        });
-                    }
-                } 
-                else if (cMode.includes('shape') || cMode === 'neet_box' || cMode === 'snip' || cMode === 'highlight_area' || cMode === 'remove_area') {
-                    requestAnimationFrame(() => {
-                        pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
-                        const sc = getSnappedCoords(sX, sY, curX, curY, e.shiftKey, cMode);
+                activeDrawingSession.curX = curX;
+                activeDrawingSession.curY = curY;
+                activeDrawingSession.isShift = e.shiftKey;
 
-                        if (cMode === 'snip') {
-                            pCtx.strokeStyle = '#27ae60';
-                            pCtx.lineWidth = 2; pCtx.setLineDash([5,5]);
-                            pCtx.strokeRect(sX, sY, sc.w, sc.h);
-                        } 
-                        else if (cMode === 'highlight_area') {
-                            pCtx.fillStyle = 'rgba(255, 235, 59, 0.45)';
-                            pCtx.strokeStyle = '#fbc02d';
-                            pCtx.lineWidth = 1.5; pCtx.setLineDash([3,3]);
-                            pCtx.fillRect(sX, sY, sc.w, sc.h);
-                            pCtx.strokeRect(sX, sY, sc.w, sc.h);
-                        }
-                        else if (cMode === 'remove_area') {
-                            pCtx.fillStyle = (currentActiveThemeMode === 'warm') ? '#e8d4a0' : ((currentActiveThemeMode === 'oled') ? '#000000' : '#ffffff');
-                            pCtx.fillRect(sX, sY, sc.w, sc.h);
-                        }
-                        else {
-                            pCtx.strokeStyle = cMode === 'neet_box' ? neetDefColor : '#e84118'; 
-                            pCtx.lineWidth = 3;
-                            if(cMode === 'neet_box') pCtx.setLineDash([5,5]); else pCtx.setLineDash([]);
-                            
-                            if(cMode === 'shape_rect') {
-                                pCtx.strokeRect(sX, sY, sc.w, sc.h);
-                            }
-                            else if(cMode === 'shape_round_rect' || cMode === 'neet_box') {
-                                pCtx.beginPath(); pCtx.roundRect(sX, sY, sc.w, sc.h, 14); pCtx.stroke(); 
-                            }
-                            else if(cMode === 'shape_circle') {
-                                pCtx.beginPath();
-                                pCtx.ellipse(sX + sc.w / 2, sY + sc.h / 2, Math.abs(sc.w / 2), Math.abs(sc.h / 2), 0, 0, 2 * Math.PI);
-                                pCtx.stroke();
-                            }
-                            else if(cMode === 'shape_line' || cMode === 'shape_arrow') {
-                                pCtx.beginPath(); pCtx.moveTo(sX, sY); pCtx.lineTo(sc.endX, sc.endY); pCtx.stroke();
-                                if(cMode === 'shape_arrow') {
-                                    let angle = Math.atan2(sc.h, sc.w); 
-                                    pCtx.beginPath(); pCtx.moveTo(sc.endX, sc.endY);
-                                    pCtx.lineTo(sc.endX - 15 * Math.cos(angle - Math.PI/6), sc.endY - 15 * Math.sin(angle - Math.PI/6));
-                                    pCtx.lineTo(sc.endX - 15 * Math.cos(angle + Math.PI/6), sc.endY - 15 * Math.sin(angle + Math.PI/6));
-                                    pCtx.closePath(); pCtx.fillStyle = '#e84118'; pCtx.fill();
-                                }
-                            }
-                            else if(cMode === 'shape_pentagon') {
-                                let size = Math.max(Math.abs(sc.w), Math.abs(sc.h));
-                                let radius = size / 2;
-                                let cx = sX + (sc.w >= 0 ? radius : -radius);
-                                let cy = sY + (sc.h >= 0 ? radius : -radius);
-                                pCtx.beginPath(); 
-                                for (let i = 0; i < 5; i++) { 
-                                    let a = (i * 2 * Math.PI) / 5 - Math.PI / 2; 
-                                    let px = cx + radius * Math.cos(a);
-                                    let py = cy + radius * Math.sin(a); 
-                                    if(i === 0) pCtx.moveTo(px, py); else pCtx.lineTo(px, py); 
-                                } 
-                                pCtx.closePath(); 
-                                pCtx.stroke();
-                            }
-                        }
-                    });
-                }
+                requestAnimationFrame(renderLiveDrawingPreview);
             };
 
             dCanvas.onpointerup = (e) => {
-                if(!isDrawing) return; isDrawing = false;
+                if (!isDrawing) return;
+                isDrawing = false;
                 const rect = wrapper.getBoundingClientRect();
                 const curX = e.clientX - rect.left;
                 const curY = e.clientY - rect.top;
+                const isShift = (activeDrawingSession && activeDrawingSession.isShift) || e.shiftKey;
 
                 if (cMode === 'pen') {
                     pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
-                    if (e.shiftKey) {
+                    if (isShift) {
                         const sc = getSnappedCoords(sX, sY, curX, curY, true, 'pen');
+                        if (snapshotImg) {
+                            dCtx.clearRect(0, 0, dCanvas.width, dCanvas.height);
+                            dCtx.drawImage(snapshotImg, 0, 0);
+                        }
                         dCtx.beginPath();
                         dCtx.moveTo(sX, sY);
                         dCtx.lineTo(sc.endX, sc.endY);
@@ -2979,20 +4175,26 @@
                             pageCanvasStates[pageIndex] = afterDrawData;
                         }
                     });
+
+                    activeDrawingSession = null;
                     return;
                 }
 
-                const sc = getSnappedCoords(sX, sY, curX, curY, e.shiftKey, cMode);
+                const sc = getSnappedCoords(sX, sY, curX, curY, isShift, cMode);
                 let dist = Math.sqrt(Math.pow(sc.endX - sX, 2) + Math.pow(sc.endY - sY, 2));
-                if (dist < 8 && cMode !== 'select') {
-                    pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height); return;
+                if (dist < 6 && cMode !== 'select') {
+                    pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+                    activeDrawingSession = null;
+                    return;
                 }
 
                 pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
                 let x = Math.min(sX, sc.endX); 
                 let y = Math.min(sY, sc.endY);
-                let w = Math.max(Math.abs(sc.w), 20); 
-                let h = Math.max(Math.abs(sc.h), 20);
+                let w = Math.max(Math.abs(sc.w), 16); 
+                let h = Math.max(Math.abs(sc.h), 16);
+                let flipX = sc.endX < sX;
+                let flipY = sc.endY < sY;
 
                 if (cMode === 'snip') {
                     const snipCanvas = document.createElement('canvas');
@@ -3104,55 +4306,38 @@
                     shapeWrap.dataset.strokeStyle = 'solid';
                     shapeWrap.dataset.rotation = '0';
                     shapeWrap.dataset.id = Date.now();
-                    
-                    shapeWrap.style.left = x + 'px'; shapeWrap.style.top = y + 'px'; 
-                    shapeWrap.style.width = w + 'px'; shapeWrap.style.height = h + 'px';
 
-                    function renderShapeSVG(wrap) {
-                        const type = wrap.dataset.shapeType;
-                        const stroke = wrap.dataset.strokeColor;
-                        const fill = wrap.dataset.fillColor;
-                        const sw = parseFloat(wrap.dataset.strokeWidth) || 3;
-                        const style = wrap.dataset.strokeStyle || 'solid';
-                        const width = wrap.offsetWidth;
-                        const height = wrap.offsetHeight;
-                        
-                        let dashArray = 'none';
-                        if(style === 'dashed') dashArray = `${sw * 3},${sw * 2}`;
-                        if(style === 'dotted') dashArray = `${sw},${sw * 1.5}`;
+                    let isHorizLine = (cMode === 'shape_line' || cMode === 'shape_arrow') && Math.abs(sc.endY - sY) <= 4;
+                    let isVertLine = (cMode === 'shape_line' || cMode === 'shape_arrow') && Math.abs(sc.endX - sX) <= 4;
 
-                        let svgContent = `<svg width="100%" height="100%" style="overflow:visible; pointer-events:none; position:absolute; top:0; left:0;">`;
-                        
-                        if(type === 'shape_arrow') {
-                            svgContent += `<defs><marker id="arrow-${wrap.dataset.id}" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0, 10 3.5, 0 7" fill="${stroke}"/></marker></defs>`;
-                            svgContent += `<line x1="2" y1="${height/2}" x2="${width-6}" y2="${height/2}" stroke="${stroke}" stroke-width="${sw}" stroke-dasharray="${dashArray}" marker-end="url(#arrow-${wrap.dataset.id})"/>`;
-                        }
-                        else if (type === 'shape_line') {
-                            svgContent += `<line x1="0" y1="${height/2}" x2="${width}" y2="${height/2}" stroke="${stroke}" stroke-width="${sw}" stroke-dasharray="${dashArray}"/>`;
-                        }
-                        else if (type === 'shape_rect') {
-                            svgContent += `<rect x="${sw/2}" y="${sw/2}" width="${Math.max(1, width - sw)}" height="${Math.max(1, height - sw)}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-dasharray="${dashArray}"/>`;
-                        }
-                        else if (type === 'shape_round_rect') {
-                            svgContent += `<rect x="${sw/2}" y="${sw/2}" width="${Math.max(1, width - sw)}" height="${Math.max(1, height - sw)}" rx="12" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-dasharray="${dashArray}"/>`;
-                        }
-                        else if (type === 'shape_circle') {
-                            svgContent += `<ellipse cx="${width/2}" cy="${height/2}" rx="${Math.max(1, width/2 - sw/2)}" ry="${Math.max(1, height/2 - sw/2)}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-dasharray="${dashArray}"/>`;
-                        }
-                        else if (type === 'shape_pentagon') {
-                            let cx = width / 2, cy = height / 2, r = Math.min(width, height) / 2 - sw;
-                            let points = [];
-                            for(let i = 0; i < 5; i++) {
-                                let a = (i * 2 * Math.PI) / 5 - Math.PI / 2;
-                                points.push(`${cx + r * Math.cos(a)},${cy + r * Math.sin(a)}`);
-                            }
-                            svgContent += `<polygon points="${points.join(' ')}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-dasharray="${dashArray}"/>`;
-                        }
-                        svgContent += `</svg>`;
-                        
-                        let oldSvg = wrap.querySelector('svg');
-                        if (oldSvg) oldSvg.remove();
-                        wrap.insertAdjacentHTML('beforeend', svgContent);
+                    if (isHorizLine) {
+                        let lineW = Math.max(Math.abs(sc.endX - sX), 16);
+                        let lineH = 20;
+                        shapeWrap.dataset.orientation = 'horizontal';
+                        shapeWrap.dataset.flipX = (sc.endX < sX) ? 'true' : 'false';
+                        shapeWrap.dataset.flipY = 'false';
+                        shapeWrap.style.left = Math.min(sX, sc.endX) + 'px';
+                        shapeWrap.style.top = (sY - lineH / 2) + 'px';
+                        shapeWrap.style.width = lineW + 'px';
+                        shapeWrap.style.height = lineH + 'px';
+                    } else if (isVertLine) {
+                        let lineH = Math.max(Math.abs(sc.endY - sY), 16);
+                        let lineW = 20;
+                        shapeWrap.dataset.orientation = 'vertical';
+                        shapeWrap.dataset.flipX = 'false';
+                        shapeWrap.dataset.flipY = (sc.endY < sY) ? 'true' : 'false';
+                        shapeWrap.style.left = (sX - lineW / 2) + 'px';
+                        shapeWrap.style.top = Math.min(sY, sc.endY) + 'px';
+                        shapeWrap.style.width = lineW + 'px';
+                        shapeWrap.style.height = lineH + 'px';
+                    } else {
+                        shapeWrap.dataset.orientation = (cMode === 'shape_line' || cMode === 'shape_arrow') ? 'diagonal' : 'box';
+                        shapeWrap.dataset.flipX = flipX ? 'true' : 'false';
+                        shapeWrap.dataset.flipY = flipY ? 'true' : 'false';
+                        shapeWrap.style.left = x + 'px'; 
+                        shapeWrap.style.top = y + 'px'; 
+                        shapeWrap.style.width = w + 'px'; 
+                        shapeWrap.style.height = h + 'px';
                     }
 
                     shapeWrap.innerHTML = `
@@ -3187,82 +4372,7 @@
                         <div class="bbox-handle handle-e" data-handle="e"></div>
                     `;
 
-                    const rotateHandle = shapeWrap.querySelector('.shape-rotate-handle');
-                    rotateHandle.onpointerdown = (ev) => {
-                        ev.stopPropagation(); ev.preventDefault();
-                        const r = shapeWrap.getBoundingClientRect();
-                        const cx = r.left + r.width / 2;
-                        const cy = r.top + r.height / 2;
-
-                        function doRotate(event) {
-                            let rad = Math.atan2(event.clientY - cy, event.clientX - cx);
-                            let deg = rad * (180 / Math.PI) - 270;
-                            if (event.shiftKey) deg = Math.round(deg / 15) * 15;
-                            shapeWrap.style.transform = `rotate(${deg}deg)`;
-                            shapeWrap.dataset.rotation = deg;
-                        }
-                        function stopRotate() {
-                            document.removeEventListener('pointermove', doRotate);
-                            document.removeEventListener('pointerup', stopRotate);
-                            saveCanvasStates(pageIndex);
-                        }
-                        document.addEventListener('pointermove', doRotate);
-                        document.addEventListener('pointerup', stopRotate);
-                    };
-
-                    shapeWrap.querySelectorAll('.bbox-handle').forEach(handle => {
-                        handle.onpointerdown = (ev) => {
-                            ev.stopPropagation(); ev.preventDefault();
-                            const dir = handle.dataset.handle;
-                            const startW = shapeWrap.offsetWidth;
-                            const startH = shapeWrap.offsetHeight;
-                            const startL = shapeWrap.offsetLeft;
-                            const startT = shapeWrap.offsetTop;
-                            const startX = ev.clientX;
-                            const startY = ev.clientY;
-
-                            function doBboxResize(event) {
-                                requestAnimationFrame(() => {
-                                    let dx = event.clientX - startX;
-                                    let dy = event.clientY - startY;
-
-                                    let nw = startW, nh = startH, nl = startL, nt = startT;
-
-                                    if (dir.includes('e')) nw = Math.max(20, startW + dx);
-                                    if (dir.includes('s')) nh = Math.max(20, startH + dy);
-                                    if (dir.includes('w')) {
-                                        nw = Math.max(20, startW - dx);
-                                        if (nw > 20) nl = startL + dx;
-                                    }
-                                    if (dir.includes('n')) {
-                                        nh = Math.max(20, startH - dy);
-                                        if (nh > 20) nt = startT + dy;
-                                    }
-
-                                    shapeWrap.style.width = nw + 'px';
-                                    shapeWrap.style.height = nh + 'px';
-                                    shapeWrap.style.left = nl + 'px';
-                                    shapeWrap.style.top = nt + 'px';
-                                    renderShapeSVG(shapeWrap);
-                                });
-                            }
-                            function stopBboxResize() {
-                                document.removeEventListener('pointermove', doBboxResize);
-                                document.removeEventListener('pointerup', stopBboxResize);
-                                saveCanvasStates(pageIndex);
-                            }
-                            document.addEventListener('pointermove', doBboxResize);
-                            document.addEventListener('pointerup', stopBboxResize);
-                        };
-                    });
-
-                    shapeWrap.onpointerdown = (ev) => {
-                        if(ev.target.closest('.shape-controls') || ev.target.closest('.bbox-handle') || ev.target.closest('.shape-rotate-handle')) return;
-                        document.querySelectorAll('.is-selected').forEach(el => el.classList.remove('is-selected'));
-                        shapeWrap.classList.add('is-selected');
-                        dragContainer(ev, shapeWrap);
-                    };
-
+                    applyShapeResizers(shapeWrap);
                     renderShapeSVG(shapeWrap);
                     wrapper.appendChild(shapeWrap);
                     saveCanvasStates(pageIndex);
@@ -3376,6 +4486,7 @@
                     });
                     setMode('select', document.querySelector('#tb-insert .tool-btn:first-child')); 
                 }
+                activeDrawingSession = null;
             };
         }
 
@@ -3621,6 +4732,7 @@
       }
 
       function rebindAnnotationBehaviors(element) {
+        if (!element) return;
         element.classList.remove('is-selected');
 
         if (element.classList.contains('sticky-note')) {
@@ -3642,10 +4754,27 @@
           }
         } else if (element.classList.contains('highlight-area-annotation') || element.classList.contains('remove-box-annotation')) {
           applyGenericResizer(element);
+        } else if (element.classList.contains('custom-shape-widget')) {
+          if (typeof applyShapeResizers === 'function') {
+            applyShapeResizers(element);
+          }
+          if (typeof updateSvgShapePath === 'function') {
+            updateSvgShapePath(element);
+          }
+        } else if (element.classList.contains('neet-box-annotation')) {
+          const content = element.querySelector('.neet-editable-question');
+          if (content && typeof attachSmartMultilingualListeners === 'function') {
+            attachSmartMultilingualListeners(content);
+          }
+          applyGenericResizer(element);
+        } else if (element.classList.contains('image-annotation-widget')) {
+          if (typeof applyImageResizers === 'function') {
+            applyImageResizers(element);
+          }
         }
 
         element.onpointerdown = (ev) => {
-          if (ev.target.closest('.sticky-header') || ev.target.closest('.callout-header') || ev.target.closest('.widget-header-drag') || ev.target.closest('.custom-resizer')) return;
+          if (ev.target.closest('.sticky-header') || ev.target.closest('.callout-header') || ev.target.closest('.widget-header-drag') || ev.target.closest('.custom-resizer') || ev.target.closest('.shape-resizer') || ev.target.closest('.img-resizer')) return;
           document.querySelectorAll('.is-selected').forEach(el => el.classList.remove('is-selected'));
           element.classList.add('is-selected');
         };
