@@ -240,26 +240,69 @@
             will-change: filter;
         }
 
-        /* NCERT WARM PAPER - ULTRA HIGH CONTRAST CRISP TEXT & WARM PARCHMENT */
-        body.theme-warm { 
-            background-color: #dfc88f !important; 
+        /* WPS OFFICE EYE PROTECTION - SAGE GREEN (#C7EDCC) & EYE COMFORT MODE */
+        /* Strict Rule: Replaces ONLY pure white background with #C7EDCC while preserving 100% original diagram colors, sharp lines, and crisp Hindi/English text */
+        body.theme-warm, body.theme-sage { 
+            background-color: #17211a !important; 
+            --md-sys-color-background: #17211a !important;
         }
-        body.theme-warm #workspace {
-            background-color: #dfc88f !important;
+        body.theme-warm #workspace, body.theme-sage #workspace {
+            background-color: #17211a !important;
         }
-        body.theme-warm .pdf-wrapper { 
-            background-color: #f8eed5 !important; 
-            box-shadow: 0 10px 40px rgba(78, 52, 12, 0.28), 0 0 28px rgba(184, 138, 48, 0.25) !important;
+        body.theme-warm .pdf-wrapper, body.theme-sage .pdf-wrapper { 
+            background-color: #C7EDCC !important; 
+            box-shadow: 0 10px 42px rgba(0, 0, 0, 0.6), 0 0 28px rgba(110, 180, 130, 0.18) !important;
         }
-        body.theme-warm .pdf-canvas { 
-            filter: sepia(0.55) hue-rotate(-18deg) saturate(1.22) contrast(1.48) brightness(0.97) !important;
+        body.theme-warm .pdf-canvas, body.theme-sage .pdf-canvas { 
+            mix-blend-mode: multiply !important;
+            filter: brightness(0.90) contrast(1.08) !important;
+            background-color: transparent !important;
         }
+        body.theme-warm .mini-preview-canvas-wrap, body.theme-sage .mini-preview-canvas-wrap {
+            background-color: #C7EDCC !important;
+            border-radius: 4px;
+        }
+        body.theme-warm .mini-preview-canvas, body.theme-sage .mini-preview-canvas {
+            mix-blend-mode: multiply !important;
+            filter: brightness(0.90) contrast(1.08) !important;
+            background-color: transparent !important;
+        }
+        body.theme-warm .remove-box-annotation, body.theme-sage .remove-box-annotation {
+            background-color: #C7EDCC !important;
+        }
+
+        /* WARM PARCHMENT PAPER THEME */
+        body.theme-parchment { 
+            background-color: #231c14 !important; 
+            --md-sys-color-background: #231c14 !important;
+        }
+        body.theme-parchment #workspace { background-color: #231c14 !important; }
+        body.theme-parchment .pdf-wrapper { 
+            background-color: #f7e8c3 !important; 
+            box-shadow: 0 10px 42px rgba(0, 0, 0, 0.55), 0 0 25px rgba(224, 168, 48, 0.16) !important;
+        }
+        body.theme-parchment .pdf-canvas { 
+            mix-blend-mode: multiply !important;
+            filter: brightness(0.80) contrast(1.10) !important;
+            background-color: transparent !important;
+        }
+        body.theme-parchment .mini-preview-canvas-wrap {
+            background-color: #f7e8c3 !important;
+            border-radius: 4px;
+        }
+        body.theme-parchment .mini-preview-canvas {
+            mix-blend-mode: multiply !important;
+            filter: brightness(0.80) contrast(1.10) !important;
+            background-color: transparent !important;
+        }
+        body.theme-parchment .remove-box-annotation { background-color: #f7e8c3 !important; }
 
         /* OLED BLACK GLOBAL FIX */
         body.theme-oled { background-color: #000000 !important; }
         body.theme-oled #workspace { background-color: #000000 !important; }
         body.theme-oled .pdf-wrapper { background-color: #121212 !important; box-shadow: 0 8px 30px rgba(255,255,255,0.06) !important; }
         body.theme-oled .pdf-canvas { filter: invert(0.92) hue-rotate(180deg) contrast(1.25); }
+        body.theme-oled .mini-preview-canvas { filter: invert(0.92) hue-rotate(180deg) contrast(1.25); }
         
         .text-layer { position: absolute; top: 0; left: 0; right: 0; bottom: 0; z-index: 3; overflow: hidden; outline: none; user-select: text !important; }
         .text-layer span { 
@@ -573,14 +616,14 @@
            4. ULTRA-SLIM & UNCONSTRAINED RESIZABLE MINI PREVIEW WIDGET
            ========================================================================== */
         .mini-preview-widget {
-            position: fixed; top: 110px; left: 60px; width: 280px; height: 380px;
+            position: fixed; top: 110px; left: 60px; width: 290px; height: 400px;
             background: var(--md-sys-color-surface);
             backdrop-filter: blur(var(--m3-blur-intensity)) saturate(180%);
             -webkit-backdrop-filter: blur(var(--m3-blur-intensity)) saturate(180%);
             border-radius: 14px; border: 1.5px solid var(--glass-border-glow);
             box-shadow: 0 10px 35px rgba(0,0,0,0.55), 0 0 20px var(--glass-border-glow);
             z-index: 9600; display: none; flex-direction: column; overflow: hidden;
-            min-width: 140px; min-height: 140px; box-sizing: border-box;
+            min-width: 160px; min-height: 160px; box-sizing: border-box;
             touch-action: none;
         }
         .mini-preview-header {
@@ -599,46 +642,68 @@
         .mini-nav-btn.active-mode { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
         
         .mini-preview-body {
-            flex: 1; overflow: auto; background: #0b0f19; padding: 8px; position: relative;
-            display: flex; align-items: center; justify-content: center;
+            flex: 1; overflow: auto; background: #0b0f19; padding: 10px; position: relative;
+            display: flex; align-items: flex-start; justify-content: flex-start;
             scroll-behavior: smooth; min-width: 0; min-height: 0;
+        }
+        .mini-preview-body::-webkit-scrollbar {
+            width: 5px; height: 5px;
+        }
+        .mini-preview-body::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.25); border-radius: 4px;
+        }
+        .mini-preview-body::-webkit-scrollbar-thumb:hover {
+            background: var(--md-sys-color-primary);
         }
         .mini-preview-canvas-wrap {
             display: block; position: relative; margin: auto; text-align: left;
             cursor: crosshair; user-select: none; flex-shrink: 0;
+            box-sizing: content-box;
         }
         .mini-preview-canvas {
             box-shadow: 0 6px 20px rgba(0,0,0,0.9); border-radius: 4px; background: #ffffff;
             display: block; max-width: none !important;
         }
         .mini-preview-viewport-rect {
-            position: absolute; border: 2px solid #00d2d3; background: rgba(0, 210, 211, 0.18);
-            border-radius: 3px; pointer-events: auto; cursor: grab; z-index: 25;
+            position: absolute; border: 2px solid #00d2d3; background: rgba(0, 210, 211, 0.2);
+            border-radius: 3px; pointer-events: auto; cursor: move; z-index: 25;
             box-shadow: 0 0 10px rgba(0, 210, 211, 0.6);
             transition: border-color 0.15s, background-color 0.15s;
         }
         .mini-preview-viewport-rect:hover {
-            border-color: #00ff66; background: rgba(0, 255, 102, 0.25);
+            border-color: #00ff66; background: rgba(0, 255, 102, 0.3);
         }
 
-        /* Floating Side Zoom Bar on Paper */
-        .mini-preview-zoom-bar {
-            position: absolute; right: 6px; top: 6px; background: var(--md-sys-color-surface-container-high);
-            border: 1px solid var(--glass-border-glow); border-radius: 14px; padding: 2px;
-            display: flex; flex-direction: column; align-items: center; gap: 2px; z-index: 30;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+        /* Dedicated Bottom Controls & Pan/Zoom Bar */
+        .mini-preview-footer {
+            background: var(--md-sys-color-surface-container-high);
+            border-top: 1px solid var(--md-sys-color-outline-variant);
+            padding: 4px 8px; display: flex; flex-direction: column; gap: 4px; flex-shrink: 0;
+            user-select: none;
         }
-        .mini-preview-zoom-bar button {
-            background: transparent; border: none; color: var(--md-sys-color-on-background);
-            width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center;
-            justify-content: center; cursor: pointer; transition: var(--transition-fast);
+        .mini-pan-row, .mini-zoom-row {
+            display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%;
         }
-        .mini-preview-zoom-bar button:hover {
-            background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary);
+        .mini-pan-slider {
+            flex: 1; height: 5px; cursor: pointer; accent-color: var(--md-sys-color-primary);
+            border-radius: 4px; outline: none; background: var(--md-sys-color-surface-container);
         }
+        .mini-tool-icon-btn {
+            background: var(--md-sys-color-surface-container); border: 1px solid var(--md-sys-color-outline-variant);
+            color: var(--md-sys-color-on-background); border-radius: 4px; width: 22px; height: 22px;
+            display: flex; align-items: center; justify-content: center; cursor: pointer; transition: var(--transition-fast);
+        }
+        .mini-tool-icon-btn span { font-size: 14px; }
+        .mini-tool-icon-btn:hover { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
+        .mini-tool-text-btn {
+            background: var(--md-sys-color-surface-container); border: 1px solid var(--md-sys-color-outline-variant);
+            color: var(--md-sys-color-on-background); border-radius: 4px; padding: 2px 6px; font-size: 9px; font-weight: 800;
+            display: flex; align-items: center; gap: 2px; cursor: pointer; transition: var(--transition-fast);
+        }
+        .mini-tool-text-btn:hover { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
         .mini-zoom-val {
-            font-size: 7.5px; font-weight: 900; color: var(--md-sys-color-primary);
-            text-align: center; user-select: none;
+            font-size: 8.5px; font-weight: 900; color: var(--md-sys-color-primary);
+            min-width: 32px; text-align: center; user-select: none;
         }
 
         /* 8-Directional Complete Freeform Resizer Handles */
@@ -925,16 +990,16 @@
     <div class="ambient-mesh"></div>
 
     <!-- Header Navigation -->
-    <header id="mainHeader" onmouseenter="cancelHide()" onmouseleave="startHide()">
+    <header id="mainHeader">
         <div class="top-nav">
             <div class="logo">
                 <span>Adarsh's PDF Viewer</span>
             </div>
-            <div class="tabs">
-                <div class="tab active" data-tab="home" onmouseenter="switchTab('home', this)" onclick="switchTab('home', this)">Home</div>
-                <div class="tab insert-tab" data-tab="insert" onmouseenter="switchTab('insert', this)" onclick="switchTab('insert', this)">Insert</div>
-                <div class="tab comment-tab" data-tab="comment" onmouseenter="switchTab('comment', this)" onclick="switchTab('comment', this)">Comment</div>
-                <div class="tab neet-tab" data-tab="tools" onmouseenter="switchTab('tools', this)" onclick="switchTab('tools', this)">Tools</div>
+            <div class="tabs" onmouseenter="cancelHide()" onmouseleave="startHide()">
+                <div class="tab active" data-tab="home" onclick="switchTab('home', this)">Home</div>
+                <div class="tab insert-tab" data-tab="insert" onclick="switchTab('insert', this)">Insert</div>
+                <div class="tab comment-tab" data-tab="comment" onclick="switchTab('comment', this)">Comment</div>
+                <div class="tab neet-tab" data-tab="tools" onclick="switchTab('tools', this)">Tools</div>
             </div>
             
             <button class="tool-btn" style="width:38px; height:38px;" onclick="toggleSettings(true)" title="Customization & Settings">
@@ -944,7 +1009,7 @@
             <button style="background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); padding: 8px 18px; border-radius: var(--border-radius-pill); border:none; cursor: pointer; font-weight: 800; box-shadow:0 0 15px var(--glass-border-glow); transition: var(--transition-fast);" onclick="saveRealHDPDF()">Save PDF</button>
         </div>
 
-        <div class="toolbar-panel" id="toolbarPanel">
+        <div class="toolbar-panel" id="toolbarPanel" onmouseenter="cancelHide()" onmouseleave="startHide()">
             <!-- 1. HOME TAB -->
             <div class="toolbar-group active" id="tb-home">
                 <button class="tool-btn" onclick="document.getElementById('pdfUploader').click()">
@@ -968,8 +1033,9 @@
                 <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; padding:0 6px; border-left: 1px solid var(--md-sys-color-outline-variant); border-right: 1px solid var(--md-sys-color-outline-variant); margin:0 4px;">
                     <span style="font-size:8.5px; font-weight:800; color:var(--md-sys-color-primary); letter-spacing:0.5px;">VIEW</span>
                     <div style="display:flex; gap:2px;">
-                        <button class="tool-btn" style="width:32px;height:32px;" onclick="setVisualTheme('default')" title="Default Day"><span class="material-symbols-rounded" style="font-size:17px;">light_mode</span></button>
-                        <button class="tool-btn" style="width:32px;height:32px; color:#e67e22;" onclick="setVisualTheme('warm')" title="NCERT Warm Paper (Eye Protection)"><span class="material-symbols-rounded" style="font-size:17px;">menu_book</span></button>
+                        <button class="tool-btn" style="width:32px;height:32px;" onclick="setVisualTheme('default')" title="Default Day (White)"><span class="material-symbols-rounded" style="font-size:17px;">light_mode</span></button>
+                        <button class="tool-btn" style="width:32px;height:32px; color:#2ed573;" onclick="setVisualTheme('sage')" title="WPS Eye Protection Mode (Sage Green #C7EDCC)"><span class="material-symbols-rounded" style="font-size:17px;">energy_savings_leaf</span></button>
+                        <button class="tool-btn" style="width:32px;height:32px; color:#e67e22;" onclick="setVisualTheme('parchment')" title="Warm Paper Parchment"><span class="material-symbols-rounded" style="font-size:17px;">menu_book</span></button>
                         <button class="tool-btn" style="width:32px;height:32px; color:#a8c7fa;" onclick="setVisualTheme('oled')" title="OLED Black"><span class="material-symbols-rounded" style="font-size:17px;">dark_mode</span></button>
                     </div>
                 </div>
@@ -1167,14 +1233,26 @@
                 <canvas class="mini-preview-canvas" id="miniPreviewCanvas"></canvas>
                 <div class="mini-preview-viewport-rect" id="miniPreviewViewportRect" title="Active Viewport Indicator (Drag or Click to navigate)"></div>
             </div>
-            <!-- Floating Side Zoom & View Controls -->
-            <div class="mini-preview-zoom-bar">
-                <button onclick="zoomInMiniPreview()" title="Zoom In (+)"><span class="material-symbols-rounded" style="font-size:15px;">add</span></button>
-                <span id="miniPreviewZoomBadge" class="mini-zoom-val">100%</span>
-                <button onclick="zoomOutMiniPreview()" title="Zoom Out (-)"><span class="material-symbols-rounded" style="font-size:15px;">remove</span></button>
-                <button onclick="resetMiniPreviewZoom()" title="Reset Full Page Fit"><span class="material-symbols-rounded" style="font-size:13px;">restart_alt</span></button>
-                <button onclick="fitMiniPreviewHalf('top')" title="Inspect Top Half (Page Header/Questions)"><span class="material-symbols-rounded" style="font-size:13px;">vertical_align_top</span></button>
-                <button onclick="fitMiniPreviewHalf('bottom')" title="Inspect Bottom Half (Answers/Footers)"><span class="material-symbols-rounded" style="font-size:13px;">vertical_align_bottom</span></button>
+        </div>
+        <!-- Bottom Pan Slider & Zoom Navigation Footer -->
+        <div class="mini-preview-footer" id="miniPreviewFooter">
+            <div class="mini-pan-row">
+                <button class="mini-tool-icon-btn" onclick="panMiniPreviewStep(-0.15)" title="Pan Left"><span class="material-symbols-rounded">chevron_left</span></button>
+                <span style="font-size:9px; font-weight:800; color:var(--md-sys-color-primary); white-space:nowrap;">↔️ PAN</span>
+                <input type="range" id="miniPanXSlider" min="0" max="100" value="0" step="1" oninput="onMiniPanSliderInput(this.value)" title="Pan Page Left / Right" class="mini-pan-slider">
+                <button class="mini-tool-icon-btn" onclick="panMiniPreviewStep(0.15)" title="Pan Right"><span class="material-symbols-rounded">chevron_right</span></button>
+            </div>
+            <div class="mini-zoom-row">
+                <div style="display:flex; align-items:center; gap:3px;">
+                    <button class="mini-tool-icon-btn" onclick="zoomOutMiniPreview()" title="Zoom Out (-)"><span class="material-symbols-rounded">remove</span></button>
+                    <span id="miniPreviewZoomBadge" class="mini-zoom-val">100%</span>
+                    <button class="mini-tool-icon-btn" onclick="zoomInMiniPreview()" title="Zoom In (+)"><span class="material-symbols-rounded">add</span></button>
+                    <button class="mini-tool-icon-btn" onclick="resetMiniPreviewZoom()" title="Reset Full Page Fit"><span class="material-symbols-rounded">restart_alt</span></button>
+                </div>
+                <div style="display:flex; align-items:center; gap:4px;">
+                    <button class="mini-tool-text-btn" onclick="fitMiniPreviewHalf('top')" title="Inspect Top Half (Questions)"><span class="material-symbols-rounded">vertical_align_top</span> Top</button>
+                    <button class="mini-tool-text-btn" onclick="fitMiniPreviewHalf('bottom')" title="Inspect Bottom Half (Answers)"><span class="material-symbols-rounded">vertical_align_bottom</span> Bot</button>
+                </div>
             </div>
         </div>
     </div>
@@ -1569,11 +1647,19 @@
         function undo() { UndoRedoManager.undo(); }
         function redo() { UndoRedoManager.redo(); }
 
-        /* --- 3. HEADER & FAST HOVER ENGINE --- */
+        /* --- 3. HEADER & STRICT TAB BOUNDARY HOVER ENGINE --- */
         let headerHideTimer;
         const toolbarPanel = document.getElementById('toolbarPanel');
-        function cancelHide() { clearTimeout(headerHideTimer); toolbarPanel.classList.add('show'); }
-        function startHide() { headerHideTimer = setTimeout(() => { toolbarPanel.classList.remove('show'); }, 1200); }
+        function cancelHide() { 
+            clearTimeout(headerHideTimer); 
+            if (toolbarPanel) toolbarPanel.classList.add('show'); 
+        }
+        function startHide() { 
+            clearTimeout(headerHideTimer);
+            headerHideTimer = setTimeout(() => { 
+                if (toolbarPanel) toolbarPanel.classList.remove('show'); 
+            }, 350); 
+        }
 
         let shapeTimer;
         function openShapeMenu() { clearTimeout(shapeTimer); document.getElementById('shapeSubMenu').style.display = 'flex'; }
@@ -1947,7 +2033,7 @@
                             useCORS: true, 
                             allowTaint: true,
                             logging: false,
-                            backgroundColor: (currentActiveThemeMode === 'warm') ? '#e8d4a0' : ((currentActiveThemeMode === 'oled') ? '#121212' : '#ffffff')
+                            backgroundColor: (currentActiveThemeMode === 'sage' || currentActiveThemeMode === 'warm') ? '#C7EDCC' : (currentActiveThemeMode === 'parchment' ? '#f7e8c3' : ((currentActiveThemeMode === 'oled') ? '#121212' : '#ffffff'))
                         });
                         const dataUrl = canvas.toDataURL('image/png');
                         const base64Data = dataUrl.replace(/^data:image\/png;base64,/, "");
@@ -2007,7 +2093,7 @@
                                 useCORS: true, 
                                 allowTaint: true,
                                 logging: false,
-                                backgroundColor: (currentActiveThemeMode === 'warm') ? '#e8d4a0' : ((currentActiveThemeMode === 'oled') ? '#121212' : '#ffffff')
+                                backgroundColor: (currentActiveThemeMode === 'sage' || currentActiveThemeMode === 'warm') ? '#C7EDCC' : (currentActiveThemeMode === 'parchment' ? '#f7e8c3' : ((currentActiveThemeMode === 'oled') ? '#121212' : '#ffffff'))
                             });
                         } finally {
                             wrapper.classList.remove('is-exporting');
@@ -2084,23 +2170,35 @@
                 return;
             }
             try {
-                const page = await pdfDoc.getPage(pageNum || 1);
+                const targetPageNum = pageNum || 1;
+                const page = await pdfDoc.getPage(targetPageNum);
                 const unscaled = page.getViewport({ scale: 1.0 });
                 const workspaceEl = document.getElementById('workspace');
-                const availableW = Math.max(200, (workspaceEl ? workspaceEl.clientWidth : window.innerWidth) - 20);
                 
-                let targetScale = availableW / unscaled.width;
-                targetScale = Math.max(0.4, Math.min(3.5, parseFloat(targetScale.toFixed(2))));
+                // Calculate available width inside workspace on laptop/desktop
+                const workspaceW = workspaceEl ? workspaceEl.clientWidth : window.innerWidth;
+                const availableW = Math.max(200, workspaceW - 40);
+                
+                let targetScale = availableW / (unscaled.width || 595);
+                targetScale = parseFloat(targetScale.toFixed(3));
+                targetScale = Math.max(0.2, Math.min(6.0, targetScale));
+                
+                const slider = document.getElementById('zoomSlider');
+                if (slider) {
+                    if (targetScale > parseFloat(slider.max)) slider.max = (Math.ceil(targetScale) + 1).toString();
+                    if (targetScale < parseFloat(slider.min)) slider.min = Math.max(0.1, parseFloat((targetScale - 0.1).toFixed(2))).toString();
+                    slider.value = targetScale;
+                }
                 
                 customScale = targetScale;
-                const slider = document.getElementById('zoomSlider');
-                if (slider) slider.value = customScale;
                 updateZoomPercentDisplay(customScale);
                 saveAllActiveCanvasStates();
                 await initSeamlessDocument();
+                if (workspaceEl) workspaceEl.scrollLeft = 0;
                 showToast(`↔️ Adjust Width: PDF Matched to Screen Width (${Math.round(customScale * 100)}%)`);
             } catch(e) {
                 console.error("Adjust width failed:", e);
+                showToast("Could not adjust width for this PDF");
             }
         }
 
@@ -2254,20 +2352,24 @@
         let currentActiveThemeMode = 'default';
         function setVisualTheme(mode) {
             currentActiveThemeMode = mode;
-            document.body.classList.remove('theme-warm', 'theme-oled');
+            document.body.classList.remove('theme-warm', 'theme-sage', 'theme-parchment', 'theme-oled');
             
-            if (mode === 'warm') {
+            if (mode === 'sage' || mode === 'warm') {
                 document.body.classList.add('theme-warm');
-                showToast("📖 NCERT Warm Mode Active");
+                showToast("🌿 WPS Eye Protection Mode Active (#C7EDCC Sage Green)");
+            } else if (mode === 'parchment') {
+                document.body.classList.add('theme-parchment');
+                showToast("📖 Warm Parchment Paper Mode Active");
             } else if (mode === 'oled') {
                 document.body.classList.add('theme-oled');
                 showToast("🌙 OLED Black Mode Active");
             } else {
-                showToast("☀️ Default Visual Theme Active");
+                showToast("☀️ Default Day Mode Active (#FFFFFF)");
             }
         }
 
         function switchTab(tabId, el) { 
+            cancelHide();
             document.querySelectorAll('.tab').forEach(t => t.classList.remove('active')); 
             if (el && el.classList) {
                 el.classList.add('active');
@@ -2282,6 +2384,10 @@
         }
 
         document.addEventListener('pointerdown', (e) => {
+            if (toolbarPanel && !e.target.closest('.tabs') && !e.target.closest('.toolbar-panel')) {
+                clearTimeout(headerHideTimer);
+                toolbarPanel.classList.remove('show');
+            }
             if(!e.target.closest('.custom-shape-widget') && 
                !e.target.closest('.highlight-area-annotation') && 
                !e.target.closest('.remove-box-annotation') && 
@@ -2411,28 +2517,39 @@
                 });
             });
 
-            // Viewport drag support on the minimap
+            // Viewport drag support on the minimap (2D: X and Y)
             const vRect = document.getElementById('miniPreviewViewportRect');
             if (vRect) {
                 vRect.addEventListener('pointerdown', (e) => {
                     e.stopPropagation();
                     e.preventDefault();
+                    const startX = e.clientX;
                     const startY = e.clientY;
                     const startVTop = vRect.offsetTop;
+                    const startVLeft = vRect.offsetLeft;
                     const canvas = document.getElementById('miniPreviewCanvas');
                     const cH = canvas ? (parseFloat(canvas.style.height) || canvas.height) : 200;
+                    const cW = canvas ? (parseFloat(canvas.style.width) || canvas.width) : 150;
 
                     function onDragViewport(ev) {
+                        const dX = ev.clientX - startX;
                         const dY = ev.clientY - startY;
                         const newVTop = Math.max(0, Math.min(cH - vRect.offsetHeight, startVTop + dY));
+                        const newVLeft = Math.max(0, Math.min(cW - vRect.offsetWidth, startVLeft + dX));
+                        
                         vRect.style.top = `${newVTop}px`;
+                        vRect.style.left = `${newVLeft}px`;
 
-                        const percent = newVTop / (cH || 1);
+                        const percentY = newVTop / (cH || 1);
+                        const percentX = (cW > vRect.offsetWidth) ? (newVLeft / (cW - vRect.offsetWidth)) : 0;
+                        
                         const targetWrapper = document.getElementById(`pdfWrapper-${currentMiniPreviewPage}`);
                         const workspaceEl = document.getElementById('workspace');
                         if (targetWrapper && workspaceEl) {
-                            const targetOffset = targetWrapper.offsetTop - 90 + (percent * targetWrapper.offsetHeight);
-                            workspaceEl.scrollTo({ top: targetOffset, behavior: 'auto' });
+                            const targetOffsetY = targetWrapper.offsetTop - 90 + (percentY * targetWrapper.offsetHeight);
+                            const maxScrollLeft = workspaceEl.scrollWidth - workspaceEl.clientWidth;
+                            const targetOffsetX = maxScrollLeft > 0 ? (percentX * maxScrollLeft) : 0;
+                            workspaceEl.scrollTo({ top: targetOffsetY, left: targetOffsetX, behavior: 'auto' });
                         }
                     }
 
@@ -2461,6 +2578,35 @@
             }
         }
 
+        // Horizontal pan slider for Mini Preview and Workspace
+        function onMiniPanSliderInput(val) {
+            const percent = parseFloat(val) / 100;
+            const bodyEl = document.getElementById('miniPreviewBody');
+            if (bodyEl) {
+                const maxMiniScroll = bodyEl.scrollWidth - bodyEl.clientWidth;
+                if (maxMiniScroll > 0) {
+                    bodyEl.scrollLeft = percent * maxMiniScroll;
+                }
+            }
+            const workspaceEl = document.getElementById('workspace');
+            if (workspaceEl) {
+                const maxWorkspaceScroll = workspaceEl.scrollWidth - workspaceEl.clientWidth;
+                if (maxWorkspaceScroll > 0) {
+                    workspaceEl.scrollLeft = percent * maxWorkspaceScroll;
+                }
+            }
+            updateMiniPreviewViewportRect(currentMiniPreviewPage);
+        }
+
+        function panMiniPreviewStep(deltaPercent) {
+            const slider = document.getElementById('miniPanXSlider');
+            if (!slider) return;
+            let currentVal = parseFloat(slider.value) || 0;
+            let newVal = Math.max(0, Math.min(100, currentVal + (deltaPercent * 100)));
+            slider.value = newVal;
+            onMiniPanSliderInput(newVal);
+        }
+
         function toggleMiniSyncLock() {
             isMiniPreviewSyncLocked = !isMiniPreviewSyncLocked;
             const btn = document.getElementById('btnMiniSyncLock');
@@ -2484,7 +2630,7 @@
             if (isMiniPreviewModeActive) {
                 if (btn) btn.classList.add('active');
                 openMiniPreview(pageNum);
-                showToast("🔍 Mini Preview Active (Resize from any side or inspect any page)");
+                showToast("🔍 Mini Preview Active (Drag pan slider or resize widget)");
             } else {
                 if (btn) btn.classList.remove('active');
                 widget.style.display = 'none';
@@ -2601,9 +2747,16 @@
             const cH = parseFloat(canvas.style.height) || canvas.height;
 
             vRect.style.left = `${Math.floor(relXPercent * cW)}px`;
-            vRect.style.width = `${Math.max(10, Math.min(cW, Math.floor(relWPercent * cW)))}px`;
+            vRect.style.width = `${Math.max(12, Math.min(cW, Math.floor(relWPercent * cW)))}px`;
             vRect.style.top = `${Math.floor(relYPercent * cH)}px`;
-            vRect.style.height = `${Math.max(8, Math.min(cH, Math.floor(relHPercent * cH)))}px`;
+            vRect.style.height = `${Math.max(10, Math.min(cH, Math.floor(relHPercent * cH)))}px`;
+
+            // Sync Pan Slider with horizontal workspace scroll
+            const maxWorkspaceScroll = workspaceEl.scrollWidth - workspaceEl.clientWidth;
+            const panSlider = document.getElementById('miniPanXSlider');
+            if (panSlider && maxWorkspaceScroll > 0) {
+                panSlider.value = Math.round((workspaceEl.scrollLeft / maxWorkspaceScroll) * 100);
+            }
         }
 
         function syncMiniPreviewOnWorkspaceScroll() {
@@ -2645,14 +2798,18 @@
             const canvasWrap = document.getElementById('miniPreviewCanvasWrap');
             if (!canvasWrap) return;
             const rect = canvasWrap.getBoundingClientRect();
+            const clickX = e.clientX - rect.left;
             const clickY = e.clientY - rect.top;
-            const clickPercent = Math.max(0, Math.min(1, clickY / rect.height));
+            const clickPercentY = Math.max(0, Math.min(1, clickY / rect.height));
+            const clickPercentX = Math.max(0, Math.min(1, clickX / rect.width));
 
             const targetWrapper = document.getElementById(`pdfWrapper-${currentMiniPreviewPage}`);
             const workspaceEl = document.getElementById('workspace');
             if (targetWrapper && workspaceEl) {
-                const targetOffset = targetWrapper.offsetTop - 90 + (clickPercent * targetWrapper.offsetHeight);
-                workspaceEl.scrollTo({ top: targetOffset, behavior: 'smooth' });
+                const targetOffsetY = targetWrapper.offsetTop - 90 + (clickPercentY * targetWrapper.offsetHeight);
+                const maxScrollLeft = workspaceEl.scrollWidth - workspaceEl.clientWidth;
+                const targetOffsetX = maxScrollLeft > 0 ? (clickPercentX * maxScrollLeft) : 0;
+                workspaceEl.scrollTo({ top: targetOffsetY, left: targetOffsetX, behavior: 'smooth' });
                 pageNum = currentMiniPreviewPage;
                 document.getElementById('pageIndicator').innerText = `Page ${pageNum} of ${pdfDoc.numPages}`;
             }
@@ -2672,8 +2829,8 @@
             }
 
             const bodyEl = document.getElementById('miniPreviewBody');
-            const availW = Math.max(80, (bodyEl ? bodyEl.clientWidth : 240) - 24);
-            const availH = Math.max(80, (bodyEl ? bodyEl.clientHeight : 320) - 24);
+            const availW = Math.max(60, (bodyEl ? bodyEl.clientWidth : 240) - 20);
+            const availH = Math.max(60, (bodyEl ? bodyEl.clientHeight : 320) - 20);
 
             pdfDoc.getPage(targetNum).then(page => {
                 const unscaled = page.getViewport({ scale: 1.0 });
@@ -2746,7 +2903,12 @@
             document.getElementById('miniPreviewZoomBadge').innerText = "100%";
             renderMiniPreviewPage(currentMiniPreviewPage);
             const bodyEl = document.getElementById('miniPreviewBody');
-            if (bodyEl) bodyEl.scrollTop = 0;
+            if (bodyEl) {
+                bodyEl.scrollTop = 0;
+                bodyEl.scrollLeft = 0;
+            }
+            const panSlider = document.getElementById('miniPanXSlider');
+            if (panSlider) panSlider.value = 0;
         }
 
         function fitMiniPreviewHalf(section) {
@@ -2760,7 +2922,7 @@
                     else if (section === 'bottom') bodyEl.scrollTop = bodyEl.scrollHeight;
                 }
             }, 100);
-            showToast(`Inspecting ${section === 'top' ? 'Top Half (Header/Questions)' : 'Bottom Half (Footer/Answers)'} of Page ${currentMiniPreviewPage}`);
+            showToast(`Inspecting ${section === 'top' ? 'Top Half (Questions)' : 'Bottom Half (Answers)'} of Page ${currentMiniPreviewPage}`);
         }
 
         // Initialize Mini Preview Resizer on DOM load
