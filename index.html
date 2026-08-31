@@ -281,7 +281,7 @@
             will-change: filter;
         }
 
-        /* WPS OFFICE EYE PROTECTION - SAGE GREEN (#C7EDCC) & EYE COMFORT MODE */
+        /* EYE PROTECTION - & EYE COMFORT MODE */
         /* Strict Rule: Replaces ONLY pure white background with #C7EDCC while preserving 100% original diagram colors, sharp lines, and crisp Hindi/English text */
         body.theme-warm, body.theme-sage { 
             background-color: #17211a !important; 
@@ -1069,7 +1069,7 @@
                     <span style="font-size:8.5px; font-weight:800; color:var(--md-sys-color-primary); letter-spacing:0.5px;">VIEW</span>
                     <div style="display:flex; gap:2px;">
                         <button class="tool-btn" style="width:32px;height:32px;" onclick="setVisualTheme('default')" title="Default Day (White)"><span class="material-symbols-rounded" style="font-size:17px;">light_mode</span></button>
-                        <button class="tool-btn" style="width:32px;height:32px; color:#2ed573;" onclick="setVisualTheme('sage')" title="WPS Eye Protection Mode (Sage Green #C7EDCC)"><span class="material-symbols-rounded" style="font-size:17px;">energy_savings_leaf</span></button>
+                        <button class="tool-btn" style="width:32px;height:32px; color:#2ed573;" onclick="setVisualTheme('sage')" title="Eye Protection Mode"><span class="material-symbols-rounded" style="font-size:17px;">energy_savings_leaf</span></button>
                         <button class="tool-btn" style="width:32px;height:32px; color:#e67e22;" onclick="setVisualTheme('parchment')" title="Warm Paper Parchment"><span class="material-symbols-rounded" style="font-size:17px;">menu_book</span></button>
                         <button class="tool-btn" style="width:32px;height:32px; color:#a8c7fa;" onclick="setVisualTheme('oled')" title="OLED Black"><span class="material-symbols-rounded" style="font-size:17px;">dark_mode</span></button>
                     </div>
@@ -1090,7 +1090,7 @@
                                    title="Type percentage (e.g. 100%) & Enter">
                         </div>
                         <input type="range" id="zoomSlider" min="0.4" max="3.5" step="0.01" value="1.0" style="width:110px; cursor:pointer;" 
-                               oninput="liveZoomPreview(this.value)" onchange="updateZoomScaler(this.value)" title="Live Zoom Scaler">
+                               oninput="liveZoomPreview(this.value)" onchange="updateZoomScaler(this.value)" title="Zoom Scaler">
                     </div>
                     <button class="tool-btn" style="width:32px; height:32px;" onclick="zoomIn()"><span class="material-symbols-rounded" style="font-size:17px;">zoom_in</span></button>
                 </div>
@@ -1195,7 +1195,7 @@
                 <canvas class="pdf-canvas" id="pdfCanvas-1"></canvas>
                 <div class="text-layer" id="textLayer-1">
                     <div style="padding:40px; font-size:17px; color:var(--md-sys-color-on-background);" class="page-linked" data-page="1">
-                        <h3 style="color:var(--md-sys-color-primary); margin-bottom:10px;">Material 3 PDF Studio (Zero-Lag Ultra Edition)</h3>
+                        <h3 style="color:var(--md-sys-color-primary); margin-bottom:10px;">Adarsh's PDF Viewer</h3>
                     </div>
                 </div>
                 <canvas class="draw-canvas" id="drawCanvas-1"></canvas>
@@ -2528,7 +2528,7 @@
             
             if (mode === 'sage' || mode === 'warm') {
                 document.body.classList.add('theme-warm');
-                showToast("🌿 WPS Eye Protection Mode Active (#C7EDCC Sage Green)");
+                showToast("🌿 Eye Protection Mode Active");
             } else if (mode === 'parchment') {
                 document.body.classList.add('theme-parchment');
                 showToast("📖 Warm Parchment Paper Mode Active");
@@ -4901,7 +4901,7 @@
             await initSeamlessDocument();
           }
           document.getElementById('loadingOverlay').style.display = 'none';
-          showToast(`⚡ ${file.name} mounted & Width Auto-Adjusted`);
+          showToast(`⚡ ${file.name} is opened`);
 
           if (multiTabChannel) {
             multiTabChannel.postMessage({ type: 'DOC_OPENED', docId: currentDocumentChecksum, filename: file.name });
