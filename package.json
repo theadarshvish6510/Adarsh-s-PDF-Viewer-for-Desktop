@@ -5,10 +5,18 @@
   "type": "module",
   "scripts": {
     "dev": "node server.js",
-    "build": "node -e \"console.log('Static assets ready')\"",
-    "start": "node server.js"
+    "build": "esbuild src/pdfium-client.js --bundle --minify --format=iife --outfile=pdfium-engine.js --platform=browser && esbuild src/material-components.js --bundle --minify --format=esm --outfile=material-web.js --platform=browser && cp -f node_modules/@hyzyla/pdfium/dist/pdfium.wasm ./pdfium.wasm",
+    "start": "node server.js",
+    "lint": "node --check server.js"
   },
   "dependencies": {
-    "express": "^4.21.2"
+    "@hyzyla/pdfium": "^2.1.13",
+    "@material/web": "^2.5.0",
+    "express": "^4.21.2",
+    "lit": "^3.3.3",
+    "pdf-lib": "^1.17.1"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
   }
 }

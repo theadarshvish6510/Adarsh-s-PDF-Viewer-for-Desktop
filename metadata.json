@@ -1,6 +1,6 @@
 {
   "name": "Adarsh's PDF Viewer",
-  "description": "Enterprise-grade Material 3 PDF Studio & Annotation Workstation with real-time vector tools, KaTeX mathematical typesetting, and NTA pace simulation.",
+  "description": "High-performance Material Design 3 PDF Viewer and Editor featuring instant zero-delay rendering, smooth seamless continuous scrolling, eye protection modes, versatile annotations, drawing, shapes, and study tools.",
   "requestFramePermissions": [],
   "majorCapabilities": [
     "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
