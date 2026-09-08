@@ -917,8 +917,7 @@
             transform: none !important;
         }
 
-        /* Standalone Pill Button at rest (e.g. Cropper) */
-        #btnCropperTool,
+        /* Standalone Pill Button at rest (optional helper) */
         .tool-btn.standalone-pill {
             border-radius: 9999px !important;
         }
@@ -1550,35 +1549,40 @@
         .page-info { font-weight: 800; font-size: 14px; color: var(--md-sys-color-on-background); min-width: 110px; text-align: center; white-space: nowrap; cursor: pointer; }
         .page-info:hover { color: var(--md-sys-color-primary); text-decoration: underline; }
 
-        /* FULLSCREEN PRESERVATION STYLES */
+        /* FULLSCREEN CONTROLLER AUTO-HIDE STYLES (ZERO JITTER & PRECISE BOUNDING HIT-BOX ENGINE) */
         body.is-fullscreen #mainHeader {
-            top: 0; transform: translateY(calc(-100% + 8px));
-            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            top: 0;
+            transform: translateY(calc(-100% - 15px));
+            opacity: 0;
+            pointer-events: none;
+            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s ease;
+            will-change: transform, opacity;
+        }
+        body.is-fullscreen #mainHeader.fs-active {
+            transform: translateY(10px);
+            opacity: 1;
             pointer-events: auto;
         }
-        body.is-fullscreen #mainHeader:hover { transform: translateY(10px); }
-        body.is-fullscreen #mainHeader::after {
-            content: ''; position: absolute; bottom: 0; left: 35%; right: 35%; height: 6px; 
-            background: var(--md-sys-color-primary); border-radius: 0 0 8px 8px;
-            box-shadow: 0 0 15px var(--glass-border-glow); opacity: 1; transition: opacity 0.2s; cursor: pointer;
+        body.is-fullscreen #mainHeader .top-nav {
+            pointer-events: auto;
         }
-        body.is-fullscreen #mainHeader:hover::after { opacity: 0; }
+        body.is-fullscreen #mainHeader .toolbar-panel.show {
+            pointer-events: auto;
+        }
 
         body.is-fullscreen .bottom-nav {
-            bottom: 0; transform: translateX(-50%) translateY(calc(100% - 8px));
-            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), bottom 0.3s;
-            border-radius: 20px 20px 0 0; padding-top: 12px;
+            bottom: 15px;
+            transform: translateX(-50%) translateY(calc(100% + 40px));
+            opacity: 0;
+            pointer-events: none;
+            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s ease;
+            will-change: transform, opacity;
         }
-        body.is-fullscreen .bottom-nav::before {
-            content: ''; position: absolute; top: 0; left: 20%; right: 20%; height: 6px; 
-            background: var(--md-sys-color-primary); border-radius: 8px 8px 0 0;
-            box-shadow: 0 0 15px var(--glass-border-glow); opacity: 1; transition: opacity 0.2s; cursor: pointer;
-        }
-        body.is-fullscreen .bottom-nav:hover {
+        body.is-fullscreen .bottom-nav.fs-active {
             transform: translateX(-50%) translateY(0);
-            bottom: 15px; border-radius: var(--border-radius-pill);
+            opacity: 1;
+            pointer-events: auto;
         }
-        body.is-fullscreen .bottom-nav:hover::before { opacity: 0; }
 
         /* ADVANCED VECTOR SHAPES ENGINE & QUESTION BOXES */
         .custom-shape-widget {
@@ -3687,7 +3691,7 @@
                 <div class="toolbar-divider"></div>
 
                 <!-- Center Standalone: [Cropper] -->
-                <button class="tool-btn" id="btnCropperTool" style="border-radius: 9999px;" onclick="setMode('snip', this)" title="Snip / Crop Image Area">
+                <button class="tool-btn" id="btnCropperTool" onclick="setMode('snip', this)" title="Snip / Crop Image Area">
                     <span class="material-symbols-rounded" style="color:#27ae60;">crop</span>
                     <span class="label">Cropper</span>
                 </button>
@@ -6061,23 +6065,248 @@
         function undo() { UndoRedoManager.undo(); }
         function redo() { UndoRedoManager.redo(); }
 
-        /* --- 3. HEADER & STRICT TAB BOUNDARY HOVER ENGINE --- */
-        let headerHideTimer;
+        /* --- 3. ADVANCED CONTROLLER & FULLSCREEN AUTO-HIDE ENGINE --- */
+        let subControllerTimer = null;
+        let headerHideTimer = null;
+        let footerHideTimer = null;
+
         const toolbarPanel = document.getElementById('toolbarPanel');
-        function cancelHide() { 
-            clearTimeout(headerHideTimer); 
-            if (toolbarPanel) toolbarPanel.classList.add('show'); 
-        }
-        function startHide() { 
-            clearTimeout(headerHideTimer);
-            headerHideTimer = setTimeout(() => { 
-                if (toolbarPanel) toolbarPanel.classList.remove('show'); 
-            }, 180); 
+        const mainHeaderEl = document.getElementById('mainHeader');
+        const bottomNavEl = document.getElementById('bottomNav');
+
+        function isFullscreenActive() {
+            return document.body.classList.contains('is-fullscreen') || 
+                   !!(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement);
         }
 
-        let shapeTimer;
-        function openShapeMenu() { clearTimeout(shapeTimer); document.getElementById('shapeSubMenu').style.display = 'flex'; }
-        function closeShapeMenuDelayed() { shapeTimer = setTimeout(() => { document.getElementById('shapeSubMenu').style.display = 'none'; }, 1000); }
+        function isModalOrPopoverOpen() {
+            const activeModal = document.querySelector('md-dialog[open], .bottom-sheet-overlay.open, .anchored-popover[style*="display: block"], .anchored-popover[style*="display: flex"], #m3DatePickerDialog[open]');
+            return !!activeModal;
+        }
+
+        // Header Bounding Box calculation (Strict Length & Width & Trigger Height)
+        function getHeaderBounds() {
+            if (!mainHeaderEl) return { left: 0, right: 0, width: 0, height: 52 };
+            const topNav = mainHeaderEl.querySelector('.top-nav');
+            const navW = (topNav ? topNav.offsetWidth : mainHeaderEl.offsetWidth) || 750;
+            const centerX = window.innerWidth / 2;
+            const left = centerX - (navW / 2);
+            const right = centerX + (navW / 2);
+            const height = (topNav ? topNav.offsetHeight : 52) || 52;
+            return { left, right, width: navW, height, bottom: height };
+        }
+
+        // Footer / Bottom Nav Bounding Box calculation (Strict Length & Width & Trigger Height)
+        function getBottomNavBounds() {
+            if (!bottomNavEl) return { left: 0, right: 0, width: 0, height: 50 };
+            const navW = bottomNavEl.offsetWidth || 650;
+            const centerX = window.innerWidth / 2;
+            const left = centerX - (navW / 2);
+            const right = centerX + (navW / 2);
+            const height = bottomNavEl.offsetHeight || 50;
+            return { left, right, width: navW, height, top: window.innerHeight - height };
+        }
+
+        function openHeaderController() {
+            if (!mainHeaderEl) return;
+            clearTimeout(headerHideTimer);
+            headerHideTimer = null;
+            if (isFullscreenActive()) {
+                mainHeaderEl.classList.add('fs-active');
+            }
+        }
+
+        function openFooterController() {
+            if (!bottomNavEl) return;
+            clearTimeout(footerHideTimer);
+            footerHideTimer = null;
+            if (isFullscreenActive()) {
+                bottomNavEl.classList.add('fs-active');
+            }
+        }
+
+        function openSubController() {
+            clearTimeout(subControllerTimer);
+            subControllerTimer = null;
+            if (toolbarPanel) {
+                toolbarPanel.classList.add('show');
+            }
+        }
+
+        function cancelHide() { 
+            openHeaderController();
+            openSubController();
+        }
+
+        function startHide() { 
+            if (isModalOrPopoverOpen()) return;
+
+            if (isFullscreenActive()) {
+                // In Fullscreen Mode:
+                // After 0.50s (500ms): Sub-controller & Bottom Footer close
+                if (!subControllerTimer) {
+                    subControllerTimer = setTimeout(() => {
+                        subControllerTimer = null;
+                        if (isModalOrPopoverOpen()) return;
+                        if (toolbarPanel) toolbarPanel.classList.remove('show');
+                    }, 500);
+                }
+
+                if (!footerHideTimer) {
+                    footerHideTimer = setTimeout(() => {
+                        footerHideTimer = null;
+                        if (isModalOrPopoverOpen()) return;
+                        if (bottomNavEl) bottomNavEl.classList.remove('fs-active');
+                    }, 500);
+                }
+
+                // After 1.00s (1000ms): Top Controller tab smoothly closes
+                if (!headerHideTimer) {
+                    headerHideTimer = setTimeout(() => {
+                        headerHideTimer = null;
+                        if (isModalOrPopoverOpen()) return;
+                        if (toolbarPanel) toolbarPanel.classList.remove('show');
+                        if (mainHeaderEl) mainHeaderEl.classList.remove('fs-active');
+                    }, 1000);
+                }
+            } else {
+                // In Non-Fullscreen Mode: Only sub-controller closes after 0.50s
+                clearTimeout(subControllerTimer);
+                subControllerTimer = setTimeout(() => {
+                    subControllerTimer = null;
+                    if (isModalOrPopoverOpen()) return;
+                    if (toolbarPanel) toolbarPanel.classList.remove('show');
+                }, 500);
+            }
+        }
+
+        function startFooterHide() {
+            if (!isFullscreenActive() || isModalOrPopoverOpen()) return;
+            if (!footerHideTimer) {
+                footerHideTimer = setTimeout(() => {
+                    footerHideTimer = null;
+                    if (isModalOrPopoverOpen()) return;
+                    if (bottomNavEl) bottomNavEl.classList.remove('fs-active');
+                }, 500);
+            }
+        }
+
+        // Global mouse movement listener for zero-jitter, strict bounding box detection
+        let isCursorInsideHeader = false;
+        let isCursorInsideFooter = false;
+
+        window.addEventListener('mousemove', (e) => {
+            if (!isFullscreenActive() || isModalOrPopoverOpen()) return;
+
+            const clientX = e.clientX;
+            const clientY = e.clientY;
+            const hBounds = getHeaderBounds();
+            const bBounds = getBottomNavBounds();
+
+            // 1. TOP CONTROLLER STRICT BOUNDING DETECTION
+            const isHeaderOpen = mainHeaderEl && mainHeaderEl.classList.contains('fs-active');
+            let overHeader = false;
+
+            if (!isHeaderOpen) {
+                // Closed state: strictly within the width/length of the controller tab and its top trigger height
+                const triggerH = Math.max(50, hBounds.height + 6);
+                if (clientX >= hBounds.left && clientX <= hBounds.right && clientY <= triggerH) {
+                    overHeader = true;
+                }
+            } else {
+                // Open state: within the expanded bounding box of header + sub-controller
+                const topNav = mainHeaderEl.querySelector('.top-nav');
+                const topNavRect = topNav ? topNav.getBoundingClientRect() : mainHeaderEl.getBoundingClientRect();
+                const panelRect = (toolbarPanel && toolbarPanel.classList.contains('show')) ? toolbarPanel.getBoundingClientRect() : null;
+                const minL = Math.min(topNavRect.left, panelRect ? panelRect.left : topNavRect.left) - 14;
+                const maxR = Math.max(topNavRect.right, panelRect ? panelRect.right : topNavRect.right) + 14;
+                const maxB = (panelRect ? Math.max(topNavRect.bottom, panelRect.bottom) : topNavRect.bottom) + 14;
+
+                if (clientX >= minL && clientX <= maxR && clientY <= maxB) {
+                    overHeader = true;
+                }
+            }
+
+            if (overHeader) {
+                if (!isCursorInsideHeader) {
+                    isCursorInsideHeader = true;
+                }
+                openHeaderController();
+            } else {
+                if (isCursorInsideHeader) {
+                    isCursorInsideHeader = false;
+                    startHide();
+                } else if (isHeaderOpen && !headerHideTimer) {
+                    startHide();
+                }
+            }
+
+            // 2. BOTTOM CONTROLLER STRICT BOUNDING DETECTION
+            const isFooterOpen = bottomNavEl && bottomNavEl.classList.contains('fs-active');
+            let overFooter = false;
+
+            if (!isFooterOpen) {
+                // Closed state: strictly within the width/length of bottom navigation and bottom height
+                const triggerH = Math.max(50, bBounds.height + 6);
+                if (clientX >= bBounds.left && clientX <= bBounds.right && clientY >= (window.innerHeight - triggerH)) {
+                    overFooter = true;
+                }
+            } else {
+                // Open state: within bottom nav bounding box with small hysteresis margin
+                const bRect = bottomNavEl.getBoundingClientRect();
+                const minL = Math.min(bBounds.left, bRect.left) - 14;
+                const maxR = Math.max(bBounds.right, bRect.right) + 14;
+                const minT = bRect.top - 14;
+
+                if (clientX >= minL && clientX <= maxR && clientY >= minT) {
+                    overFooter = true;
+                }
+            }
+
+            if (overFooter) {
+                if (!isCursorInsideFooter) {
+                    isCursorInsideFooter = true;
+                }
+                openFooterController();
+            } else {
+                if (isCursorInsideFooter) {
+                    isCursorInsideFooter = false;
+                    startFooterHide();
+                } else if (isFooterOpen && !footerHideTimer) {
+                    startFooterHide();
+                }
+            }
+        }, { passive: true });
+
+        if (mainHeaderEl) {
+            mainHeaderEl.addEventListener('mouseenter', () => {
+                if (isFullscreenActive()) {
+                    isCursorInsideHeader = true;
+                    openHeaderController();
+                }
+            });
+            mainHeaderEl.addEventListener('mouseleave', () => {
+                if (isFullscreenActive()) {
+                    isCursorInsideHeader = false;
+                    startHide();
+                }
+            });
+        }
+
+        if (bottomNavEl) {
+            bottomNavEl.addEventListener('mouseenter', () => {
+                if (isFullscreenActive()) {
+                    isCursorInsideFooter = true;
+                    openFooterController();
+                }
+            });
+            bottomNavEl.addEventListener('mouseleave', () => {
+                if (isFullscreenActive()) {
+                    isCursorInsideFooter = false;
+                    startFooterHide();
+                }
+            });
+        }
 
         /* --- 4. ULTRA-FAST PDFIUM WEBASSEMBLY ENGINE & SEAMLESS CONTINUOUS SCROLLING --- */
         const pdfjsLib = window.pdfjsLib;
@@ -6101,12 +6330,21 @@
         let pageLazyObserver = null;
         let activePageObserver = null;
 
-        function updateZoomPercentDisplay(scaleVal) {
-            const pct = Math.round(parseFloat(scaleVal) * 100);
-            const inp = document.getElementById('zoomPercentInput');
-            if (inp && document.activeElement !== inp) inp.value = `${pct}%`;
-            const slider = document.getElementById('zoomSlider');
-            if (slider && slider.value != scaleVal) slider.value = scaleVal;
+        function updateZoomPercentDisplay(scale) {
+            const current = scale || customScale || window.currentRenderedScale || 1.0;
+            const pctVal = Math.round(parseFloat(current) * 100);
+            const pctStr = `${pctVal}%`;
+            
+            const badge = document.getElementById('zoomBadge');
+            if (badge) badge.innerText = pctStr;
+            const bBadge = document.getElementById('bottomZoomBadge');
+            if (bBadge) bBadge.innerText = pctStr;
+            const bSlider = document.getElementById('bottomZoomSlider');
+            if (bSlider && bSlider.value != current) bSlider.value = current;
+            const topSlider = document.getElementById('zoomSlider');
+            if (topSlider && topSlider.value != current) topSlider.value = current;
+            const zInp = document.getElementById('zoomPercentInput');
+            if (zInp && document.activeElement !== zInp) zInp.value = pctStr;
         }
 
         function applyCustomZoomInput(valStr) {
@@ -6703,20 +6941,6 @@
         }
 
         /* --- 6. LIVE ZOOM SCALER & NAVIGATION --- */
-        function updateZoomPercentDisplay(scale) {
-            const pct = Math.round((scale || customScale || 1.0) * 100) + '%';
-            const badge = document.getElementById('zoomBadge');
-            if (badge) badge.innerText = pct;
-            const bBadge = document.getElementById('bottomZoomBadge');
-            if (bBadge) bBadge.innerText = pct;
-            const bSlider = document.getElementById('bottomZoomSlider');
-            if (bSlider) bSlider.value = scale || customScale || 1.0;
-            const topSlider = document.getElementById('zoomSlider');
-            if (topSlider) topSlider.value = scale || customScale || 1.0;
-            const zInp = document.getElementById('zoomPercentInput');
-            if (zInp && document.activeElement !== zInp) zInp.value = pct;
-        }
-
         function liveZoomPreview(val) {
             if(!pdfDoc) return;
             updateZoomPercentDisplay(val);
@@ -6934,6 +7158,41 @@
             } 
         }
 
+        function syncFullscreenState(isFs) {
+            if (isFs) {
+                document.body.classList.add('is-fullscreen');
+                if (mainHeaderEl) {
+                    mainHeaderEl.classList.add('fs-active');
+                    mainHeaderEl.style.display = 'flex';
+                }
+                if (bottomNavEl) {
+                    bottomNavEl.classList.add('fs-active');
+                    bottomNavEl.style.display = 'flex';
+                }
+                // When entering fullscreen, start auto-hide timers if cursor isn't hovering
+                startHide();
+                startFooterHide();
+            } else {
+                document.body.classList.remove('is-fullscreen');
+                clearTimeout(headerHideTimer);
+                clearTimeout(subControllerTimer);
+                clearTimeout(footerHideTimer);
+                headerHideTimer = null;
+                subControllerTimer = null;
+                footerHideTimer = null;
+                if (mainHeaderEl) {
+                    mainHeaderEl.classList.remove('fs-active');
+                    mainHeaderEl.style.display = 'flex';
+                }
+                if (bottomNavEl) {
+                    bottomNavEl.classList.remove('fs-active');
+                    if (!AppState.hideBottomNav) {
+                        bottomNavEl.style.display = 'flex';
+                    }
+                }
+            }
+        }
+
         function toggleFullscreen() { 
             const docEl = document.documentElement;
             if (!document.fullscreenElement && !document.webkitFullscreenElement && !document.mozFullScreenElement && !document.msFullscreenElement) { 
@@ -6941,26 +7200,20 @@
                 else if (docEl.webkitRequestFullscreen) { docEl.webkitRequestFullscreen(); }
                 else if (docEl.mozRequestFullScreen) { docEl.mozRequestFullScreen(); }
                 else if (docEl.msRequestFullscreen) { docEl.msRequestFullscreen(); }
-                document.body.classList.add('is-fullscreen');
+                syncFullscreenState(true);
             } else { 
                 if (document.exitFullscreen) { document.exitFullscreen(); }
                 else if (document.webkitExitFullscreen) { document.webkitExitFullscreen(); }
                 else if (document.mozCancelFullScreen) { document.mozCancelFullScreen(); }
                 else if (document.msExitFullscreen) { document.msExitFullscreen(); }
-                document.body.classList.remove('is-fullscreen');
+                syncFullscreenState(false);
             } 
         }
         
         ['fullscreenchange', 'webkitfullscreenchange', 'mozfullscreenchange', 'MSFullscreenChange'].forEach(ev => {
             document.addEventListener(ev, () => { 
                 const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement);
-                if (isFs) { 
-                    document.body.classList.add('is-fullscreen'); 
-                    document.getElementById('mainHeader').style.display = 'flex'; 
-                    document.getElementById('bottomNav').style.display = 'flex';
-                } else { 
-                    document.body.classList.remove('is-fullscreen'); 
-                } 
+                syncFullscreenState(isFs);
             });
         });
 
@@ -7077,9 +7330,15 @@
         }
 
         document.addEventListener('pointerdown', (e) => {
-            if (toolbarPanel && !e.target.closest('.tabs') && !e.target.closest('.toolbar-panel')) {
-                clearTimeout(headerHideTimer);
-                toolbarPanel.classList.remove('show');
+            if (!e.target.closest('.top-nav') && !e.target.closest('.toolbar-panel')) {
+                if (toolbarPanel) toolbarPanel.classList.remove('show');
+                if (isFullscreenActive()) {
+                    if (mainHeaderEl) mainHeaderEl.classList.remove('fs-active');
+                    if (bottomNavEl && !e.target.closest('.bottom-nav')) bottomNavEl.classList.remove('fs-active');
+                    clearTimeout(subControllerTimer); subControllerTimer = null;
+                    clearTimeout(headerHideTimer); headerHideTimer = null;
+                    clearTimeout(footerHideTimer); footerHideTimer = null;
+                }
             }
             if(!e.target.closest('.custom-shape-widget') && 
                !e.target.closest('.highlight-area-annotation') && 
@@ -8469,14 +8728,103 @@
         };
 
         function deleteElementWithHistory(elmnt) {
+            if (!elmnt) return;
             const parent = elmnt.parentElement;
             const nextSib = elmnt.nextSibling;
+            const activePage = pageNum || 1;
             elmnt.remove();
-            saveCanvasStates(pageNum);
+            saveCanvasStates(activePage);
             UndoRedoManager.push({
-                undo: () => { parent.insertBefore(elmnt, nextSib); saveCanvasStates(pageNum); },
-                redo: () => { elmnt.remove(); saveCanvasStates(pageNum); }
+                undo: () => { 
+                    if (parent) {
+                        if (nextSib && nextSib.parentNode === parent) {
+                            parent.insertBefore(elmnt, nextSib);
+                        } else {
+                            parent.appendChild(elmnt);
+                        }
+                    }
+                    saveCanvasStates(activePage); 
+                },
+                redo: () => { 
+                    elmnt.remove(); 
+                    saveCanvasStates(activePage); 
+                }
             });
+        }
+
+        function isCanvasBlank(canvas) {
+            if (!canvas || canvas.width === 0 || canvas.height === 0) return true;
+            try {
+                const blank = document.createElement('canvas');
+                blank.width = canvas.width;
+                blank.height = canvas.height;
+                return canvas.toDataURL() === blank.toDataURL();
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function executeClearCurrentPageAnnotations() {
+            const dialog = document.getElementById('m3ClearAnnotationsDialog');
+            if (dialog && typeof dialog.close === 'function') dialog.close();
+            
+            const currentPage = pageNum || 1;
+            const wrapper = document.getElementById(`pdfWrapper-${currentPage}`) || getActiveWrapper();
+            if (!wrapper) return;
+            
+            const dCanvas = document.getElementById(`drawCanvas-${currentPage}`);
+            const dCtx = dCanvas ? dCanvas.getContext('2d') : null;
+            const prevCanvasData = (dCanvas && dCanvas.width > 0) ? dCanvas.toDataURL() : (pageCanvasStates[currentPage] || null);
+            
+            // Collect all annotation elements on this page
+            const selector = '.sticky-note, .custom-shape-widget, .image-container, .callout-widget, .highlight-area-annotation, .underline-area-annotation, .strikethrough-area-annotation, .remove-box-annotation, .custom-box-widget, .custom-table-widget, .neet-box-annotation';
+            const elements = Array.from(wrapper.querySelectorAll(selector));
+            
+            const hasDrawings = !isCanvasBlank(dCanvas) || !!pageCanvasStates[currentPage];
+            if (elements.length === 0 && !hasDrawings) {
+                showToast("No annotations to clear on this page.");
+                return;
+            }
+            
+            // Save elements with their sibling positions for full undo fidelity
+            const removedElements = elements.map(el => ({ el, nextSib: el.nextSibling }));
+            
+            // Clear drawing canvas and remove DOM elements
+            if (dCtx && dCanvas) {
+                dCtx.clearRect(0, 0, dCanvas.width, dCanvas.height);
+            }
+            delete pageCanvasStates[currentPage];
+            elements.forEach(el => el.remove());
+            saveCanvasStates(currentPage);
+            
+            UndoRedoManager.push({
+                undo: () => {
+                    removedElements.forEach(({ el, nextSib }) => {
+                        if (nextSib && nextSib.parentNode === wrapper) {
+                            wrapper.insertBefore(el, nextSib);
+                        } else {
+                            wrapper.appendChild(el);
+                        }
+                    });
+                    if (dCtx && dCanvas && prevCanvasData) {
+                        const img = new Image();
+                        img.onload = () => { dCtx.drawImage(img, 0, 0); };
+                        img.src = prevCanvasData;
+                        pageCanvasStates[currentPage] = prevCanvasData;
+                    }
+                    saveCanvasStates(currentPage);
+                },
+                redo: () => {
+                    elements.forEach(el => el.remove());
+                    if (dCtx && dCanvas) {
+                        dCtx.clearRect(0, 0, dCanvas.width, dCanvas.height);
+                    }
+                    delete pageCanvasStates[currentPage];
+                    saveCanvasStates(currentPage);
+                }
+            });
+            
+            showToast(`🧹 Page ${currentPage} annotations cleared!`);
         }
 
         function applyGenericResizer(box) {
@@ -8542,7 +8890,12 @@
         let timerInterval = null, timeValue = 25 * 60, swTime = 0, questionCount = 1;
         let ntaTarget = 60;
 
-        function togglePomodoro() { const p = document.getElementById('pomodoro'); p.style.display = p.style.display === 'none' ? 'flex' : 'none'; }
+        function togglePomodoro() { 
+            const p = document.getElementById('pomodoro'); 
+            if (!p) return;
+            const isVisible = window.getComputedStyle(p).display !== 'none';
+            p.style.display = isVisible ? 'none' : 'flex'; 
+        }
         function togglePomoMini(btn) { 
             const w = document.getElementById('pomodoro');
             w.classList.toggle('mini-mode'); 
@@ -8649,7 +9002,12 @@
 
         /* --- 15. CALCULATOR & ROUGH PAD --- */
         let calcVal = ""; let isRad = true;
-        function toggleCalculator() { const w = document.getElementById('calcWidget'); w.style.display = w.style.display === 'none' ? 'flex' : 'none'; }
+        function toggleCalculator() { 
+            const w = document.getElementById('calcWidget'); 
+            if (!w) return;
+            const isVisible = window.getComputedStyle(w).display !== 'none';
+            w.style.display = isVisible ? 'none' : 'flex'; 
+        }
         function toggleRadDeg() { isRad = !isRad; document.getElementById('btnRadDeg').innerText = isRad ? "Rad" : "Deg"; }
         
         function calcFunc(func) {
@@ -8694,8 +9052,8 @@
         function toggleRoughPad() {
             const pad = document.getElementById('roughPad');
             if (!pad) return;
-            const isOpen = pad.style.display === 'flex';
-            if (!isOpen) {
+            const isVisible = window.getComputedStyle(pad).display !== 'none';
+            if (!isVisible) {
                 pad.style.display = 'flex';
                 initOrResizeRoughCanvas();
             } else {
