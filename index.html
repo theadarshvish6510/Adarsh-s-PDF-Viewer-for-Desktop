@@ -4,9 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Adarsh's PDF Viewer</title>
-    <meta name="description" content="Enterprise-grade Material 3 PDF Studio & Annotation Workstation with real-time vector tools, KaTeX mathematical typesetting, and NTA pace simulation.">
+    <meta name="description" content="High-performance Material Design 3 PDF Viewer and Editor featuring instant zero-delay rendering, smooth seamless continuous scrolling, eye protection modes, versatile annotations, drawing, shapes, and study tools.">
     <meta property="og:title" content="Adarsh's PDF Viewer">
-    <meta property="og:description" content="Enterprise-grade Material 3 PDF Studio & Annotation Workstation with real-time vector tools, KaTeX mathematical typesetting, and NTA pace simulation.">
+    <meta property="og:description" content="High-performance Material Design 3 PDF Viewer and Editor featuring instant zero-delay rendering, smooth seamless continuous scrolling, eye protection modes, versatile annotations, drawing, shapes, and study tools.">
     
     <!-- PWA Primary Manifest & Meta Security Tokens -->
     <link rel="manifest" href="./manifest.json">
@@ -70,14 +70,14 @@
             --md-sys-elevation-level5: 0px 4px 4px 0px rgba(0, 0, 0, 0.3), 0px 8px 12px 6px rgba(0, 0, 0, 0.15);
 
             /* --- MATERIAL 3 MOTION TOKENS (EASING & DURATION) --- */
-            --md-sys-motion-easing-emphasized: cubic-bezier(0.1, 0.9, 0.2, 1.0);
+            --md-sys-motion-easing-emphasized: cubic-bezier(0.34, 1.56, 0.64, 1.0);
             --md-sys-motion-easing-emphasized-accelerate: cubic-bezier(0.3, 0.0, 0.8, 0.15);
             --md-sys-motion-easing-emphasized-decelerate: cubic-bezier(0.05, 0.7, 0.1, 1.0);
-            --md-sys-motion-easing-standard: cubic-bezier(0.1, 0.9, 0.2, 1.0);
+            --md-sys-motion-easing-standard: cubic-bezier(0.34, 1.56, 0.64, 1.0);
             --md-sys-motion-easing-standard-accelerate: cubic-bezier(0.3, 0, 1, 1);
             --md-sys-motion-easing-standard-decelerate: cubic-bezier(0, 0, 0, 1);
-            --md-sys-motion-standard: var(--md-sys-motion-easing-emphasized);
-            --md-sys-motion-bounce: cubic-bezier(0.2, 1.15, 0.4, 1);
+            --md-sys-motion-standard: cubic-bezier(0.34, 1.56, 0.64, 1.0);
+            --md-sys-motion-bounce: cubic-bezier(0.34, 1.56, 0.64, 1.0);
 
             --md-sys-motion-duration-short1: 30ms;
             --md-sys-motion-duration-short2: 60ms;
@@ -91,9 +91,15 @@
             --md-sys-motion-duration-long2: 280ms;
 
             /* Fast & Snappy Instant Transitions */
-            --transition-fast: all 0.1s cubic-bezier(0.1, 0.9, 0.2, 1);
-            --transition-smooth: all 0.14s cubic-bezier(0.1, 0.9, 0.2, 1);
+            --transition-fast: all 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+            --transition-smooth: all 0.26s cubic-bezier(0.34, 1.56, 0.64, 1);
             --m3-blur-intensity: 28px;
+
+            /* M3 7-Shape Expressive Morphing Loader Tokens */
+            --track: var(--md-sys-color-secondary);     /* outer circle track */
+            --indicator: var(--md-sys-color-primary); /* morphing blob indicator */
+            --m3-spring: cubic-bezier(0.175, 0.885, 0.32, 1.15);
+            --m3-smooth: cubic-bezier(0.2, 0, 0, 1);
 
             /* Default Dark Palette Base */
             --md-sys-color-primary: #F500FF;
@@ -529,30 +535,125 @@
         }
 
         .logo { font-size: 16px; font-weight: 800; color: var(--md-sys-color-primary); display: flex; align-items: center; gap: 8px; margin-right: 4px; text-shadow: 0 0 10px var(--glass-border-glow); }
-        .tabs { display: flex; gap: 6px; background: var(--md-sys-color-surface-container-high); padding: 4px; border-radius: var(--border-radius-pill); border: 1px solid var(--md-sys-color-outline-variant); }
+        .tabs { 
+            display: inline-flex; 
+            align-items: center;
+            position: relative;
+            background: transparent;
+            padding: 0;
+            border: none;
+            border-radius: var(--border-radius-pill);
+            flex-shrink: 0;
+            gap: 0;
+        }
         
         .tab { 
-            padding: 7px 18px; border-radius: var(--border-radius-pill); cursor: pointer; font-weight: 700; font-size: 13px; 
-            color: var(--md-sys-color-on-background); transition: all 0.12s cubic-bezier(0.1, 0.9, 0.2, 1); border: 1.5px solid transparent; 
-            transform: translateZ(0); will-change: transform, border-radius, background-color;
+            display: inline-flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            vertical-align: middle;
+            gap: 7px;
+            height: 38px;
+            padding: 0 16px; 
+            cursor: pointer; 
+            font-weight: 700; 
+            font-size: 13px; 
+            background: var(--md-sys-color-primary);
+            color: var(--md-sys-tab-color, var(--md-sys-color-on-primary)); 
+            border: none;
+            margin-right: 3px;
+            transition: all 0.28s cubic-bezier(0.34, 1.56, 0.64, 1); 
             user-select: none;
+            position: relative;
+            z-index: 1;
+            box-sizing: border-box;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            text-rendering: geometricPrecision;
+            backface-visibility: hidden;
+            filter: none !important;
+            transform: none !important;
+        }
+        .tab:last-child {
+            margin-right: 0 !important;
+        }
+        .tabs > .tab:first-child:not(:last-child) {
+            border-radius: 9999px 8px 8px 9999px;
+        }
+        .tabs > .tab:not(:first-child):not(:last-child) {
+            border-radius: 8px;
+        }
+        .tabs > .tab:last-child:not(:first-child) {
+            border-radius: 8px 9999px 9999px 8px;
+        }
+        .tabs > .tab:only-child {
+            border-radius: 9999px;
+        }
+        .tab .material-symbols-rounded {
+            font-size: 18px;
+            line-height: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            vertical-align: middle;
+            margin: 0;
+            padding: 0;
+            color: var(--md-sys-tab-color, var(--md-sys-color-on-primary)) !important;
+            transition: color 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            transform: none !important;
+        }
+        .tab .label,
+        .tab span.label {
+            font-size: 13px;
+            font-weight: 700;
+            line-height: 1;
+            white-space: nowrap;
+            color: var(--md-sys-tab-color, var(--md-sys-color-on-primary)) !important;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            vertical-align: middle;
+            margin: 0;
+            padding: 0;
+            transition: color 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            text-rendering: geometricPrecision;
+            transform: none !important;
         }
         .tab:hover { 
-            background: var(--md-sys-color-primary-container); 
-            color: var(--md-sys-color-on-primary-container); 
-            transform: scale(1.03); 
-            border-color: var(--md-sys-color-primary); 
-            box-shadow: 0 0 14px var(--glass-border-glow); 
-            border-radius: var(--border-radius-pill);
+            background: var(--md-sys-color-secondary) !important; 
+            color: var(--md-sys-color-on-secondary) !important; 
+            border-radius: 9999px !important;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25) !important; 
+            z-index: 2 !important;
+            transform: none !important;
+        }
+        .tab:hover .material-symbols-rounded,
+        .tab:hover .label,
+        .tab:hover span.label {
+            color: var(--md-sys-color-on-secondary) !important;
         }
         .tab.active { 
-            background: var(--md-sys-color-primary) !important; 
-            color: var(--md-sys-color-on-primary) !important; 
-            box-shadow: 0 0 18px var(--glass-border-glow), 0 0 8px var(--md-sys-color-primary) !important; 
-            border-radius: var(--border-radius-pill) !important; 
-            border-color: var(--md-sys-color-primary) !important; 
+            background: var(--md-sys-color-secondary) !important; 
+            color: var(--md-sys-color-on-secondary) !important; 
+            border-radius: 9999px !important; 
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25) !important; 
+            z-index: 2 !important;
+            transform: none !important;
         }
-        .tab:active { transform: scale(0.97); }
+        .tab.active .material-symbols-rounded,
+        .tab.active .label,
+        .tab.active span.label {
+            color: var(--md-sys-color-on-secondary) !important;
+        }
+        .tab:active { opacity: 0.92; }
 
         .toolbar-panel {
             background: var(--md-sys-color-surface); 
@@ -563,7 +664,7 @@
             max-height: 0; opacity: 0; overflow: visible; pointer-events: none;
             box-shadow: 0 4px 22px rgba(0,0,0,0.25), 0 0 18px var(--glass-border-glow); 
             border: 1.5px solid var(--glass-border-glow); 
-            transition: all 0.14s cubic-bezier(0.1, 0.9, 0.2, 1);
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
             padding: 0 20px;
         }
         .toolbar-panel.show { max-height: 120px; opacity: 1; pointer-events: auto; padding: 8px 24px; }
@@ -578,92 +679,574 @@
             flex-shrink: 0;
         }
 
-        /* SHAPE MORPHING HEADER TOOLBAR BUTTONS:
-           - Default: Clean rounded rectangle / square (border-radius: 12px)
-           - In-Use (.active) or Hover (:hover): Morphs smoothly into full Pill Shape (border-radius: 9999px)
-           - Height remains constant (height: 48px)
-           - Width expands smoothly (min-width: 76px, padding: 4px 18px)
-           - Collision protection: flex gap spacing keeps all neighboring buttons safely separated
-        */
-        .tool-btn {
-            display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative;
-            background: var(--md-sys-color-surface-container-high); 
-            border: 1.5px solid var(--md-sys-color-outline-variant); 
-            cursor: pointer; 
-            min-width: 56px; 
-            height: 48px; 
-            padding: 4px 12px; 
-            border-radius: 12px; /* Starts as rounded rectangle / rounded square */
-            color: var(--md-sys-color-on-background); 
-            transition: all 0.12s cubic-bezier(0.1, 0.9, 0.2, 1);
-            transform: translateZ(0); 
-            will-change: transform, border-radius, min-width, padding;
+        /* ==========================================================================
+           1. MATERIAL DESIGN 3 EXPRESSIVE CONNECTED BUTTON GROUP MORPHING ARCHITECTURE
+           ========================================================================== */
+        .btn-group, .m3-connected-group {
+            display: inline-flex;
+            align-items: center;
+            position: relative;
             flex-shrink: 0;
-            user-select: none;
+            gap: 0;
         }
-        /* MORPH INTO PILL SHAPE ON HOVER WITH EXPANDED WIDTH & ACCENT GLOW */
-        .tool-btn:hover { 
-            background: var(--md-sys-color-primary); 
-            color: var(--md-sys-color-on-primary); 
-            min-width: 74px; /* Smooth width expansion */
-            padding: 4px 16px; 
-            border-radius: 9999px; /* Fluid Shape Morph into Pill Shape */
-            border-color: var(--md-sys-color-primary); 
-            box-shadow: 0 0 16px var(--glass-border-glow), 0 0 8px var(--md-sys-color-primary); 
-            transform: scale(1.03);
-            z-index: 5;
+        .btn-group .tool-btn, 
+        .m3-connected-group .tool-btn,
+        .btn-group .m3-split-button,
+        .m3-connected-group .m3-split-button,
+        .btn-group .split-chevron-btn {
+            margin-right: 3px;
+            transition: all 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+            z-index: 1;
         }
-        .tool-btn:hover .material-symbols-rounded {
-            color: var(--md-sys-color-on-primary) !important;
-        }
-        .tool-btn:active { transform: scale(0.97); }
-        
-        /* ACTIVE IN-USE BUTTON: PILL SHAPED WITH ACCENT CONTAINER */
-        .tool-btn.active { 
-            background: var(--md-sys-color-primary-container); 
-            color: var(--md-sys-color-on-primary-container); 
-            min-width: 72px;
-            padding: 4px 16px; 
-            border-radius: 9999px; /* Active In-Use Pill Shape */
-            border-color: var(--md-sys-color-primary); 
-            box-shadow: 0 0 14px var(--glass-border-glow); 
-        }
-        .tool-btn:disabled { opacity: 0.35; cursor: not-allowed; transform: none !important; box-shadow: none !important; border-color: var(--md-sys-color-outline-variant) !important; background: transparent !important; }
-        
-        @keyframes adjustWidthPulse {
-            0% { transform: scale(1); box-shadow: 0 0 0 rgba(245, 0, 255, 0); border-radius: 12px; }
-            40% { transform: scale(1.06); box-shadow: 0 0 18px var(--glass-border-glow), 0 0 10px var(--md-sys-color-primary); background: var(--md-sys-color-primary-container); border-color: var(--md-sys-color-primary); border-radius: 9999px; min-width: 74px; }
-            100% { transform: scale(1); box-shadow: 0 0 12px var(--glass-border-glow); border-radius: 9999px; }
-        }
-        .tool-btn.pulse-active {
-            animation: adjustWidthPulse 0.45s cubic-bezier(0.1, 0.9, 0.2, 1);
-            background: var(--md-sys-color-primary-container) !important;
-            color: var(--md-sys-color-on-primary-container) !important;
-            border-color: var(--md-sys-color-primary) !important;
-            border-radius: 9999px !important;
-            box-shadow: 0 0 16px var(--glass-border-glow) !important;
-        }
-        .tool-btn .material-symbols-rounded { font-size: 20px; transition: color 0.15s ease; }
-        .tool-btn span.label { 
-            font-size: 10px; 
-            font-weight: 700; 
-            margin-top: 3px; 
-            text-align: center; 
-            line-height: 1.1; 
-            white-space: nowrap; 
-            letter-spacing: 0.2px;
-            display: block;
+        .btn-group > *:last-child,
+        .m3-connected-group > *:last-child,
+        .btn-group .tool-btn:last-child, 
+        .m3-connected-group .tool-btn:last-child,
+        .btn-group .split-chevron-btn:last-child {
+            margin-right: 0 !important;
         }
 
-        .sub-menu {
-            display: none; position: absolute; top: 54px; left: 50%; transform: translateX(-50%);
-            background: var(--md-sys-color-surface-container-high); 
-            backdrop-filter: blur(25px); padding: 6px; border-radius: 16px; 
-            box-shadow: 0 8px 25px rgba(0,0,0,0.35), 0 0 16px var(--glass-border-glow);
-            gap: 6px; z-index: 10100; flex-direction: row; border: 1.5px solid var(--glass-border-glow);
+        /* Connected Group Geometry:
+           - First child: 9999px outer-left, 8px inner-right (9999px 8px 8px 9999px)
+           - Middle child: 8px on all corners (8px)
+           - Last child: 8px inner-left, 9999px outer-right (8px 9999px 9999px 8px)
+           - Only child: Full pill (9999px)
+        */
+        .btn-group > .tool-btn:first-child:not(:last-child),
+        .m3-connected-group > .tool-btn:first-child:not(:last-child) {
+            border-radius: 9999px 8px 8px 9999px;
         }
-        .sub-menu span { padding: 7px; border-radius: 50px; border: 1px solid transparent; cursor: pointer; color: var(--md-sys-color-on-background); transition: var(--transition-fast);}
-        .sub-menu span:hover { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); border-radius: 10px; border-color: var(--md-sys-color-primary); box-shadow: 0 0 12px var(--glass-border-glow); transform: scale(1.06); }
+        .btn-group > .tool-btn:not(:first-child):not(:last-child),
+        .m3-connected-group > .tool-btn:not(:first-child):not(:last-child) {
+            border-radius: 8px;
+        }
+        .btn-group > .tool-btn:last-child:not(:first-child),
+        .m3-connected-group > .tool-btn:last-child:not(:first-child) {
+            border-radius: 8px 9999px 9999px 8px;
+        }
+        .btn-group > .tool-btn:only-child,
+        .m3-connected-group > .tool-btn:only-child {
+            border-radius: 9999px;
+        }
+
+        /* 2-Button Group Rules */
+        .btn-group.group-2 > .tool-btn:first-child,
+        .btn-group.group-2 > .tool-btn:first-child:nth-last-child(2),
+        .m3-connected-group.group-2 > .tool-btn:first-child {
+            border-radius: 9999px 8px 8px 9999px;
+        }
+        .btn-group.group-2 > .tool-btn:last-child,
+        .btn-group.group-2 > .tool-btn:last-child:nth-child(2),
+        .m3-connected-group.group-2 > .tool-btn:last-child {
+            border-radius: 8px 9999px 9999px 8px;
+        }
+
+        /* 3-Button Group Rules */
+        .btn-group.group-3 > .tool-btn:first-child,
+        .btn-group.group-3 > .tool-btn:first-child:nth-last-child(3),
+        .m3-connected-group.group-3 > .tool-btn:first-child {
+            border-radius: 9999px 8px 8px 9999px;
+        }
+        .btn-group.group-3 > .tool-btn:nth-child(2),
+        .btn-group.group-3 > .tool-btn:nth-child(2):nth-last-child(2),
+        .m3-connected-group.group-3 > .tool-btn:nth-child(2) {
+            border-radius: 8px;
+        }
+        .btn-group.group-3 > .tool-btn:last-child,
+        .btn-group.group-3 > .tool-btn:last-child:nth-child(3),
+        .m3-connected-group.group-3 > .tool-btn:last-child {
+            border-radius: 8px 9999px 9999px 8px;
+        }
+
+        /* 3-Button Group with Trailing Chevron */
+        .btn-group.group-3 > .tool-btn:nth-child(3):not(:last-child) {
+            border-radius: 8px;
+        }
+        .btn-group.group-3 > .split-chevron-btn:last-child {
+            border-radius: 8px 9999px 9999px 8px;
+        }
+
+        /* M3 Split Button Architecture */
+        .m3-split-button {
+            display: inline-flex;
+            align-items: center;
+            position: relative;
+            flex-shrink: 0;
+            gap: 0;
+        }
+        .m3-split-button .tool-btn {
+            margin-right: 3px !important;
+        }
+        .split-chevron-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            vertical-align: middle;
+            width: 30px;
+            min-width: 30px;
+            height: 38px;
+            padding: 0;
+            background: var(--md-sys-color-primary);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            color: var(--md-sys-color-on-primary);
+            transition: all 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+            user-select: none;
+            flex-shrink: 0;
+            z-index: 1;
+            box-sizing: border-box;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            text-rendering: geometricPrecision;
+            backface-visibility: hidden;
+            transform: none !important;
+            filter: none !important;
+        }
+        .split-chevron-btn:last-child {
+            border-radius: 8px 9999px 9999px 8px;
+        }
+        .split-chevron-btn .material-symbols-rounded {
+            font-size: 18px;
+            line-height: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            vertical-align: middle;
+            margin: 0;
+            padding: 0;
+            color: var(--md-sys-color-on-primary) !important;
+            transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* Split button resting corner geometry */
+        .btn-group > .m3-split-button:first-child > .tool-btn {
+            border-radius: 9999px 8px 8px 9999px;
+        }
+        .btn-group > .m3-split-button:first-child > .split-chevron-btn {
+            border-radius: 8px;
+        }
+        .btn-group > .m3-split-button:not(:first-child):not(:last-child) > .tool-btn {
+            border-radius: 8px;
+        }
+        .btn-group > .m3-split-button:not(:first-child):not(:last-child) > .split-chevron-btn {
+            border-radius: 8px;
+        }
+        .btn-group > .m3-split-button:last-child > .tool-btn {
+            border-radius: 8px;
+        }
+        .btn-group > .m3-split-button:last-child > .split-chevron-btn {
+            border-radius: 8px 9999px 9999px 8px;
+        }
+        .m3-split-button:only-child > .tool-btn {
+            border-radius: 9999px 8px 8px 9999px;
+        }
+        .m3-split-button:only-child > .split-chevron-btn {
+            border-radius: 8px 9999px 9999px 8px;
+        }
+
+        /* Base Tool Button: Solid Primary color fill with On-Primary text/icon at rest. Label beside icon. Centered text. */
+        .tool-btn {
+            display: inline-flex; 
+            flex-direction: row; 
+            align-items: center; 
+            justify-content: center; 
+            text-align: center;
+            vertical-align: middle;
+            position: relative;
+            background: var(--md-sys-color-primary); 
+            border: none; 
+            cursor: pointer; 
+            height: 38px; 
+            padding: 0 14px; 
+            gap: 6px;
+            border-radius: 12px;
+            color: var(--md-sys-color-on-primary); 
+            transition: all 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+            flex-shrink: 0;
+            user-select: none;
+            box-sizing: border-box;
+            font-family: var(--md-sys-font-family);
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            text-rendering: geometricPrecision;
+            backface-visibility: hidden;
+            filter: none !important;
+            transform: none !important;
+        }
+        .tool-btn .material-symbols-rounded {
+            font-size: 18px;
+            line-height: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            vertical-align: middle;
+            margin: 0;
+            padding: 0;
+            color: var(--md-sys-color-on-primary) !important;
+            transition: color 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            transform: none !important;
+        }
+        .tool-btn .label,
+        .tool-btn span.label {
+            color: var(--md-sys-color-on-primary);
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.2px;
+            margin: 0;
+            padding: 0;
+            line-height: 1;
+            white-space: nowrap;
+            transition: color 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            vertical-align: middle;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            text-rendering: geometricPrecision;
+            transform: none !important;
+        }
+
+        /* Standalone Pill Button at rest (e.g. Cropper) */
+        #btnCropperTool,
+        .tool-btn.standalone-pill {
+            border-radius: 9999px !important;
+        }
+
+        /* MORPH INTO FULL PILL SHAPE ON HOVER WITH SECONDARY COLOR - CRISP & NO OVERLAP */
+        .tool-btn:hover,
+        .btn-group .tool-btn:hover,
+        .m3-connected-group .tool-btn:hover,
+        .m3-split-button .tool-btn:hover { 
+            background: var(--md-sys-color-secondary) !important; 
+            color: var(--md-sys-color-on-secondary) !important; 
+            padding: 0 14px !important; 
+            border-radius: 9999px !important;
+            border-color: transparent !important; 
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25) !important; 
+            transform: none !important;
+            z-index: 2 !important;
+        }
+        .tool-btn:hover .material-symbols-rounded,
+        .btn-group .tool-btn:hover .material-symbols-rounded,
+        .m3-connected-group .tool-btn:hover .material-symbols-rounded,
+        .m3-split-button .tool-btn:hover .material-symbols-rounded {
+            color: var(--md-sys-color-on-secondary) !important;
+        }
+        .tool-btn:hover .label,
+        .tool-btn:hover span.label,
+        .btn-group .tool-btn:hover .label,
+        .m3-connected-group .tool-btn:hover .label,
+        .m3-split-button .tool-btn:hover .label {
+            color: var(--md-sys-color-on-secondary) !important;
+        }
+        .tool-btn:active { opacity: 0.92; }
+        
+        /* ACTIVE IN-USE BUTTON: FULL PILL SHAPED WITH SECONDARY COLOR - CRISP & NO OVERLAP */
+        .tool-btn.active,
+        .btn-group .tool-btn.active,
+        .m3-connected-group .tool-btn.active,
+        .m3-split-button .tool-btn.active { 
+            background: var(--md-sys-color-secondary) !important; 
+            color: var(--md-sys-color-on-secondary) !important; 
+            padding: 0 14px !important; 
+            border-radius: 9999px !important;
+            border-color: transparent !important; 
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25) !important; 
+            transform: none !important;
+            z-index: 2 !important;
+        }
+        .tool-btn.active .material-symbols-rounded,
+        .btn-group .tool-btn.active .material-symbols-rounded,
+        .m3-connected-group .tool-btn.active .material-symbols-rounded,
+        .m3-split-button .tool-btn.active .material-symbols-rounded {
+            color: var(--md-sys-color-on-secondary) !important;
+        }
+        .tool-btn.active .label,
+        .tool-btn.active span.label,
+        .btn-group .tool-btn.active .label,
+        .m3-connected-group .tool-btn.active .label,
+        .m3-split-button .tool-btn.active .label {
+            color: var(--md-sys-color-on-secondary) !important;
+        }
+
+        /* CHEVRON HOVER, ACTIVE, AND OPEN / ROTATED MORPHING */
+        .split-chevron-btn:hover,
+        .split-chevron-btn.active,
+        .split-chevron-btn.open,
+        .split-chevron-btn.rotated {
+            background: var(--md-sys-color-secondary) !important;
+            color: var(--md-sys-color-on-secondary) !important;
+            border-radius: 9999px !important;
+            width: 30px !important;
+            min-width: 30px !important;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25) !important;
+            transform: none !important;
+            z-index: 2 !important;
+        }
+        .split-chevron-btn:hover .material-symbols-rounded,
+        .split-chevron-btn.active .material-symbols-rounded,
+        .split-chevron-btn.open .material-symbols-rounded,
+        .split-chevron-btn.rotated .material-symbols-rounded {
+            color: var(--md-sys-color-on-secondary) !important;
+        }
+
+        /* HEADER BUTTON SOLID FILL OFF MODE */
+        body.no-header-btn-fill #mainHeader .tab:not(:hover):not(.active),
+        body.no-header-btn-fill #mainHeader .tool-btn:not(:hover):not(.active),
+        body.no-header-btn-fill #mainHeader .split-chevron-btn:not(:hover):not(.active) {
+            background: transparent !important;
+            border: 1.5px solid var(--md-sys-color-outline-variant, rgba(255,255,255,0.22)) !important;
+            color: var(--md-sys-color-on-background, #ffffff) !important;
+            box-shadow: none !important;
+        }
+        body.no-header-btn-fill #mainHeader .tab:not(:hover):not(.active) .material-symbols-rounded,
+        body.no-header-btn-fill #mainHeader .tab:not(:hover):not(.active) .label,
+        body.no-header-btn-fill #mainHeader .tab:not(:hover):not(.active) span.label {
+            color: var(--md-sys-tab-color, var(--md-sys-color-on-background, #ffffff)) !important;
+        }
+        body.no-header-btn-fill #mainHeader .tool-btn:not(:hover):not(.active) .material-symbols-rounded,
+        body.no-header-btn-fill #mainHeader .tool-btn:not(:hover):not(.active) .label,
+        body.no-header-btn-fill #mainHeader .tool-btn:not(:hover):not(.active) span.label,
+        body.no-header-btn-fill #mainHeader .split-chevron-btn:not(:hover):not(.active) .material-symbols-rounded {
+            color: var(--md-sys-color-on-background, #ffffff) !important;
+        }
+
+        /* Hover & active in No-Fill Mode smoothly morphs into clean pill with secondary color */
+        body.no-header-btn-fill #mainHeader .tab:hover,
+        body.no-header-btn-fill #mainHeader .tool-btn:hover,
+        body.no-header-btn-fill #mainHeader .split-chevron-btn:hover,
+        body.no-header-btn-fill #mainHeader .tab.active,
+        body.no-header-btn-fill #mainHeader .tool-btn.active {
+            background: var(--md-sys-color-secondary) !important;
+            color: var(--md-sys-color-on-secondary) !important;
+            border-radius: 9999px !important;
+            border-color: transparent !important;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25) !important;
+            transform: none !important;
+        }
+        body.no-header-btn-fill #mainHeader .tab:hover .material-symbols-rounded,
+        body.no-header-btn-fill #mainHeader .tab:hover .label,
+        body.no-header-btn-fill #mainHeader .tab.active .material-symbols-rounded,
+        body.no-header-btn-fill #mainHeader .tab.active .label,
+        body.no-header-btn-fill #mainHeader .tool-btn:hover .material-symbols-rounded,
+        body.no-header-btn-fill #mainHeader .tool-btn:hover .label,
+        body.no-header-btn-fill #mainHeader .tool-btn.active .material-symbols-rounded,
+        body.no-header-btn-fill #mainHeader .tool-btn.active .label,
+        body.no-header-btn-fill #mainHeader .split-chevron-btn:hover .material-symbols-rounded {
+            color: var(--md-sys-color-on-secondary) !important;
+        }
+        .split-chevron-btn.open .material-symbols-rounded,
+        .split-chevron-btn.rotated .material-symbols-rounded {
+            color: var(--md-sys-color-on-secondary) !important;
+        }
+        .split-chevron-btn.open .material-symbols-rounded,
+        .split-chevron-btn.rotated .material-symbols-rounded,
+        .split-chevron-btn.rotated span {
+            transform: rotate(180deg);
+        }
+
+        .tool-btn:disabled { opacity: 0.35; cursor: not-allowed; transform: none !important; box-shadow: none !important; border-color: transparent !important; background: rgba(255,255,255,0.06) !important; }
+        
+        .tool-btn.pulse-active {
+            background: var(--md-sys-color-secondary) !important;
+            color: var(--md-sys-color-on-secondary) !important;
+            border-radius: 9999px !important;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25) !important;
+        }
+
+        /* M3 Shape Dialog Expressive List Styles */
+        .m3-shape-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            padding: 4px 0;
+            max-height: 60vh;
+            overflow-y: auto;
+        }
+        .m3-shape-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 10px 14px;
+            background: var(--md-sys-color-surface-container);
+            border: 1px solid var(--md-sys-color-outline-variant);
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.2, 0, 0, 1);
+            color: var(--md-sys-color-on-surface);
+            user-select: none;
+        }
+        .m3-shape-item:hover {
+            background: var(--md-sys-color-surface-container-high);
+            border-color: var(--md-sys-color-primary);
+            box-shadow: 0 0 12px var(--glass-border-glow);
+            transform: translateY(-1px);
+        }
+        .m3-shape-icon-wrap {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: var(--md-sys-color-primary-container);
+            color: var(--md-sys-color-on-primary-container);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+        .m3-shape-info {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+        .m3-shape-title {
+            font-size: 14px;
+            font-weight: 700;
+        }
+        .m3-shape-desc {
+            font-size: 11px;
+            color: var(--md-sys-color-on-surface-variant);
+            margin-top: 1px;
+        }
+
+        /* M3 Calendar Date Picker Styles */
+        .m3-calendar-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            padding: 4px 0;
+            user-select: none;
+        }
+        .m3-cal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 4px;
+        }
+        .m3-cal-month-title {
+            font-size: 15px;
+            font-weight: 800;
+            color: var(--md-sys-color-on-surface);
+        }
+        .m3-cal-nav-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: 1px solid var(--md-sys-color-outline-variant);
+            background: var(--md-sys-color-surface-container);
+            color: var(--md-sys-color-on-surface);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: 0.15s ease;
+        }
+        .m3-cal-nav-btn:hover {
+            background: var(--md-sys-color-primary-container);
+            color: var(--md-sys-color-on-primary-container);
+            border-color: var(--md-sys-color-primary);
+        }
+        .m3-cal-weekdays {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            text-align: center;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--md-sys-color-on-surface-variant);
+            padding-bottom: 4px;
+        }
+        .m3-cal-days-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+        }
+        .m3-cal-day-cell {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            border: 2px solid transparent;
+            color: var(--md-sys-color-on-surface);
+            transition: all 0.15s ease;
+        }
+        .m3-cal-day-cell:hover:not(.empty) {
+            background: var(--md-sys-color-surface-container-high);
+        }
+        .m3-cal-day-cell.today {
+            border-color: var(--md-sys-color-primary);
+        }
+        .m3-cal-day-cell.selected {
+            background: var(--md-sys-color-primary) !important;
+            color: var(--md-sys-color-on-primary) !important;
+            font-weight: 800;
+            box-shadow: 0 0 10px var(--glass-border-glow);
+        }
+        .m3-cal-day-cell.empty {
+            cursor: default;
+        }
+        .pdf-created-date {
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--md-sys-color-secondary);
+            letter-spacing: 0.3px;
+            margin-top: 2px;
+        }
+
+        /* Swatches & size chips in config dialogs */
+        .m3-color-swatches-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+        .m3-color-swatch {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: 2px solid var(--md-sys-color-outline-variant);
+            cursor: pointer;
+            transition: transform 0.15s ease, border-color 0.15s ease;
+        }
+        .m3-color-swatch:hover {
+            transform: scale(1.15);
+            border-color: var(--md-sys-color-primary);
+        }
+        .m3-size-chips-grid {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .m3-size-chip {
+            padding: 6px 12px;
+            border-radius: 9999px;
+            border: 1.5px solid var(--md-sys-color-outline-variant);
+            background: var(--md-sys-color-surface-container);
+            color: var(--md-sys-color-on-surface);
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .m3-size-chip:hover, .m3-size-chip.active {
+            background: var(--md-sys-color-primary-container);
+            color: var(--md-sys-color-on-primary-container);
+            border-color: var(--md-sys-color-primary);
+        }
 
         /* ==========================================================================
            2. SEAMLESS CONTINUOUS SCROLLING WORKSPACE & MULTI-PAGE CONTAINER
@@ -955,11 +1538,15 @@
         .bottom-nav button { 
             background: var(--md-sys-color-surface-container-high); border: 1px solid var(--md-sys-color-outline-variant); 
             padding: 8px 16px; border-radius: var(--border-radius-pill); cursor: pointer; display: flex; align-items: center; gap: 6px; 
-            font-weight: 700; color: var(--md-sys-color-on-background); transition: var(--transition-fast); 
-            transform: translateZ(0); will-change: transform;
+            font-weight: 700; color: var(--md-sys-color-on-background); transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, border-radius 0.2s ease, box-shadow 0.2s ease; 
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            text-rendering: geometricPrecision;
+            backface-visibility: hidden;
+            transform: none !important;
         }
-        .bottom-nav button:hover { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); transform: scale(1.05); border-radius: 12px; border-color: var(--md-sys-color-primary); box-shadow: 0 0 14px var(--glass-border-glow); }
-        .bottom-nav button:active { transform: scale(0.95); }
+        .bottom-nav button:hover { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); border-radius: 12px; border-color: var(--md-sys-color-primary); box-shadow: 0 2px 8px rgba(0,0,0,0.25); transform: none !important; }
+        .bottom-nav button:active { opacity: 0.9; }
         .page-info { font-weight: 800; font-size: 14px; color: var(--md-sys-color-on-background); min-width: 110px; text-align: center; white-space: nowrap; cursor: pointer; }
         .page-info:hover { color: var(--md-sys-color-primary); text-decoration: underline; }
 
@@ -1174,10 +1761,11 @@
         .mini-nav-btn {
             background: var(--md-sys-color-surface-container); border: 1px solid var(--md-sys-color-outline-variant);
             color: var(--md-sys-color-on-background); border-radius: 4px; width: 22px; height: 22px;
-            display: flex; align-items: center; justify-content: center; cursor: pointer; transition: var(--transition-fast);
+            display: inline-flex; align-items: center; justify-content: center; text-align: center; vertical-align: middle; cursor: pointer; transition: all 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+            -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: geometricPrecision; backface-visibility: hidden;
         }
-        .mini-nav-btn:hover { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
-        .mini-nav-btn.active-mode { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
+        .mini-nav-btn:hover { background: var(--md-sys-color-secondary) !important; color: var(--md-sys-color-on-secondary) !important; border-radius: 9999px !important; }
+        .mini-nav-btn.active-mode { background: var(--md-sys-color-secondary) !important; color: var(--md-sys-color-on-secondary) !important; border-radius: 9999px !important; }
         
         .mini-preview-body {
             flex: 1; overflow: auto; background: #0b0f19; padding: 10px; position: relative;
@@ -1223,16 +1811,18 @@
         .mini-tool-icon-btn {
             background: var(--md-sys-color-surface-container); border: 1px solid var(--md-sys-color-outline-variant);
             color: var(--md-sys-color-on-background); border-radius: 4px; width: 22px; height: 22px;
-            display: flex; align-items: center; justify-content: center; cursor: pointer; transition: var(--transition-fast);
+            display: inline-flex; align-items: center; justify-content: center; text-align: center; vertical-align: middle; cursor: pointer; transition: all 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+            -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: geometricPrecision; backface-visibility: hidden;
         }
-        .mini-tool-icon-btn span { font-size: 14px; }
-        .mini-tool-icon-btn:hover { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
+        .mini-tool-icon-btn span { font-size: 14px; line-height: 1; display: inline-flex; align-items: center; justify-content: center; }
+        .mini-tool-icon-btn:hover { background: var(--md-sys-color-secondary) !important; color: var(--md-sys-color-on-secondary) !important; border-radius: 9999px !important; }
         .mini-tool-text-btn {
             background: var(--md-sys-color-surface-container); border: 1px solid var(--md-sys-color-outline-variant);
-            color: var(--md-sys-color-on-background); border-radius: 4px; padding: 2px 6px; font-size: 9px; font-weight: 800;
-            display: flex; align-items: center; gap: 2px; cursor: pointer; transition: var(--transition-fast);
+            color: var(--md-sys-color-on-background); border-radius: 4px; padding: 2px 8px; font-size: 9px; font-weight: 800;
+            display: inline-flex; align-items: center; justify-content: center; text-align: center; vertical-align: middle; gap: 3px; cursor: pointer; transition: all 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+            -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: geometricPrecision; backface-visibility: hidden;
         }
-        .mini-tool-text-btn:hover { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
+        .mini-tool-text-btn:hover { background: var(--md-sys-color-secondary) !important; color: var(--md-sys-color-on-secondary) !important; border-radius: 9999px !important; }
         .mini-zoom-val {
             font-size: 8.5px; font-weight: 900; color: var(--md-sys-color-primary);
             min-width: 32px; text-align: center; user-select: none;
@@ -1294,12 +1884,29 @@
         
         .pomo-inputs { display: flex; gap: 8px; margin-bottom: 14px; align-items: center; }
         .pomo-inputs input { width: 80px; padding: 8px; border: 2px solid var(--md-sys-color-outline); border-radius: 14px; font-weight: 800; text-align: center; outline: none; font-size: 14px; background: var(--md-sys-color-surface-container); color: var(--md-sys-color-on-background);}
-        .pomo-inputs button { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); border: none; padding: 8px 14px; border-radius: 14px; font-weight: 800; cursor: pointer; transition: var(--transition-fast);}
-        .pomo-inputs button:hover { transform: scale(1.04); box-shadow: 0 0 12px var(--glass-border-glow); }
+        .pomo-inputs button { 
+            background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); border: none; padding: 8px 14px; border-radius: 14px; font-weight: 800; cursor: pointer; 
+            transition: all 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+            display: inline-flex; align-items: center; justify-content: center; text-align: center; vertical-align: middle;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            text-rendering: geometricPrecision;
+            backface-visibility: hidden;
+            transform: none !important;
+        }
+        .pomo-inputs button:hover { background: var(--md-sys-color-secondary) !important; color: var(--md-sys-color-on-secondary) !important; border-radius: 9999px !important; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); transform: none !important; }
         
         .pomodoro-controls { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-bottom: 10px;}
-        .pomodoro-controls button { background: var(--md-sys-color-surface-container-high); border: 1px solid var(--md-sys-color-outline-variant); padding: 8px 14px; border-radius: 50px; cursor: pointer; font-weight: 800; color: var(--md-sys-color-on-background); transition: var(--transition-fast); display:flex; align-items:center; gap:4px;}
-        .pomodoro-controls button:hover { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); transform: scale(1.05); border-radius: 12px; border-color: var(--md-sys-color-primary); box-shadow: 0 0 12px var(--glass-border-glow);}
+        .pomodoro-controls button { 
+            background: var(--md-sys-color-surface-container-high); border: 1px solid var(--md-sys-color-outline-variant); padding: 8px 14px; border-radius: 50px; cursor: pointer; font-weight: 800; color: var(--md-sys-color-on-background); 
+            transition: all 0.28s cubic-bezier(0.34, 1.56, 0.64, 1); display: inline-flex; align-items: center; justify-content: center; text-align: center; vertical-align: middle; gap: 4px;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            text-rendering: geometricPrecision;
+            backface-visibility: hidden;
+            transform: none !important;
+        }
+        .pomodoro-controls button:hover { background: var(--md-sys-color-secondary) !important; color: var(--md-sys-color-on-secondary) !important; border-radius: 9999px !important; border-color: transparent !important; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); transform: none !important;}
         
         .pomo-records-container { width: 100%; max-height: 100px; overflow-y: auto; border-top: 1px solid var(--md-sys-color-outline-variant); padding-top: 8px; margin-top:4px;}
         .pomo-records-container ul { list-style: none; padding: 0; margin: 0; font-size: 12.5px; color: var(--md-sys-color-on-background); }
@@ -1331,11 +1938,20 @@
         .widget-head { background: var(--md-sys-color-surface-container-high); color: var(--md-sys-color-primary); padding: 12px 16px; cursor: move; display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 14px; border-bottom: 1px solid var(--md-sys-color-outline);}
         .calc-display { font-size: 34px; text-align: right; padding: 14px; color: var(--md-sys-color-primary); font-weight: 900; background: var(--md-sys-color-surface-container); border-radius: 16px; margin: 12px; overflow: hidden; word-break: break-all; min-height: 70px; display:flex; align-items:flex-end; justify-content:flex-end; border: 1px solid var(--md-sys-color-outline-variant);}
         .calc-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; padding: 0 12px 14px 12px; }
-        .calc-grid button { border: 1px solid var(--md-sys-color-outline-variant); padding: 10px 0; border-radius: 50px; font-size: 14px; font-weight: 800; background: var(--md-sys-color-surface-container-high); color: var(--md-sys-color-on-background); cursor: pointer; transition: var(--transition-fast); }
-        .calc-grid button:hover { transform: scale(1.05); border-radius: 12px; border-color: var(--md-sys-color-primary); box-shadow: 0 0 12px var(--glass-border-glow); }
+        .calc-grid button { 
+            border: 1px solid var(--md-sys-color-outline-variant); padding: 10px 0; border-radius: 50px; font-size: 14px; font-weight: 800; background: var(--md-sys-color-surface-container-high); color: var(--md-sys-color-on-background); cursor: pointer; 
+            transition: all 0.28s cubic-bezier(0.34, 1.56, 0.64, 1); 
+            display: inline-flex; align-items: center; justify-content: center; text-align: center; vertical-align: middle;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            text-rendering: geometricPrecision;
+            backface-visibility: hidden;
+            transform: none !important;
+        }
+        .calc-grid button:hover { background: var(--md-sys-color-secondary) !important; color: var(--md-sys-color-on-secondary) !important; border-radius: 9999px !important; border-color: transparent !important; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); transform: none !important; }
         .calc-grid button.op { background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); border-color: var(--md-sys-color-primary); }
         .calc-grid button.sci-btn { background: var(--md-sys-color-surface-container); color: var(--md-sys-color-secondary); font-size: 12px;}
-        .calc-grid button.eq { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); box-shadow: 0 0 12px var(--glass-border-glow); }
+        .calc-grid button.eq { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); }
 
         .rough-pad {
             position: fixed; top: 140px; right: 50px; width: 380px; height: 480px; 
@@ -1536,16 +2152,61 @@
             opacity: 0; pointer-events: none; visibility: hidden;
         }
 
-        /* Loading Overlay */
-        .loading-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(15px); display: none; flex-direction: column; justify-content: center; align-items: center; z-index: 10005; }
-        .swiggly-line { 
-            width: 180px; height: 18px; margin-bottom: 14px; 
-            background: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='16' viewBox='0 0 30 16'%3E%3Cpath d='M0 8 Q 7.5 0, 15 8 T 30 8' fill='none' stroke='%23F500FF' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); 
-            background-repeat: repeat-x; background-size: 30px 16px; animation: swiggle 1s linear infinite; 
-            filter: drop-shadow(0 0 10px var(--glow-primary));
+        /* Material 3 7-Shape Expressive Morphing Loader */
+        .m3-loader-path {
+            transform-origin: 50px 50px;
+            transform-box: fill-box;
+            animation: m3-pulse 1.3s var(--m3-spring) infinite alternate;
+            will-change: transform;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            transform: translateZ(0);
         }
-        @keyframes swiggle { 0% { background-position: 0 0; } 100% { background-position: 30px 0; } }
-        .loading-text { font-size: 17px; font-weight: 800; color: var(--md-sys-color-primary); letter-spacing: 0.5px; }
+        @keyframes m3-pulse {
+            0% { transform: scale(0.85) rotate(-8deg); }
+            100% { transform: scale(1.08) rotate(8deg); }
+        }
+
+        .m3-loader-spin {
+            animation: m3-spin 4.2s var(--m3-smooth) infinite;
+            will-change: transform;
+            transform-origin: 50% 50%;
+            transform-box: view-box;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            transform: translateZ(0);
+        }
+        @keyframes m3-spin {
+            0% { transform: rotate(0deg); }
+            50% { transform: rotate(180deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Loading Overlay - Clean Translucent Frosted Glass */
+        .loading-overlay { 
+            position: fixed; 
+            inset: 0; 
+            background: rgba(15, 12, 18, 0.68); 
+            backdrop-filter: blur(24px) saturate(180%); 
+            -webkit-backdrop-filter: blur(24px) saturate(180%); 
+            display: none; 
+            flex-direction: column; 
+            justify-content: center; 
+            align-items: center; 
+            z-index: 10005; 
+            transition: opacity 0.25s ease;
+        }
+        [data-mode="light"] .loading-overlay {
+            background: rgba(255, 252, 255, 0.75);
+        }
+        .loading-text { 
+            font-size: 15px; 
+            font-weight: 700; 
+            color: var(--md-sys-color-on-background); 
+            letter-spacing: 0.3px; 
+            font-family: var(--md-sys-font-family);
+            text-align: center;
+        }
 
         .color-picker-group { display: flex; align-items: center; gap: 4px; background: var(--md-sys-color-surface-container); padding: 4px 8px; border-radius: 12px; border: 1px solid var(--md-sys-color-outline-variant); }
         .color-picker-group input[type="color"] { border: none; width: 20px; height: 20px; padding: 0; cursor: pointer; border-radius: 50%; overflow: hidden; background:none;}
@@ -1607,11 +2268,68 @@
             border-radius: var(--md-sys-shape-corner-medium); outline: none;
             font-size: 13.5px; font-weight: 600; cursor: pointer;
         }
-        .m3-checkbox {
-            appearance: none; width: 22px; height: 22px; border: 2px solid var(--md-sys-color-primary);
-            border-radius: 6px; cursor: pointer; background: transparent; transition: 0.15s;
+        /* Material Design 3 Expressive Switch Styling */
+        md-switch {
+            --md-switch-track-width: 52px;
+            --md-switch-track-height: 32px;
+            --md-switch-selected-handle-width: 24px;
+            --md-switch-selected-handle-height: 24px;
+            --md-switch-with-icon-handle-width: 24px;
+            --md-switch-with-icon-handle-height: 24px;
+            --md-switch-pressed-handle-width: 28px;
+            --md-switch-pressed-handle-height: 28px;
+
+            /* M3 Secondary Role Colors */
+            --md-switch-selected-track-color: var(--md-sys-color-secondary);
+            --md-switch-selected-hover-track-color: var(--md-sys-color-secondary);
+            --md-switch-selected-focus-track-color: var(--md-sys-color-secondary);
+            --md-switch-selected-pressed-track-color: var(--md-sys-color-secondary);
+            
+            --md-switch-selected-handle-color: var(--md-sys-color-on-secondary);
+            --md-switch-selected-hover-handle-color: var(--md-sys-color-on-secondary);
+            --md-switch-selected-focus-handle-color: var(--md-sys-color-on-secondary);
+            --md-switch-selected-pressed-handle-color: var(--md-sys-color-on-secondary);
+            
+            --md-switch-selected-icon-color: var(--md-sys-color-on-secondary-container);
+            --md-switch-selected-hover-icon-color: var(--md-sys-color-on-secondary-container);
+            --md-switch-selected-focus-icon-color: var(--md-sys-color-on-secondary-container);
+            --md-switch-selected-pressed-icon-color: var(--md-sys-color-on-secondary-container);
+            
+            --md-switch-track-color: var(--md-sys-color-surface-container-highest);
+            --md-switch-hover-track-color: var(--md-sys-color-surface-container-highest);
+            --md-switch-focus-track-color: var(--md-sys-color-surface-container-highest);
+            --md-switch-pressed-track-color: var(--md-sys-color-surface-container-highest);
+            
+            --md-switch-track-outline-color: var(--md-sys-color-outline);
+            --md-switch-hover-track-outline-color: var(--md-sys-color-outline);
+            --md-switch-focus-track-outline-color: var(--md-sys-color-outline);
+            --md-switch-pressed-track-outline-color: var(--md-sys-color-outline);
+            --md-switch-track-outline-width: 2px;
+            
+            --md-switch-handle-color: var(--md-sys-color-outline);
+            --md-switch-hover-handle-color: var(--md-sys-color-outline);
+            --md-switch-focus-handle-color: var(--md-sys-color-outline);
+            --md-switch-pressed-handle-color: var(--md-sys-color-outline);
+            
+            --md-switch-icon-color: var(--md-sys-color-surface-container-highest);
+            --md-switch-hover-icon-color: var(--md-sys-color-surface-container-highest);
+            --md-switch-focus-icon-color: var(--md-sys-color-surface-container-highest);
+            --md-switch-pressed-icon-color: var(--md-sys-color-surface-container-highest);
+            
+            --md-switch-selected-hover-state-layer-color: var(--md-sys-color-secondary);
+            --md-switch-selected-pressed-state-layer-color: var(--md-sys-color-secondary);
+            flex-shrink: 0;
+            user-select: none;
         }
-        .m3-checkbox:checked { background: var(--md-sys-color-primary); box-shadow: 0 0 8px var(--glass-border-glow); }
+
+        /* M3 Inset Divider: 1px height, 16dp start indent, var(--md-sys-color-outline-variant) */
+        .m3-inset-divider {
+            height: 1px;
+            background-color: var(--md-sys-color-outline-variant);
+            margin-inline-start: 16px;
+            border: none;
+            flex-shrink: 0;
+        }
 
         .color-picker-input {
             border: 2px solid var(--md-sys-color-outline); border-radius: 50%;
@@ -1664,20 +2382,22 @@
             background: var(--md-sys-color-surface-container-high);
             border: 1px solid var(--md-sys-color-outline-variant);
             width: 34px; height: 34px; border-radius: var(--border-radius-pill);
-            cursor: pointer; display: flex; align-items: center; justify-content: center;
+            cursor: pointer; display: inline-flex; align-items: center; justify-content: center; text-align: center; vertical-align: middle;
             font-weight: 700; color: var(--md-sys-color-on-background);
-            transition: var(--transition-fast); transform: translateZ(0); will-change: transform;
+            transition: all 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+            -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: geometricPrecision; backface-visibility: hidden;
+            transform: none !important;
         }
-        .bottom-nav-icon-btn .material-symbols-rounded { font-size: 19px; }
+        .bottom-nav-icon-btn .material-symbols-rounded { font-size: 19px; line-height: 1; display: inline-flex; align-items: center; justify-content: center; }
         .bottom-nav-icon-btn:hover {
-            background: var(--md-sys-color-primary);
-            color: var(--md-sys-color-on-primary);
-            transform: scale(1.08);
-            border-radius: 10px;
-            border-color: var(--md-sys-color-primary);
-            box-shadow: 0 0 14px var(--glass-border-glow);
+            background: var(--md-sys-color-secondary) !important;
+            color: var(--md-sys-color-on-secondary) !important;
+            border-radius: 9999px !important;
+            border-color: transparent !important;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3) !important;
+            transform: none !important;
         }
-        .bottom-nav-icon-btn:active { transform: scale(0.92); }
+        .bottom-nav-icon-btn:active { opacity: 0.92; }
         .bottom-nav-page-box {
             display: flex; align-items: center; gap: 4px;
             background: var(--md-sys-color-surface-container-high);
@@ -1708,12 +2428,16 @@
             border: 1px solid var(--md-sys-color-outline-variant);
             color: var(--md-sys-color-primary); font-size: 11.5px; font-weight: 900;
             padding: 4px 9px; border-radius: 8px; min-width: 48px; text-align: center;
-            cursor: pointer; transition: var(--transition-fast); user-select: none;
+            cursor: pointer; transition: all 0.28s cubic-bezier(0.34, 1.56, 0.64, 1); user-select: none;
+            display: inline-flex; align-items: center; justify-content: center;
+            -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: geometricPrecision; backface-visibility: hidden;
         }
         .bottom-zoom-badge:hover {
-            background: var(--md-sys-color-primary-container);
-            border-color: var(--md-sys-color-primary);
-            box-shadow: 0 0 10px var(--glass-border-glow);
+            background: var(--md-sys-color-secondary) !important;
+            color: var(--md-sys-color-on-secondary) !important;
+            border-radius: 9999px !important;
+            border-color: transparent !important;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3) !important;
         }
 
         /* Floating Text Selection Quick Highlighter Bar */
@@ -2165,6 +2889,50 @@
             transform: translateY(-1px);
         }
 
+        /* --- ANCHORED POPOVER SPECIFIC STYLES FOR SHAPE, DRAW, HL, NEET & CALENDAR --- */
+        .anchored-shape-list {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .anchored-shape-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 6px 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.15s cubic-bezier(0.2, 0, 0, 1);
+            color: var(--md-sys-color-on-background);
+            background: transparent;
+            user-select: none;
+        }
+
+        .anchored-shape-row:hover {
+            background: var(--md-sys-color-secondary);
+            color: var(--md-sys-color-on-secondary);
+            transform: scale(1.02);
+        }
+
+        .anchored-shape-row:hover .shape-row-icon,
+        .anchored-shape-row:hover .shape-row-title {
+            color: var(--md-sys-color-on-secondary) !important;
+        }
+
+        .shape-row-icon {
+            font-size: 18px;
+            color: var(--md-sys-color-primary);
+            flex-shrink: 0;
+            transition: color 0.15s ease;
+        }
+
+        .shape-row-title {
+            font-size: 11.5px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
         /* --- MATERIAL 3 COLOR ROLE CHIPS & PALETTE STUDIO CSS --- */
         .role-color-selector-row {
             display: flex;
@@ -2337,6 +3105,355 @@
             text-align: center;
             border: 1px solid rgba(255,255,255,0.1);
         }
+
+        /* ==========================================================================
+           MATERIAL DESIGN 3 EXPRESSIVE DATE & DATE RANGE PICKER DIALOG STYLES
+           ========================================================================== */
+        .m3-date-picker-dialog {
+            width: 328px !important;
+            max-width: calc(100vw - 20px) !important;
+            background: var(--md-sys-color-surface-container-high, #1e2430) !important;
+            border: 1.5px solid var(--md-sys-color-outline-variant, rgba(255,255,255,0.12)) !important;
+            border-radius: 28px !important;
+            padding: 16px 18px 14px 18px !important;
+            box-shadow: 0 16px 48px rgba(0,0,0,0.5), 0 0 24px var(--glass-border-glow) !important;
+            backdrop-filter: blur(28px) !important;
+            -webkit-backdrop-filter: blur(28px) !important;
+            color: var(--md-sys-color-on-background, #fff) !important;
+            box-sizing: border-box !important;
+        }
+
+        .m3-dp-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            padding-top: 4px;
+        }
+
+        .m3-dp-header-text {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            max-width: 175px;
+        }
+
+        .m3-dp-overline {
+            font-size: 11.5px;
+            font-weight: 600;
+            color: var(--md-sys-color-on-surface-variant, #cbd5e1);
+            opacity: 0.85;
+            letter-spacing: 0.2px;
+        }
+
+        .m3-dp-headline {
+            font-size: 20px;
+            font-weight: 700;
+            line-height: 1.25;
+            color: var(--md-sys-color-on-background, #fff);
+            font-family: var(--md-sys-font-family);
+            letter-spacing: -0.2px;
+            word-break: break-word;
+        }
+
+        .m3-dp-chip-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            height: 30px;
+            padding: 0 10px;
+            border-radius: 9999px;
+            background: var(--md-sys-color-surface-container, rgba(255,255,255,0.08));
+            border: 1px solid var(--md-sys-color-outline-variant, rgba(255,255,255,0.18));
+            color: var(--md-sys-color-on-background, #fff);
+            font-size: 11.5px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+            user-select: none;
+            white-space: nowrap;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            text-rendering: geometricPrecision;
+            transform: none !important;
+        }
+
+        .m3-dp-chip-btn:hover {
+            background: var(--md-sys-color-secondary, #675971);
+            color: var(--md-sys-color-on-secondary, #fff);
+            border-color: transparent;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+            transform: none !important;
+        }
+
+        .m3-dp-chip-btn.active {
+            background: var(--md-sys-color-secondary, #675971) !important;
+            color: var(--md-sys-color-on-secondary, #fff) !important;
+            border-color: transparent !important;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+            transform: none !important;
+        }
+
+        .m3-dp-icon-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: transparent;
+            border: none;
+            color: var(--md-sys-color-on-surface-variant, #cbd5e1);
+            cursor: pointer;
+            transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
+        }
+
+        .m3-dp-icon-btn:hover {
+            background: var(--md-sys-color-surface-container, rgba(255,255,255,0.1));
+            color: var(--md-sys-color-primary, #dbb9f9);
+            transform: scale(1.08);
+        }
+
+        .m3-dp-divider {
+            height: 1px;
+            background: var(--md-sys-color-outline-variant, rgba(255,255,255,0.12));
+            margin: 10px 0 12px 0;
+            width: 100%;
+        }
+
+        .m3-dp-controls-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .m3-dp-month-dropdown-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 6px 10px;
+            border-radius: 9999px;
+            background: transparent;
+            border: none;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--md-sys-color-on-background, #fff);
+            cursor: pointer;
+            font-family: var(--md-sys-font-family);
+            transition: background 0.15s ease;
+        }
+
+        .m3-dp-month-dropdown-btn:hover {
+            background: var(--md-sys-color-surface-container, rgba(255,255,255,0.1));
+        }
+
+        .m3-dp-nav-group {
+            display: inline-flex;
+            align-items: center;
+            background: var(--md-sys-color-surface-container, rgba(0,0,0,0.25));
+            border: 1px solid var(--md-sys-color-outline-variant, rgba(255,255,255,0.12));
+            border-radius: 9999px;
+            padding: 2px;
+        }
+
+        .m3-dp-nav-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: transparent;
+            border: none;
+            color: var(--md-sys-color-on-background, #fff);
+            cursor: pointer;
+            transition: background 0.15s ease, color 0.15s ease;
+        }
+
+        .m3-dp-nav-btn:hover {
+            background: var(--md-sys-color-primary, #dbb9f9);
+            color: var(--md-sys-color-on-primary, #000);
+        }
+
+        .m3-dp-weekdays {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 0;
+            text-align: center;
+            margin-bottom: 6px;
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--md-sys-color-on-surface-variant, #94a3b8);
+        }
+
+        .m3-dp-days-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 0;
+            row-gap: 2px;
+            margin-bottom: 10px;
+        }
+
+        /* Material 3 Continuous Tonal Range Cell Container */
+        .m3-dp-cell {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 36px;
+            margin: 0;
+            padding: 0;
+            background: transparent;
+            box-sizing: border-box;
+        }
+
+        .m3-dp-cell.is-in-range {
+            background: var(--md-sys-color-secondary-container, rgba(209, 192, 221, 0.28));
+        }
+
+        .m3-dp-cell.is-range-start {
+            background: linear-gradient(to right, transparent 50%, var(--md-sys-color-secondary-container, rgba(209, 192, 221, 0.28)) 50%);
+            border-top-left-radius: 18px;
+            border-bottom-left-radius: 18px;
+        }
+
+        .m3-dp-cell.is-range-end {
+            background: linear-gradient(to right, var(--md-sys-color-secondary-container, rgba(209, 192, 221, 0.28)) 50%, transparent 50%);
+            border-top-right-radius: 18px;
+            border-bottom-right-radius: 18px;
+        }
+
+        .m3-dp-cell.is-range-start.is-range-end,
+        .m3-dp-cell.is-single-day-range {
+            background: transparent !important;
+        }
+
+        .m3-dp-cell.is-range-row-start {
+            border-top-left-radius: 18px;
+            border-bottom-left-radius: 18px;
+        }
+
+        .m3-dp-cell.is-range-row-end {
+            border-top-right-radius: 18px;
+            border-bottom-right-radius: 18px;
+        }
+
+        .m3-cal-day {
+            position: relative;
+            z-index: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 34px;
+            height: 34px;
+            margin: 0 auto;
+            border-radius: 50%;
+            background: transparent;
+            border: 1.5px solid transparent;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--md-sys-color-on-background, #fff);
+            cursor: pointer;
+            transition: all 0.16s cubic-bezier(0.2, 0, 0, 1);
+            user-select: none;
+            box-sizing: border-box;
+        }
+
+        .m3-cal-day:hover {
+            background: var(--md-sys-color-surface-container, rgba(255,255,255,0.15));
+            border-color: var(--md-sys-color-outline-variant, rgba(255,255,255,0.3));
+        }
+
+        .m3-cal-day.is-other-month {
+            opacity: 0.28;
+        }
+
+        .m3-cal-day.is-today:not(.is-selected) {
+            border-color: var(--md-sys-color-primary, #dbb9f9);
+            color: var(--md-sys-color-primary, #dbb9f9);
+            font-weight: 800;
+        }
+
+        .m3-cal-day.is-in-range-text {
+            color: var(--md-sys-color-on-secondary-container, #ffffff);
+            font-weight: 700;
+        }
+
+        .m3-cal-day.is-selected {
+            background: var(--md-sys-color-primary, #dbb9f9) !important;
+            color: var(--md-sys-color-on-primary, #000) !important;
+            border-color: var(--md-sys-color-primary, #dbb9f9) !important;
+            font-weight: 800 !important;
+            box-shadow: 0 0 12px var(--glass-border-glow);
+            transform: scale(1.05);
+        }
+
+        .m3-dp-year-selector {
+            max-height: 220px;
+            overflow-y: auto;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            padding: 6px 0;
+            margin-bottom: 10px;
+        }
+
+        .m3-dp-year-item {
+            padding: 8px 6px;
+            border-radius: 9999px;
+            background: var(--md-sys-color-surface-container, rgba(0,0,0,0.2));
+            border: 1px solid var(--md-sys-color-outline-variant, rgba(255,255,255,0.1));
+            color: var(--md-sys-color-on-background, #fff);
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.15s ease;
+        }
+
+        .m3-dp-year-item:hover, .m3-dp-year-item.active {
+            background: var(--md-sys-color-primary, #dbb9f9);
+            color: var(--md-sys-color-on-primary, #000);
+        }
+
+        .m3-dp-actions {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 8px;
+            padding-top: 6px;
+        }
+
+        .m3-dp-text-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            height: 36px;
+            padding: 0 14px;
+            border-radius: 9999px;
+            background: transparent;
+            border: none;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--md-sys-color-primary, #dbb9f9);
+            cursor: pointer;
+            transition: background 0.15s ease, transform 0.15s ease;
+        }
+
+        .m3-dp-text-btn:hover {
+            background: var(--md-sys-color-primary-container, rgba(219,185,249,0.18));
+        }
+
+        .m3-dp-confirm-btn {
+            background: var(--md-sys-color-primary, #dbb9f9);
+            color: var(--md-sys-color-on-primary, #000);
+        }
+
+        .m3-dp-confirm-btn:hover {
+            background: var(--md-sys-color-primary, #dbb9f9);
+            filter: brightness(1.1);
+            transform: scale(1.03);
+        }
     </style>
 </head>
 <body>
@@ -2346,216 +3463,259 @@
     <header id="mainHeader">
         <div class="top-nav">
             <div class="logo">
-                <span>Adarsh's PDF Viewer</span>
+                <div style="display:flex; flex-direction:column; align-items:flex-start; line-height:1.15;">
+                    <span>Adarsh's PDF Viewer</span>
+                    <div class="pdf-created-date" id="pdfCreatedDateStamp" style="display:none;"></div>
+                </div>
             </div>
-            <div class="tabs" onmouseenter="cancelHide()" onmouseleave="startHide()">
-                <div class="tab active" data-tab="home" onclick="switchTab('home', this)">Home</div>
-                <div class="tab" data-tab="comment" onclick="switchTab('comment', this)">Comment</div>
-                <div class="tab" data-tab="tools" onclick="switchTab('tools', this)">Tools</div>
+            <div class="tabs btn-group group-3" onmouseenter="cancelHide()" onmouseleave="startHide()">
+                <button class="tab active" data-tab="home" onclick="switchTab('home', this)" title="Home Tools">
+                    <span class="material-symbols-rounded">home</span>
+                    <span class="label">Home</span>
+                </button>
+                <button class="tab" data-tab="comment" onclick="switchTab('comment', this)" title="Comment & Annotation Tools">
+                    <span class="material-symbols-rounded">edit_note</span>
+                    <span class="label">Comment</span>
+                </button>
+                <button class="tab" data-tab="tools" onclick="switchTab('tools', this)" title="Study & Utility Tools">
+                    <span class="material-symbols-rounded">construction</span>
+                    <span class="label">Tools</span>
+                </button>
             </div>
             
-            <button class="tool-btn" style="min-width:40px; width:40px; height:40px; padding:0;" onclick="toggleSettings(true)" title="Customization & Settings">
-                <span class="material-symbols-rounded">settings</span>
-            </button>
-
-            <button style="background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); padding: 8px 18px; border-radius: var(--border-radius-pill); border:none; cursor: pointer; font-weight: 800; box-shadow:0 0 15px var(--glass-border-glow); transition: var(--transition-fast);" onclick="saveRealHDPDF()">Save PDF</button>
+            <div class="btn-group group-2" id="headerActionsGroup">
+                <button class="tool-btn" id="btnSettings" onclick="toggleSettings(true)" title="Customization & Settings">
+                    <span class="material-symbols-rounded">settings</span>
+                    <span class="label">Settings</span>
+                </button>
+                <button class="tool-btn" id="btnSavePDF" onclick="openSaveDatePickerDialog(event, this)" title="Save PDF & Set Stamp">
+                    <span class="material-symbols-rounded">save</span>
+                    <span class="label">Save PDF</span>
+                </button>
+            </div>
         </div>
 
         <div class="toolbar-panel" id="toolbarPanel" onmouseenter="cancelHide()" onmouseleave="startHide()">
             <!-- 1. HOME TAB (CONSOLIDATED) -->
             <div class="toolbar-group active" id="tb-home">
-                <button class="tool-btn" onclick="document.getElementById('pdfUploader').click()" title="Import PDF Document">
-                    <span class="material-symbols-rounded" style="color:var(--md-sys-color-primary);">upload_file</span>
-                    <span class="label">Import</span>
-                    <input type="file" id="pdfUploader" accept="application/pdf" style="display:none" onchange="loadCustomPDF(event)">
-                </button>
-
-                <button class="tool-btn active" id="btnSelectMode" onclick="setMode('select', this)" title="Select & Move Annotations">
-                    <span class="material-symbols-rounded" style="color:#00cec9;">ads_click</span>
-                    <span class="label">Select</span>
-                </button>
+                <!-- Group 1: [Import] + [Select] (Connected 2-button group) -->
+                <div class="btn-group group-2">
+                    <button class="tool-btn" onclick="document.getElementById('pdfUploader').click()" title="Import PDF Document">
+                        <span class="material-symbols-rounded" style="color:var(--md-sys-color-primary);">upload_file</span>
+                        <span class="label">Import</span>
+                        <input type="file" id="pdfUploader" accept="application/pdf" style="display:none" onchange="loadCustomPDF(event)">
+                    </button>
+                    <button class="tool-btn active" id="btnSelectMode" onclick="setMode('select', this)" title="Select & Move Annotations">
+                        <span class="material-symbols-rounded" style="color:#00cec9;">ads_click</span>
+                        <span class="label">Select</span>
+                    </button>
+                </div>
                 
                 <div class="toolbar-divider"></div>
 
-                <!-- UNDO & REDO BUTTONS -->
-                <button class="tool-btn" id="btnUndo" onclick="undo()" title="Undo (Ctrl+Z / Cmd+Z)" disabled>
-                    <span class="material-symbols-rounded" style="color:var(--md-sys-color-primary);">undo</span>
-                    <span class="label">Undo</span>
-                </button>
-                <button class="tool-btn" id="btnRedo" onclick="redo()" title="Redo (Ctrl+Y / Cmd+Shift+Z)" disabled>
-                    <span class="material-symbols-rounded" style="color:var(--md-sys-color-secondary);">redo</span>
-                    <span class="label">Redo</span>
-                </button>
+                <!-- UNDO & REDO BUTTONS (Connected 2-button group) -->
+                <div class="btn-group group-2">
+                    <button class="tool-btn" id="btnUndo" onclick="undo()" title="Undo (Ctrl+Z / Cmd+Z)" disabled>
+                        <span class="material-symbols-rounded" style="color:var(--md-sys-color-primary);">undo</span>
+                        <span class="label">Undo</span>
+                    </button>
+                    <button class="tool-btn" id="btnRedo" onclick="redo()" title="Redo (Ctrl+Y / Cmd+Shift+Z)" disabled>
+                        <span class="material-symbols-rounded" style="color:var(--md-sys-color-secondary);">redo</span>
+                        <span class="label">Redo</span>
+                    </button>
+                </div>
 
                 <div class="toolbar-divider"></div>
 
-                <!-- ADJUST WIDTH, HEIGHT & ROTATE -->
-                <button class="tool-btn" id="btnAdjustWidth" onclick="adjustPdfWidth()" title="Adjust Width: Match PDF Width directly to Screen Width">
-                    <span class="material-symbols-rounded" style="color:#2ed573;">fit_screen</span>
-                    <span class="label">Fit Width</span>
-                </button>
-                <button class="tool-btn" onclick="adjustPdfHeight()" title="Adjust Height: Match PDF Height directly to Screen Height">
-                    <span class="material-symbols-rounded" style="color:#a8c7fa;">height</span>
-                    <span class="label">Fit Height</span>
-                </button>
-                <button class="tool-btn" onclick="rotatePage()" title="Rotate PDF Page 90° Clockwise">
-                    <span class="material-symbols-rounded" style="color:#f6b93b;">rotate_right</span>
-                    <span class="label">Rotate</span>
-                </button>
+                <!-- Group 2: [Fit Width] + [Fit Height] + [Rotate] (Connected 3-button group) -->
+                <div class="btn-group group-3">
+                    <button class="tool-btn" id="btnAdjustWidth" onclick="adjustPdfWidth()" title="Adjust Width: Match PDF Width directly to Screen Width">
+                        <span class="material-symbols-rounded" style="color:#2ed573;">fit_screen</span>
+                        <span class="label">Fit Width</span>
+                    </button>
+                    <button class="tool-btn" onclick="adjustPdfHeight()" title="Adjust Height: Match PDF Height directly to Screen Height">
+                        <span class="material-symbols-rounded" style="color:#a8c7fa;">height</span>
+                        <span class="label">Fit Height</span>
+                    </button>
+                    <button class="tool-btn" onclick="rotatePage()" title="Rotate PDF Page 90° Clockwise">
+                        <span class="material-symbols-rounded" style="color:#f6b93b;">rotate_right</span>
+                        <span class="label">Rotate</span>
+                    </button>
+                </div>
 
                 <div class="toolbar-divider"></div>
 
-                <!-- INSERT OBJECTS: IMAGE, TEXT, TABLE, SHAPE -->
-                <button class="tool-btn" onclick="document.getElementById('imageUploader').click()" title="Insert Image onto PDF">
-                    <span class="material-symbols-rounded" style="color:#ff6b81;">image</span>
-                    <span class="label">Image</span>
-                    <input type="file" id="imageUploader" accept="image/*" style="display:none" onchange="insertImageAnnotation(event)">
-                </button>
+                <!-- Group 3: [Image] + [Text] (Connected 2-button group) -->
+                <div class="btn-group group-2">
+                    <button class="tool-btn" onclick="document.getElementById('imageUploader').click()" title="Insert Image onto PDF">
+                        <span class="material-symbols-rounded" style="color:#ff6b81;">image</span>
+                        <span class="label">Image</span>
+                        <input type="file" id="imageUploader" accept="image/*" style="display:none" onchange="insertImageAnnotation(event)">
+                    </button>
+                    <button class="tool-btn" id="btnTextTool" onclick="addCustomText(event, this)" title="Add Custom Text Box">
+                        <span class="material-symbols-rounded" style="color:#00e676;">title</span>
+                        <span class="label">Text</span>
+                    </button>
+                </div>
 
-                <button class="tool-btn" id="btnTextTool" onclick="addCustomText(event, this)" title="Add Custom Text Box">
-                    <span class="material-symbols-rounded" style="color:#00e676;">title</span>
-                    <span class="label">Text</span>
-                </button>
+                <div class="toolbar-divider"></div>
 
-                <button class="tool-btn" id="btnTableTool" onclick="openTableModal(event, this)" title="Insert Table Grid">
-                    <span class="material-symbols-rounded" style="color:#00b0ff;">table_chart</span>
-                    <span class="label">Table</span>
-                </button>
-                
-                <!-- Shape Dropdown Menu -->
-                <button class="tool-btn" onmouseenter="openShapeMenu()" onmouseleave="closeShapeMenuDelayed()" title="Insert Geometric Shapes">
-                    <span class="material-symbols-rounded" style="color:#ff9f43;">category</span>
-                    <span class="label">Shape</span>
-                    <div class="sub-menu" id="shapeSubMenu" onmouseenter="clearTimeout(shapeTimer)" onmouseleave="closeShapeMenuDelayed()">
-                        <span class="material-symbols-rounded" onclick="setMode('shape_arrow', this.parentElement.parentElement)" title="Arrow">east</span>
-                        <span class="material-symbols-rounded" onclick="setMode('shape_line', this.parentElement.parentElement)" title="Line">horizontal_rule</span>
-                        <span class="material-symbols-rounded" onclick="setMode('shape_triangle', this.parentElement.parentElement)" title="Triangle">change_history</span>
-                        <span class="material-symbols-rounded" onclick="setMode('shape_rect', this.parentElement.parentElement)" title="Rectangle">rectangle</span>
-                        <span class="material-symbols-rounded" onclick="setMode('shape_round_rect', this.parentElement.parentElement)" title="Rounded Rect">crop_square</span>
-                        <span class="material-symbols-rounded" onclick="setMode('shape_circle', this.parentElement.parentElement)" title="Circle">radio_button_unchecked</span>
-                        <span class="material-symbols-rounded" onclick="setMode('shape_pentagon', this.parentElement.parentElement)" title="Pentagon">pentagon</span>
-                    </div>
-                </button>
+                <!-- Group 4: [Table] + [Shape] (Connected 2-button group) -->
+                <div class="btn-group group-2">
+                    <button class="tool-btn" id="btnTableTool" onclick="openTableModal(event, this)" title="Insert Table Grid">
+                        <span class="material-symbols-rounded" style="color:#00b0ff;">table_chart</span>
+                        <span class="label">Table</span>
+                    </button>
+                    <button class="tool-btn" id="btnShapeTool" onclick="openM3ShapeDialog(event, this)" title="Insert Geometric Shapes">
+                        <span class="material-symbols-rounded" style="color:#ff9f43;">category</span>
+                        <span class="label">Shape</span>
+                    </button>
+                </div>
             </div>
 
             <!-- 2. COMMENT TAB -->
             <div class="toolbar-group" id="tb-comment">
-                <!-- Pen Group -->
-                <div style="display:flex; align-items:center; gap:6px; background:var(--md-sys-color-surface-container); padding:3px 10px; border-radius:var(--border-radius-pill); border:1.5px solid var(--md-sys-color-outline-variant); height:48px;">
-                    <button class="tool-btn" style="min-width:50px; height:40px; padding:2px 8px; border-radius:9999px;" onclick="setMode('pen', this)" title="Freehand Draw (Hold Shift for Straight Line)">
-                        <span class="material-symbols-rounded" style="color:#e056fd; font-size:19px;">draw</span>
-                        <span class="label" style="font-size:9px;">Draw</span>
-                    </button>
-                    <input type="color" id="penColorPicker" value="#e056fd" onchange="bColor = this.value;" title="Pen Color" style="width:24px; height:24px; border:none; border-radius:50%; cursor:pointer;">
-                    <select onchange="bSize = parseInt(this.value);" title="Pen Width" style="font-size:11px; font-weight:700; background:var(--md-sys-color-surface-container-high); color:var(--md-sys-color-on-background); border:none; border-radius:9999px; padding:3px 6px; outline:none; cursor:pointer;">
-                        <option value="1">1px</option>
-                        <option value="2">2px</option>
-                        <option value="3" selected>3px</option>
-                        <option value="5">5px</option>
-                        <option value="8">8px</option>
-                    </select>
+                <!-- Group 1: [Draw + Chevron] + [Highlighter + Chevron] (Connected 2-button split group) -->
+                <div class="btn-group group-2">
+                    <div class="m3-split-button">
+                        <button class="tool-btn" id="btnDrawTool" onclick="setMode('pen', this)" title="Freehand Draw (Hold Shift for Straight Line)">
+                            <span class="material-symbols-rounded" style="color:#e056fd;">draw</span>
+                            <span class="label">Draw</span>
+                        </button>
+                        <button class="split-chevron-btn" id="chevronDrawBtn" onclick="openDrawConfigDialog(event, this)" title="Pen Settings (Color & Width)">
+                            <span class="material-symbols-rounded">expand_more</span>
+                        </button>
+                    </div>
+                    <div class="m3-split-button">
+                        <button class="tool-btn" id="btnHlTool" onclick="setMode('free_highlighter', this)" title="Freehand Highlighter Pen">
+                            <span class="material-symbols-rounded" style="color:#fbc531;">ink_highlighter</span>
+                            <span class="label">Highlighter</span>
+                        </button>
+                        <button class="split-chevron-btn" id="chevronHlBtn" onclick="openHlConfigDialog(event, this)" title="Highlighter Settings (Color & Thickness)">
+                            <span class="material-symbols-rounded">expand_more</span>
+                        </button>
+                    </div>
                 </div>
 
-                <!-- Highlight Pen Customization Group (Boldness & Color) -->
-                <div style="display:flex; align-items:center; gap:6px; background:var(--md-sys-color-surface-container); padding:3px 10px; border-radius:var(--border-radius-pill); border:1.5px solid var(--md-sys-color-outline-variant); height:48px;">
-                    <button class="tool-btn" style="min-width:56px; height:40px; padding:2px 8px; border-radius:9999px;" onclick="setMode('free_highlighter', this)" title="Freehand Highlight Pen">
-                        <span class="material-symbols-rounded" style="color:#fbc531; font-size:19px;">ink_highlighter</span>
-                        <span class="label" style="font-size:9px;">Highlighter</span>
+                <!-- Hidden inputs for fallback / math sync -->
+                <input type="color" id="penColorPicker" value="#e056fd" style="display:none" onchange="bColor = this.value;">
+                <input type="color" id="hlColorPicker" value="#ffeb3b" style="display:none" onchange="setHighlighterColor(this.value);">
+                <select id="hlSizeSelect" style="display:none" onchange="setHighlighterSize(this.value);">
+                    <option value="8">8px</option>
+                    <option value="12">12px</option>
+                    <option value="18" selected>18px</option>
+                    <option value="24">24px</option>
+                    <option value="32">32px</option>
+                    <option value="48">48px</option>
+                </select>
+
+                <div class="toolbar-divider"></div>
+
+                <!-- Group 2: [Hl-Area] + [Hl-Text] (Connected 2-button group) -->
+                <div class="btn-group group-2">
+                    <button class="tool-btn" onclick="setMode('highlight_area', this)" title="Highlight Rectangle Area">
+                        <span class="material-symbols-rounded" style="color:#f9ca24;">format_color_fill</span>
+                        <span class="label">Hl-Area</span>
                     </button>
-                    <input type="color" id="hlColorPicker" value="#ffeb3b" onchange="setHighlighterColor(this.value);" title="Highlighter Color" style="width:24px; height:24px; border:none; border-radius:50%; cursor:pointer;">
-                    <select id="hlSizeSelect" onchange="setHighlighterSize(this.value);" title="Highlighter Thickness / Boldness" style="font-size:11px; font-weight:700; background:var(--md-sys-color-surface-container-high); color:var(--md-sys-color-on-background); border:none; border-radius:9999px; padding:3px 6px; outline:none; cursor:pointer;">
-                        <option value="8">8px</option>
-                        <option value="12">12px</option>
-                        <option value="18" selected>18px</option>
-                        <option value="24">24px</option>
-                        <option value="32">32px</option>
-                        <option value="48">48px</option>
-                    </select>
+                    <button class="tool-btn" onclick="triggerTextHighlightTool(this)" title="Highlight Selected Text (or Drag to Highlight)">
+                        <span class="material-symbols-rounded" style="color:#ffbe76;">format_ink_highlighter</span>
+                        <span class="label">Hl-Text</span>
+                    </button>
                 </div>
 
                 <div class="toolbar-divider"></div>
 
-                <button class="tool-btn" onclick="setMode('highlight_area', this)" title="Highlight Rectangle Area">
-                    <span class="material-symbols-rounded" style="color:#f9ca24;">format_color_fill</span>
-                    <span class="label">Hl-Area</span>
-                </button>
-                <button class="tool-btn" onclick="triggerTextHighlightTool(this)" title="Highlight Selected Text (or Drag to Highlight)">
-                    <span class="material-symbols-rounded" style="color:#ffbe76;">format_ink_highlighter</span>
-                    <span class="label">Hl-Text</span>
-                </button>
-                <button class="tool-btn" onclick="triggerUnderlineTool(this)" title="Underline Selected Text (or Drag to Underline)">
-                    <span class="material-symbols-rounded" style="color:#00cec9;">format_underlined</span>
-                    <span class="label">Underline</span>
-                </button>
-                <button class="tool-btn" onclick="triggerStrikethroughTool(this)" title="Strikethrough Selected Text (or Drag to Strikethrough)">
-                    <span class="material-symbols-rounded" style="color:#ff5252;">format_strikethrough</span>
-                    <span class="label">Strike</span>
-                </button>
+                <!-- Group 3: [Underline] + [Strike] (Connected 2-button group) -->
+                <div class="btn-group group-2">
+                    <button class="tool-btn" onclick="triggerUnderlineTool(this)" title="Underline Selected Text (or Drag to Underline)">
+                        <span class="material-symbols-rounded" style="color:#00cec9;">format_underlined</span>
+                        <span class="label">Underline</span>
+                    </button>
+                    <button class="tool-btn" onclick="triggerStrikethroughTool(this)" title="Strikethrough Selected Text (or Drag to Strikethrough)">
+                        <span class="material-symbols-rounded" style="color:#ff5252;">format_strikethrough</span>
+                        <span class="label">Strike</span>
+                    </button>
+                </div>
 
                 <div class="toolbar-divider"></div>
 
-                <button class="tool-btn" id="btnCalloutTool" onclick="addCallOutPrompt(event, this)" title="Add Callout Box">
-                    <span class="material-symbols-rounded" style="color:#686de0;">speaker_notes</span>
-                    <span class="label">Call Out</span>
-                </button>
-                <button class="tool-btn" onclick="setMode('remove_area', this)" title="Remove Area with Zero Border Mask">
-                    <span class="material-symbols-rounded" style="color:#ff7979;">ink_eraser</span>
-                    <span class="label">Eraser</span>
-                </button>
-                <button class="tool-btn" onclick="addStickyNote()" title="Sticky Note (Shortcut: Alt+S)">
-                    <span class="material-symbols-rounded" style="color:#f6b93b;">notes</span>
-                    <span class="label">Notes</span>
-                </button>
-                <button class="tool-btn" onclick="toggleRoughPad()" title="Toggle Rough Pad Scratchpad">
-                    <span class="material-symbols-rounded" style="color:#51606f;">draw</span>
-                    <span class="label">Rough Pad</span>
-                </button>
+                <!-- Swapped Placement: Group 4: [Callout] + [Notes] (Connected 2-button group) -->
+                <div class="btn-group group-2">
+                    <button class="tool-btn" id="btnCalloutTool" onclick="addCallOutPrompt(event, this)" title="Add Callout Box">
+                        <span class="material-symbols-rounded" style="color:#686de0;">speaker_notes</span>
+                        <span class="label">Call Out</span>
+                    </button>
+                    <button class="tool-btn" onclick="addStickyNote()" title="Sticky Note (Shortcut: Alt+S)">
+                        <span class="material-symbols-rounded" style="color:#f6b93b;">notes</span>
+                        <span class="label">Notes</span>
+                    </button>
+                </div>
+
+                <div class="toolbar-divider"></div>
+
+                <!-- Swapped Placement: Group 5: [Eraser] + [Rough Pad] (Connected 2-button group) -->
+                <div class="btn-group group-2">
+                    <button class="tool-btn" onclick="setMode('remove_area', this)" title="Remove Area with Zero Border Mask">
+                        <span class="material-symbols-rounded" style="color:#ff7979;">ink_eraser</span>
+                        <span class="label">Eraser</span>
+                    </button>
+                    <button class="tool-btn" onclick="toggleRoughPad()" title="Toggle Rough Pad Scratchpad">
+                        <span class="material-symbols-rounded" style="color:#51606f;">draw</span>
+                        <span class="label">Rough Pad</span>
+                    </button>
+                </div>
             </div>
 
             <!-- 3. TOOLS TAB -->
             <div class="toolbar-group" id="tb-tools">
-                <button class="tool-btn" onclick="togglePomodoro()" title="Toggle Focus Timer">
-                    <span class="material-symbols-rounded" style="color:#e55039;">timer</span>
-                    <span class="label">Pixel Timer</span>
-                </button>
-                <button class="tool-btn" id="btnMiniPreview" onclick="toggleMiniPreviewMode()" title="Toggle Mini Page Overview">
-                    <span class="material-symbols-rounded" style="color:#00d2d3;">preview</span>
-                    <span class="label">Mini Preview</span>
-                </button>
-                <button class="tool-btn" onclick="setMode('snip', this)" title="Snip / Crop Image Area">
+                <!-- Group 1: [Pixel Timer] + [Mini Preview] + [Calculator] (Connected 3-button group) -->
+                <div class="btn-group group-3">
+                    <button class="tool-btn" onclick="togglePomodoro()" title="Toggle Focus Timer">
+                        <span class="material-symbols-rounded" style="color:#e55039;">timer</span>
+                        <span class="label">Pixel Timer</span>
+                    </button>
+                    <button class="tool-btn" id="btnMiniPreview" onclick="toggleMiniPreviewMode()" title="Toggle Mini Page Overview">
+                        <span class="material-symbols-rounded" style="color:#00d2d3;">preview</span>
+                        <span class="label">Mini Preview</span>
+                    </button>
+                    <button class="tool-btn" onclick="toggleCalculator()" title="Scientific Calculator">
+                        <span class="material-symbols-rounded" style="color:#8e44ad;">calculate</span>
+                        <span class="label">Calculator</span>
+                    </button>
+                </div>
+
+                <div class="toolbar-divider"></div>
+
+                <!-- Center Standalone: [Cropper] -->
+                <button class="tool-btn" id="btnCropperTool" style="border-radius: 9999px;" onclick="setMode('snip', this)" title="Snip / Crop Image Area">
                     <span class="material-symbols-rounded" style="color:#27ae60;">crop</span>
                     <span class="label">Cropper</span>
                 </button>
-                <button class="tool-btn" onclick="toggleCalculator()" title="Scientific Calculator">
-                    <span class="material-symbols-rounded" style="color:#8e44ad;">calculate</span>
-                    <span class="label">Calculator</span>
-                </button>
-                
+
                 <div class="toolbar-divider"></div>
-                
-                <button class="tool-btn" id="btnDppBox" onclick="setNeetBoxMode('DPP Question', this)" title="DPP Box (Shortcut: Alt+D)">
-                    <span class="material-symbols-rounded" style="color:#e84118;">assignment</span>
-                    <span class="label">DPP Box</span>
-                </button>
-                <button class="tool-btn" id="btnRevBox" onclick="setNeetBoxMode('Revision Question', this)" title="Revision Box (Shortcut: Alt+R)">
-                    <span class="material-symbols-rounded" style="color:#27ae60;">auto_stories</span>
-                    <span class="label">Revision Box</span>
-                </button>
-                <button class="tool-btn" id="btnConceptBox" onclick="setNeetBoxMode('Conceptual Question', this)" title="Conceptual Box (Shortcut: Alt+C)">
-                    <span class="material-symbols-rounded" style="color:#2980b9;">psychology</span>
-                    <span class="label">Concept Box</span>
-                </button>
-                
-                <div style="display:flex; flex-direction:column; gap:3px; margin-left: 4px;">
-                    <div class="color-picker-group">
-                        <span style="font-size:9px; font-weight:800;">Box:</span>
-                        <input type="color" id="neetBoxColor" value="#e84118">
-                    </div>
-                    <div class="color-picker-group">
-                        <span style="font-size:9px; font-weight:800;">Txt:</span>
-                        <input type="color" id="neetTextColor" value="#ffffff">
-                    </div>
+
+                <!-- Group 2: [DPP Box] + [Revision Box] + [Concept Box] (Connected 3-button group + Chevron) -->
+                <div class="btn-group group-3">
+                    <button class="tool-btn" id="btnDppBox" onclick="setNeetBoxMode('DPP Question', this)" title="DPP Box (Shortcut: Alt+D)">
+                        <span class="material-symbols-rounded" style="color:#e84118;">assignment</span>
+                        <span class="label">DPP Box</span>
+                    </button>
+                    <button class="tool-btn" id="btnRevBox" onclick="setNeetBoxMode('Revision Question', this)" title="Revision Box (Shortcut: Alt+R)">
+                        <span class="material-symbols-rounded" style="color:#27ae60;">auto_stories</span>
+                        <span class="label">Revision Box</span>
+                    </button>
+                    <button class="tool-btn" id="btnConceptBox" onclick="setNeetBoxMode('Conceptual Question', this)" title="Conceptual Box (Shortcut: Alt+C)">
+                        <span class="material-symbols-rounded" style="color:#2980b9;">psychology</span>
+                        <span class="label">Concept Box</span>
+                    </button>
+                    <button class="split-chevron-btn" id="chevronNeetBoxBtn" onclick="openNeetBoxConfigDialog(event, this)" title="Customize NEET Question Boxes">
+                        <span class="material-symbols-rounded">expand_more</span>
+                    </button>
                 </div>
+
+                <!-- Hidden inputs for NEET state sync -->
+                <input type="color" id="neetBoxColor" value="#e84118" style="display:none">
+                <input type="color" id="neetTextColor" value="#ffffff" style="display:none">
             </div>
         </div>
     </header>
@@ -3304,6 +4464,272 @@
         </div>
     </md-dialog>
 
+    <!-- 4. COMPACT ANCHORED SHAPE POPOVER -->
+    <div class="anchored-popover" id="anchoredShapePopover" style="width: 250px;" role="dialog" aria-label="Insert Geometric Shape Popover" onclick="event.stopPropagation()">
+        <div class="anchored-popover-header">
+            <span class="anchored-popover-title">
+                <span class="material-symbols-rounded" style="font-size:18px; color:#ff9f43;">category</span>
+                <span>Select Shape</span>
+            </span>
+            <button type="button" class="anchored-popover-close" onclick="closeAllAnchoredPopovers()" title="Close">
+                <span class="material-symbols-rounded" style="font-size:16px;">close</span>
+            </button>
+        </div>
+        <div class="anchored-popover-body">
+            <div class="anchored-shape-list">
+                <div class="anchored-shape-row" onclick="selectShapeMode('shape_arrow', 'Arrow')">
+                    <span class="material-symbols-rounded shape-row-icon">east</span>
+                    <span class="shape-row-title">Arrow (तीर)</span>
+                </div>
+                <div class="anchored-shape-row" onclick="selectShapeMode('shape_line', 'Line')">
+                    <span class="material-symbols-rounded shape-row-icon">horizontal_rule</span>
+                    <span class="shape-row-title">Straight Line (रेखा)</span>
+                </div>
+                <div class="anchored-shape-row" onclick="selectShapeMode('shape_triangle', 'Triangle')">
+                    <span class="material-symbols-rounded shape-row-icon">change_history</span>
+                    <span class="shape-row-title">Triangle (त्रिभुज)</span>
+                </div>
+                <div class="anchored-shape-row" onclick="selectShapeMode('shape_rect', 'Rectangle')">
+                    <span class="material-symbols-rounded shape-row-icon">rectangle</span>
+                    <span class="shape-row-title">Rectangle (आयत)</span>
+                </div>
+                <div class="anchored-shape-row" onclick="selectShapeMode('shape_round_rect', 'Rounded Rectangle')">
+                    <span class="material-symbols-rounded shape-row-icon">crop_square</span>
+                    <span class="shape-row-title">Rounded Rect (गोल आयत)</span>
+                </div>
+                <div class="anchored-shape-row" onclick="selectShapeMode('shape_circle', 'Circle')">
+                    <span class="material-symbols-rounded shape-row-icon">radio_button_unchecked</span>
+                    <span class="shape-row-title">Circle / Ellipse (वृत्त)</span>
+                </div>
+                <div class="anchored-shape-row" onclick="selectShapeMode('shape_pentagon', 'Pentagon')">
+                    <span class="material-symbols-rounded shape-row-icon">pentagon</span>
+                    <span class="shape-row-title">Pentagon (पंचकोण)</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. COMPACT ANCHORED DRAW & PEN CONFIG POPOVER -->
+    <div class="anchored-popover" id="anchoredDrawPopover" style="width: 260px;" role="dialog" aria-label="Pen Settings Popover" onclick="event.stopPropagation()">
+        <div class="anchored-popover-header">
+            <span class="anchored-popover-title">
+                <span class="material-symbols-rounded" style="font-size:18px; color:#e056fd;">draw</span>
+                <span>Pen & Brush Studio</span>
+            </span>
+            <button type="button" class="anchored-popover-close" onclick="closeAllAnchoredPopovers()" title="Close">
+                <span class="material-symbols-rounded" style="font-size:16px;">close</span>
+            </button>
+        </div>
+        <div class="anchored-popover-body">
+            <div>
+                <label style="font-size:10.5px; font-weight:700; opacity:0.85; margin-bottom:4px; display:block;">Thickness (मोटाई):</label>
+                <div class="m3-size-chips-grid">
+                    <button type="button" class="m3-size-chip m3-draw-size-chip" data-size="1" onclick="setDrawBrushSize(1)">1px</button>
+                    <button type="button" class="m3-size-chip m3-draw-size-chip" data-size="2" onclick="setDrawBrushSize(2)">2px</button>
+                    <button type="button" class="m3-size-chip m3-draw-size-chip active" data-size="3" onclick="setDrawBrushSize(3)">3px</button>
+                    <button type="button" class="m3-size-chip m3-draw-size-chip" data-size="5" onclick="setDrawBrushSize(5)">5px</button>
+                    <button type="button" class="m3-size-chip m3-draw-size-chip" data-size="8" onclick="setDrawBrushSize(8)">8px</button>
+                    <button type="button" class="m3-size-chip m3-draw-size-chip" data-size="12" onclick="setDrawBrushSize(12)">12px</button>
+                </div>
+            </div>
+            <div>
+                <label style="font-size:10.5px; font-weight:700; opacity:0.85; margin-bottom:4px; display:block;">Pen Color (रंग):</label>
+                <div class="m3-color-swatches-grid">
+                    <div class="m3-color-swatch" style="background:#e056fd;" onclick="setDrawBrushColor('#e056fd')"></div>
+                    <div class="m3-color-swatch" style="background:#0984e3;" onclick="setDrawBrushColor('#0984e3')"></div>
+                    <div class="m3-color-swatch" style="background:#00b894;" onclick="setDrawBrushColor('#00b894')"></div>
+                    <div class="m3-color-swatch" style="background:#ff5252;" onclick="setDrawBrushColor('#ff5252')"></div>
+                    <div class="m3-color-swatch" style="background:#fbc531;" onclick="setDrawBrushColor('#fbc531')"></div>
+                    <div class="m3-color-swatch" style="background:#e67e22;" onclick="setDrawBrushColor('#e67e22')"></div>
+                    <div class="m3-color-swatch" style="background:#1e272e;" onclick="setDrawBrushColor('#1e272e')"></div>
+                    <div class="m3-color-swatch" style="background:#ffffff;" onclick="setDrawBrushColor('#ffffff')"></div>
+                    <input type="color" id="m3DrawColorInput" value="#e056fd" onchange="setDrawBrushColor(this.value)" style="width:24px; height:24px; border-radius:50%; border:none; cursor:pointer;" title="Custom Color">
+                </div>
+            </div>
+            <div style="background:var(--md-sys-color-surface-container, rgba(0,0,0,0.2)); border:1px solid var(--md-sys-color-outline-variant, rgba(255,255,255,0.1)); border-radius:10px; padding:6px 10px; display:flex; align-items:center; justify-content:space-between;">
+                <span style="font-size:10.5px; font-weight:700; opacity:0.85;">Brush Preview:</span>
+                <div style="width:60px; height:24px; display:flex; align-items:center; justify-content:center; background:rgba(0,0,0,0.2); border-radius:6px;">
+                    <div id="m3DrawBrushPreview" style="width:6px; height:6px; border-radius:50%; background:#e056fd; transition:all 0.15s ease;"></div>
+                </div>
+            </div>
+        </div>
+        <div class="anchored-popover-footer">
+            <button type="button" class="popover-btn popover-btn-secondary" onclick="closeAllAnchoredPopovers()">Cancel</button>
+            <button type="button" class="popover-btn popover-btn-primary" onclick="confirmDrawConfig()">Activate Pen</button>
+        </div>
+    </div>
+
+    <!-- 6. COMPACT ANCHORED HIGHLIGHTER CONFIG POPOVER -->
+    <div class="anchored-popover" id="anchoredHlPopover" style="width: 260px;" role="dialog" aria-label="Highlighter Settings Popover" onclick="event.stopPropagation()">
+        <div class="anchored-popover-header">
+            <span class="anchored-popover-title">
+                <span class="material-symbols-rounded" style="font-size:18px; color:#fbc531;">ink_highlighter</span>
+                <span>Highlighter Studio</span>
+            </span>
+            <button type="button" class="anchored-popover-close" onclick="closeAllAnchoredPopovers()" title="Close">
+                <span class="material-symbols-rounded" style="font-size:16px;">close</span>
+            </button>
+        </div>
+        <div class="anchored-popover-body">
+            <div>
+                <label style="font-size:10.5px; font-weight:700; opacity:0.85; margin-bottom:4px; display:block;">Thickness (चौड़ाई):</label>
+                <div class="m3-size-chips-grid">
+                    <button type="button" class="m3-size-chip m3-hl-size-chip" data-size="8" onclick="setM3HighlighterSize(8)">8px</button>
+                    <button type="button" class="m3-size-chip m3-hl-size-chip" data-size="12" onclick="setM3HighlighterSize(12)">12px</button>
+                    <button type="button" class="m3-size-chip m3-hl-size-chip active" data-size="18" onclick="setM3HighlighterSize(18)">18px</button>
+                    <button type="button" class="m3-size-chip m3-hl-size-chip" data-size="24" onclick="setM3HighlighterSize(24)">24px</button>
+                    <button type="button" class="m3-size-chip m3-hl-size-chip" data-size="32" onclick="setM3HighlighterSize(32)">32px</button>
+                    <button type="button" class="m3-size-chip m3-hl-size-chip" data-size="48" onclick="setM3HighlighterSize(48)">48px</button>
+                </div>
+            </div>
+            <div>
+                <label style="font-size:10.5px; font-weight:700; opacity:0.85; margin-bottom:4px; display:block;">Highlight Tint (रंग):</label>
+                <div class="m3-color-swatches-grid">
+                    <div class="m3-color-swatch" style="background:#ffeb3b;" onclick="setM3HighlighterColor('#ffeb3b')"></div>
+                    <div class="m3-color-swatch" style="background:#55efc4;" onclick="setM3HighlighterColor('#55efc4')"></div>
+                    <div class="m3-color-swatch" style="background:#81ecec;" onclick="setM3HighlighterColor('#81ecec')"></div>
+                    <div class="m3-color-swatch" style="background:#fab1a0;" onclick="setM3HighlighterColor('#fab1a0')"></div>
+                    <div class="m3-color-swatch" style="background:#fd79a8;" onclick="setM3HighlighterColor('#fd79a8')"></div>
+                    <div class="m3-color-swatch" style="background:#d6a2e8;" onclick="setM3HighlighterColor('#d6a2e8')"></div>
+                    <input type="color" id="m3HlColorInput" value="#ffeb3b" onchange="setM3HighlighterColor(this.value)" style="width:24px; height:24px; border-radius:50%; border:none; cursor:pointer;" title="Custom Tint">
+                </div>
+            </div>
+            <div style="background:var(--md-sys-color-surface-container, rgba(0,0,0,0.2)); border:1px solid var(--md-sys-color-outline-variant, rgba(255,255,255,0.1)); border-radius:10px; padding:6px 10px; display:flex; align-items:center; justify-content:space-between;">
+                <span style="font-size:10.5px; font-weight:700; opacity:0.85;">Texture Preview:</span>
+                <div style="width:90px; height:24px; display:flex; align-items:center; justify-content:center; background:rgba(0,0,0,0.2); border-radius:6px;">
+                    <div id="m3HlPreviewBar" style="width:70px; height:14px; border-radius:4px; background:#ffeb3b; opacity:0.65; transition:all 0.15s ease;"></div>
+                </div>
+            </div>
+        </div>
+        <div class="anchored-popover-footer">
+            <button type="button" class="popover-btn popover-btn-secondary" onclick="closeAllAnchoredPopovers()">Cancel</button>
+            <button type="button" class="popover-btn popover-btn-primary" onclick="confirmHlConfig()">Activate Highlighter</button>
+        </div>
+    </div>
+
+    <!-- 7. COMPACT ANCHORED NEET QUESTION BOX CONFIG POPOVER -->
+    <div class="anchored-popover" id="anchoredNeetBoxPopover" style="width: 270px;" role="dialog" aria-label="NEET Question Box Popover" onclick="event.stopPropagation()">
+        <div class="anchored-popover-header">
+            <span class="anchored-popover-title">
+                <span class="material-symbols-rounded" style="font-size:18px; color:#e84118;">assignment</span>
+                <span>NEET Question Box</span>
+            </span>
+            <button type="button" class="anchored-popover-close" onclick="closeAllAnchoredPopovers()" title="Close">
+                <span class="material-symbols-rounded" style="font-size:16px;">close</span>
+            </button>
+        </div>
+        <div class="anchored-popover-body">
+            <div>
+                <label style="font-size:10.5px; font-weight:700; opacity:0.85; margin-bottom:4px; display:block;">Quick Presets:</label>
+                <div style="display:flex; gap:4px; flex-wrap:wrap;">
+                    <button type="button" class="role-chip-btn" onclick="selectNeetPreset('DPP Question', '#e84118')">📝 DPP</button>
+                    <button type="button" class="role-chip-btn" onclick="selectNeetPreset('Revision Question', '#27ae60')">📖 Revision</button>
+                    <button type="button" class="role-chip-btn" onclick="selectNeetPreset('Conceptual Question', '#2980b9')">🧠 Concept</button>
+                </div>
+            </div>
+            <div>
+                <label style="font-size:10.5px; font-weight:700; opacity:0.85; margin-bottom:3px; display:block;">Tag Title:</label>
+                <input type="text" id="m3NeetTagInput" class="popover-input" value="DPP Question" oninput="updateNeetLivePreview()">
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                <div>
+                    <label style="font-size:10.5px; font-weight:700; opacity:0.85; display:block; margin-bottom:2px;">Border Color:</label>
+                    <input type="color" id="m3NeetBoxColorInput" value="#e84118" onchange="updateNeetLivePreview()" style="width:100%; height:26px; border-radius:6px; border:1px solid var(--md-sys-color-outline-variant, rgba(255,255,255,0.1)); cursor:pointer; background:transparent;">
+                </div>
+                <div>
+                    <label style="font-size:10.5px; font-weight:700; opacity:0.85; display:block; margin-bottom:2px;">Tag Text Color:</label>
+                    <input type="color" id="m3NeetTextColorInput" value="#ffffff" onchange="updateNeetLivePreview()" style="width:100%; height:26px; border-radius:6px; border:1px solid var(--md-sys-color-outline-variant, rgba(255,255,255,0.1)); cursor:pointer; background:transparent;">
+                </div>
+            </div>
+            <div style="background:var(--md-sys-color-surface-container, rgba(0,0,0,0.2)); border:1px solid var(--md-sys-color-outline-variant, rgba(255,255,255,0.1)); border-radius:8px; padding:10px 8px 6px 8px;">
+                <div id="m3NeetLivePreview" style="position:relative; border:2px solid #e84118; background:rgba(232,65,24,0.08); border-radius:6px; padding:10px 8px 6px 8px; font-size:10.5px;">
+                    <span id="m3NeetLiveTag" style="position:absolute; top:-9px; left:8px; background:#e84118; color:#ffffff; font-size:9px; font-weight:800; padding:1px 6px; border-radius:3px; letter-spacing:0.3px;">DPP Question</span>
+                    <span style="opacity:0.8;">Target question boundary...</span>
+                </div>
+            </div>
+        </div>
+        <div class="anchored-popover-footer">
+            <button type="button" class="popover-btn popover-btn-secondary" onclick="closeAllAnchoredPopovers()">Cancel</button>
+            <button type="button" class="popover-btn popover-btn-primary" onclick="confirmNeetBoxConfig()">Activate Box</button>
+        </div>
+    </div>
+
+    <!-- 8. MATERIAL 3 EXPRESSIVE DATE & DATE RANGE PICKER DIALOG -->
+    <div class="anchored-popover m3-date-picker-dialog" id="anchoredSaveDatePopover" role="dialog" aria-label="Select Date & Save PDF Popover" onclick="event.stopPropagation()">
+        <!-- M3 Header Section with Overline, Large Date Headline & Edit Pencil / End Date Toggle -->
+        <div class="m3-dp-header">
+            <div class="m3-dp-header-text">
+                <span class="m3-dp-overline" id="m3DpOverline">Select date</span>
+                <div class="m3-dp-headline" id="m3DpDisplayHeadline">Mon, Aug 17</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:6px;">
+                <button type="button" class="m3-dp-chip-btn" id="m3ToggleRangeBtn" onclick="toggleDateRangeMode()" title="Toggle Date Range Selection Mode">
+                    <span class="material-symbols-rounded" style="font-size:16px;">date_range</span>
+                    <span id="m3RangeBtnLabel">+ End Date</span>
+                </button>
+                <button type="button" class="m3-dp-icon-btn" onclick="toggleManualDateMode()" title="Switch to text input">
+                    <span class="material-symbols-rounded" style="font-size:18px;">edit</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- M3 Divider -->
+        <div class="m3-dp-divider"></div>
+
+        <!-- M3 Month & Year Selector Dropdown + Navigation Controls -->
+        <div class="m3-dp-controls-row">
+            <button type="button" class="m3-dp-month-dropdown-btn" onclick="toggleYearSelector()" id="calMonthYearTitle">
+                <span>August 2023</span>
+                <span class="material-symbols-rounded" style="font-size:18px;">arrow_drop_down</span>
+            </button>
+            <div class="m3-dp-nav-group">
+                <button type="button" class="m3-dp-nav-btn" onclick="changeCalMonth(-1)" title="Previous month">
+                    <span class="material-symbols-rounded" style="font-size:18px;">chevron_left</span>
+                </button>
+                <button type="button" class="m3-dp-nav-btn" onclick="changeCalMonth(1)" title="Next month">
+                    <span class="material-symbols-rounded" style="font-size:18px;">chevron_right</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Manual text input container (toggled by pencil icon) -->
+        <div id="m3DpManualInputContainer" style="display:none; padding:10px 0;">
+            <div id="m3SingleDateManualGroup">
+                <label style="font-size:11px; font-weight:700; opacity:0.85; margin-bottom:4px; display:block;">Enter Date (DD/MM/YYYY):</label>
+                <input type="date" id="m3DpManualDateInput" class="popover-input" style="padding:8px 10px; font-size:13px;" onchange="handleManualDateChange(this.value)">
+            </div>
+            <div id="m3RangeDateManualGroup" style="display:none; grid-template-columns:1fr 1fr; gap:8px;">
+                <div>
+                    <label style="font-size:10.5px; font-weight:700; opacity:0.85; margin-bottom:4px; display:block;">Start Date:</label>
+                    <input type="date" id="m3DpManualRangeStartInput" class="popover-input" style="padding:6px 8px; font-size:12px;" onchange="handleManualRangeStartChange(this.value)">
+                </div>
+                <div>
+                    <label style="font-size:10.5px; font-weight:700; opacity:0.85; margin-bottom:4px; display:block;">End Date:</label>
+                    <input type="date" id="m3DpManualRangeEndInput" class="popover-input" style="padding:6px 8px; font-size:12px;" onchange="handleManualRangeEndChange(this.value)">
+                </div>
+            </div>
+        </div>
+
+        <!-- Calendar Grid View Container -->
+        <div id="m3DpGridViewContainer">
+            <!-- M3 Weekday single letter headers: S M T W T F S -->
+            <div class="m3-dp-weekdays">
+                <span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span>
+            </div>
+            <!-- M3 Days Grid -->
+            <div class="m3-dp-days-grid" id="calDaysGrid"></div>
+        </div>
+
+        <!-- M3 Year List Selector -->
+        <div id="m3DpYearSelector" class="m3-dp-year-selector" style="display:none;"></div>
+
+        <!-- M3 Footer Action Buttons: Cancel and OK (Confirm & Save) -->
+        <div class="m3-dp-actions">
+            <button type="button" class="m3-dp-text-btn" onclick="closeAllAnchoredPopovers()">Cancel</button>
+            <button type="button" class="m3-dp-text-btn m3-dp-confirm-btn" onclick="confirmSaveDateAndDownload()">OK</button>
+        </div>
+    </div>
+
     <!-- FLOATING RESIZABLE MINI PREVIEW WIDGET (UNCONSTRAINED COMPACT SIZE) -->
     <div class="mini-preview-widget" id="miniPreviewWidget">
         <!-- 8-Directional Resizing Handles -->
@@ -3511,29 +4937,72 @@
                 </button>
             </div>
 
+            <div class="m3-inset-divider"></div>
+
             <div class="settings-row" id="blur-mode-row">
                 <div class="settings-label">
                     <span>Ultra Blurry Frosted Glass</span>
                     <span>Apply deep ambient blur to all surfaces</span>
                 </div>
-                <input type="checkbox" class="m3-checkbox" id="blur-mode-toggle">
+                <md-switch id="blur-mode-toggle" icons aria-label="Ultra Blurry Frosted Glass"></md-switch>
             </div>
+
+            <div class="m3-inset-divider"></div>
 
             <div class="settings-row" id="hide-bottom-nav-row">
                 <div class="settings-label">
                     <span>Hide Bottom Page Navigation Tab</span>
                     <span>Hide floating "Prev / Page X of Y / Next" bar at the bottom</span>
                 </div>
-                <input type="checkbox" class="m3-checkbox" id="hide-bottom-nav-toggle">
+                <md-switch id="hide-bottom-nav-toggle" icons aria-label="Hide Bottom Page Navigation Tab"></md-switch>
             </div>
+
+            <div class="m3-inset-divider"></div>
+
+            <div class="settings-row" id="header-btn-fill-row">
+                <div class="settings-label">
+                    <span>Header Button Solid Color Fill</span>
+                    <span>Fill header & tab buttons with solid theme background. If switched OFF, buttons are transparent and only show secondary color on hover.</span>
+                </div>
+                <md-switch id="header-btn-fill-toggle" checked icons aria-label="Header Button Solid Color Fill"></md-switch>
+            </div>
+
+            <div class="m3-inset-divider"></div>
+
+            <div class="settings-row" style="flex-direction: column; align-items: flex-start; gap: 10px;">
+                <div class="settings-label" style="width: 100%; display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <span style="font-size:13px; font-weight:800; color:var(--md-sys-color-primary);">🏷️ Navigation Tab Text & Icon Color</span>
+                        <span>Customize text & icon colors for Home, Comment, and Tools tabs</span>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:6px;">
+                        <span id="tab-color-hex-label" style="font-family:'Fira Code', monospace; font-size:11px; opacity:0.85;">#FFFFFF</span>
+                        <input type="color" id="tab-color-picker" value="#FFFFFF" style="width:24px; height:24px; border:none; border-radius:50%; cursor:pointer; background:transparent;" onchange="setCustomTabColor(this.value)">
+                    </div>
+                </div>
+                <div class="swatches-strip">
+                    <span class="m3-swatch-circle" style="background:#FFFFFF;" onclick="setCustomTabColor('#FFFFFF')" title="Clean White"></span>
+                    <span class="m3-swatch-circle" style="background:#DBB9F9;" onclick="setCustomTabColor('#DBB9F9')" title="Plum Lavender"></span>
+                    <span class="m3-swatch-circle" style="background:#00E5FF;" onclick="setCustomTabColor('#00E5FF')" title="Electric Cyan"></span>
+                    <span class="m3-swatch-circle" style="background:#FF9100;" onclick="setCustomTabColor('#FF9100')" title="Amber Gold"></span>
+                    <span class="m3-swatch-circle" style="background:#00E676;" onclick="setCustomTabColor('#00E676')" title="Emerald Green"></span>
+                    <span class="m3-swatch-circle" style="background:#F500FF;" onclick="setCustomTabColor('#F500FF')" title="Cyber Magenta"></span>
+                    <span class="m3-swatch-circle" style="background:#FF2D55;" onclick="setCustomTabColor('#FF2D55')" title="Rose Punch"></span>
+                    <span class="m3-swatch-circle" style="background:#111111;" onclick="setCustomTabColor('#111111')" title="Deep Pitch"></span>
+                </div>
+            </div>
+
+            <div class="m3-inset-divider"></div>
 
             <div class="settings-row" id="pdf-scrollbars-row">
                 <div class="settings-label">
                     <span>PDF Scrollbars (Sliders)</span>
                     <span>Show side vertical slider & bottom horizontal slider when zoomed</span>
                 </div>
-                <input type="checkbox" class="m3-checkbox" id="pdf-scrollbars-toggle">
+                <md-switch id="pdf-scrollbars-toggle" icons aria-label="PDF Scrollbars (Sliders)"></md-switch>
             </div>
+
+            <div class="m3-inset-divider"></div>
 
             <div class="settings-row">
                 <div class="settings-label">
@@ -3546,6 +5015,8 @@
                 </div>
             </div>
 
+            <div class="m3-inset-divider"></div>
+
             <div class="settings-row">
                 <div class="settings-label">
                     <span>Material 3 Contrast Tier</span>
@@ -3557,6 +5028,8 @@
                     <button class="segmented-btn" data-contrast="high">⚡ High</button>
                 </div>
             </div>
+
+            <div class="m3-inset-divider"></div>
 
             <div class="settings-row">
                 <div class="settings-label">
@@ -3571,13 +5044,17 @@
                 </select>
             </div>
 
+            <div class="m3-inset-divider" id="pure-dark-divider"></div>
+
             <div class="settings-row" id="pure-dark-row">
                 <div class="settings-label">
                     <span>Pure Dark Mode (OLED)</span>
                     <span>Pure pitch-black background (#000000)</span>
                 </div>
-                <input type="checkbox" class="m3-checkbox" id="pure-dark-toggle">
+                <md-switch id="pure-dark-toggle" icons aria-label="Pure Dark Mode (OLED)"></md-switch>
             </div>
+
+            <div class="m3-inset-divider"></div>
 
             <div class="settings-row">
                 <div class="settings-label">
@@ -3588,6 +5065,8 @@
                     <span class="material-symbols-rounded">auto_awesome</span> Open M3 Guide
                 </button>
             </div>
+
+            <div class="m3-inset-divider"></div>
 
             <!-- MATERIAL 3 COLOR PALETTES & TONAL ROLE STUDIO -->
             <div class="settings-row" style="flex-direction: column; align-items: flex-start; gap: 12px;">
@@ -3756,6 +5235,8 @@
                 </div>
             </div>
 
+            <div class="m3-inset-divider"></div>
+
             <div class="settings-row">
                 <div class="settings-label">
                     <span>Typography Font</span>
@@ -3783,15 +5264,140 @@
         </div>
     </div>
 
-    <!-- Swiggly Loading Screen -->
+    <!-- M3 7-Shape Expressive Morphing Loading Screen -->
     <div class="loading-overlay" id="loadingOverlay">
-        <div class="swiggly-line" id="swigglyWave"></div>
+        <m3-expressive-loader size="96px" style="margin-bottom: 14px;"></m3-expressive-loader>
         <div class="loading-text" id="loadingMsg">Please wait</div>
     </div>
 
     <div id="toast">Message</div>
 
     <script>
+        /* ==========================================================================
+           M3 EXPRESSIVE 7-SHAPE MORPHING LOADER WEB COMPONENT
+           Using cubic-bezier(0.2, 0, 0, 1) ease and zero-allocation requestAnimationFrame
+           ========================================================================== */
+        function makeBezierEasing(x1, y1, x2, y2) {
+            const A = 1.0 - 3.0 * x2 + 3.0 * x1;
+            const B = 3.0 * x2 - 6.0 * x1;
+            const C = 3.0 * x1;
+
+            const A_y = 1.0 - 3.0 * y2 + 3.0 * y1;
+            const B_y = 3.0 * y2 - 6.0 * y1;
+            const C_y = 3.0 * y1;
+
+            function calcBezierX(t) { return ((A * t + B) * t + C) * t; }
+            function calcBezierY(t) { return ((A_y * t + B_y) * t + C_y) * t; }
+            function getSlopeX(t) { return 3.0 * A * t * t + 2.0 * B * t + C; }
+
+            return function (x) {
+                if (x <= 0) return 0;
+                if (x >= 1) return 1;
+                let t = x;
+                for (let i = 0; i < 8; i++) {
+                    const currentSlope = getSlopeX(t);
+                    if (Math.abs(currentSlope) < 1e-6) break;
+                    const currentX = calcBezierX(t) - x;
+                    t -= currentX / currentSlope;
+                }
+                t = Math.max(0, Math.min(1, t));
+                return calcBezierY(t);
+            };
+        }
+
+        class M3ExpressiveLoader extends HTMLElement {
+            connectedCallback() {
+                if (this.dataset.built === '1') return;
+                this.dataset.built = '1';
+
+                const size = this.getAttribute('size') || '96px';
+                const P = 120;        // point resolution per shape
+                const DUR = 3200;     // 3.2s full morph loop
+                const ease = makeBezierEasing(0.2, 0, 0, 1);
+
+                function shapePoints(freq, amp, phase, baseRadius) {
+                    const pts = [];
+                    for (let i = 0; i <= P; i++) {
+                        const angle = (i / P) * Math.PI * 2;
+                        const r = baseRadius + amp * Math.cos(freq * angle + phase);
+                        pts.push([50 + r * Math.cos(angle), 50 + r * Math.sin(angle)]);
+                    }
+                    return pts;
+                }
+
+                // Exact 7 M3 shapes in sequential closed loop
+                const shapes = [
+                    shapePoints(2, 16,  Math.PI / 2,  30), // 1. Slanted Pill
+                    shapePoints(5, 5.5, -Math.PI / 2, 33), // 2. Soft Pentagon
+                    shapePoints(3, 11,  -Math.PI / 2, 30), // 3. Trefoil
+                    shapePoints(4, 8,   0,            32), // 4. Clover
+                    shapePoints(8, 4.5, 0,            35), // 5. Starburst
+                    shapePoints(0, 0,   0,            37), // 6. Circle
+                    shapePoints(4, 5.5, Math.PI,      35), // 7. Octagon
+                    shapePoints(2, 16,  Math.PI / 2,  30)  // back to Slanted Pill (loop closes)
+                ];
+                const SEGMENTS = shapes.length - 1;
+
+                function pointsToPath(pts) {
+                    let d = '';
+                    for (let i = 0; i < pts.length; i++) {
+                        d += (i === 0 ? 'M ' : 'L ') + pts[i][0].toFixed(2) + ',' + pts[i][1].toFixed(2) + ' ';
+                    }
+                    return d + 'Z';
+                }
+
+                // Direct zero-allocation string generator for morph frames
+                function getMorphedPath(a, b, t) {
+                    const invT = 1.0 - t;
+                    let d = 'M ' + (a[0][0] * invT + b[0][0] * t).toFixed(2) + ',' + (a[0][1] * invT + b[0][1] * t).toFixed(2);
+                    for (let i = 1; i <= P; i++) {
+                        const x = a[i][0] * invT + b[i][0] * t;
+                        const y = a[i][1] * invT + b[i][1] * t;
+                        d += ' L ' + x.toFixed(2) + ',' + y.toFixed(2);
+                    }
+                    return d + ' Z';
+                }
+
+                this.innerHTML =
+                    '<div style="width:' + size + ';height:' + size + ';display:flex;align-items:center;justify-content:center;">' +
+                        '<svg class="m3-loader-spin" viewBox="0 0 100 100" style="width:100%;height:100%;overflow:visible;">' +
+                            '<circle cx="50" cy="50" r="46" fill="var(--track, var(--md-sys-color-secondary))"></circle>' +
+                            '<path class="m3-loader-path" fill="var(--indicator, var(--md-sys-color-primary))" d="' + pointsToPath(shapes[0]) + '"></path>' +
+                        '</svg>' +
+                    '</div>';
+
+                const pathEl = this.querySelector('path');
+                let startTime = null;
+                let animId = null;
+
+                const frame = (ts) => {
+                    if (!this.isConnected) return;
+                    if (startTime === null) startTime = ts;
+                    const elapsed = (ts - startTime) % DUR;
+                    const segFloat = (elapsed / DUR) * SEGMENTS;
+                    const segIndex = Math.min(SEGMENTS - 1, Math.floor(segFloat));
+                    const localT = ease(segFloat - segIndex);
+                    if (pathEl) {
+                        pathEl.setAttribute('d', getMorphedPath(shapes[segIndex], shapes[segIndex + 1], localT));
+                    }
+                    animId = requestAnimationFrame(frame);
+                };
+
+                animId = requestAnimationFrame(frame);
+                this._animId = animId;
+            }
+
+            disconnectedCallback() {
+                if (this._animId) {
+                    cancelAnimationFrame(this._animId);
+                    this._animId = null;
+                }
+            }
+        }
+        if (!customElements.get('m3-expressive-loader')) {
+            customElements.define('m3-expressive-loader', M3ExpressiveLoader);
+        }
+
         /* --- GLOBAL UTILITY FUNCTIONS --- */
         function escapeHtml(str) {
             if (str === null || str === undefined) return '';
@@ -3905,6 +5511,8 @@
             blurMode: localStorage.getItem('pdf_blur_mode') === 'true',
             hideBottomNav: localStorage.getItem('pdf_hide_bottom_nav') === 'true',
             showPdfScrollbars: localStorage.getItem('pdf_show_scrollbars') === 'true',
+            headerBtnFill: localStorage.getItem('pdf_header_btn_fill') !== 'false',
+            tabTextColor: localStorage.getItem('pdf_tab_text_color') || '#FFFFFF',
             themePreset: localStorage.getItem('pdf_theme_preset') || 'system',
             customColor: (_savedColor && _savedColor !== '#00FF66') ? _savedColor : '#DBB9F9',
             primaryColor: localStorage.getItem('pdf_primary_color') || '#DBB9F9',
@@ -3933,6 +5541,12 @@
             if (!pdfDoc || pdfDoc.numPages <= 0) return;
             const ws = document.getElementById('workspace');
             if (!ws) return;
+
+            // Strict user requirement: Floating page indicator must ONLY show when in Fullscreen mode (or when bottom controller is hidden)
+            const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement || document.body.classList.contains('is-fullscreen'));
+            if (!isFs) {
+                return;
+            }
 
             const wsRect = ws.getBoundingClientRect();
             const midY = wsRect.top + wsRect.height * 0.45;
@@ -4005,7 +5619,12 @@
                 document.documentElement.style.setProperty('--md-sys-shape-corner-medium', '12px');
             }
             
-            if (pureDarkRow) pureDarkRow.style.display = (AppState.mode === 'dark') ? 'flex' : 'none';
+            const pureDarkDivider = document.getElementById('pure-dark-divider');
+            if (pureDarkRow) {
+                const isDark = (AppState.mode === 'dark');
+                pureDarkRow.style.display = isDark ? 'flex' : 'none';
+                if (pureDarkDivider) pureDarkDivider.style.display = isDark ? 'block' : 'none';
+            }
 
             // Toggle bottom nav bar visibility
             if (AppState.hideBottomNav) {
@@ -4052,6 +5671,14 @@
             document.documentElement.style.setProperty('--glow-primary', hexToRgba(effectivePrimary, 0.35));
             document.documentElement.style.setProperty('--glass-border-glow', hexToRgba(effectivePrimary, 0.40));
             document.documentElement.style.setProperty('--md-sys-font-family', AppState.font);
+            document.documentElement.style.setProperty('--md-sys-tab-color', AppState.tabTextColor);
+
+            // Toggle Header Button Background Solid Fill mode
+            if (AppState.headerBtnFill) {
+                document.body.classList.remove('no-header-btn-fill');
+            } else {
+                document.body.classList.add('no-header-btn-fill');
+            }
 
             // Sync Swiggly wave loader stroke
             const encodedColor = encodeURIComponent(effectivePrimary);
@@ -4067,6 +5694,11 @@
             if (pPicker) pPicker.value = effectivePrimary.startsWith('#') ? effectivePrimary : '#DBB9F9';
             if (sPicker) sPicker.value = effectiveSecondary.startsWith('#') ? effectiveSecondary : '#D1C0DD';
             if (tPicker) tPicker.value = effectiveTertiary.startsWith('#') ? effectiveTertiary : '#FFB0C9';
+
+            const tabPickerEl = document.getElementById('tab-color-picker');
+            const tabHexLabelEl = document.getElementById('tab-color-hex-label');
+            if (tabPickerEl) tabPickerEl.value = AppState.tabTextColor.startsWith('#') ? AppState.tabTextColor : '#FFFFFF';
+            if (tabHexLabelEl) tabHexLabelEl.innerText = AppState.tabTextColor;
 
             const pLabel = document.getElementById('primary-hex-label');
             const sLabel = document.getElementById('secondary-hex-label');
@@ -4095,6 +5727,8 @@
             localStorage.setItem('pdf_blur_mode', AppState.blurMode);
             localStorage.setItem('pdf_hide_bottom_nav', AppState.hideBottomNav);
             localStorage.setItem('pdf_show_scrollbars', AppState.showPdfScrollbars);
+            localStorage.setItem('pdf_header_btn_fill', AppState.headerBtnFill);
+            localStorage.setItem('pdf_tab_text_color', AppState.tabTextColor);
             localStorage.setItem('pdf_theme_preset', AppState.themePreset);
             localStorage.setItem('pdf_custom_color', effectivePrimary);
             localStorage.setItem('pdf_primary_color', effectivePrimary);
@@ -4114,14 +5748,37 @@
             const fontEl = document.getElementById('font-select');
             if (fontEl) fontEl.value = AppState.font;
             const pDarkEl = document.getElementById('pure-dark-toggle');
-            if (pDarkEl) pDarkEl.checked = AppState.pureDark;
+            if (pDarkEl) {
+                pDarkEl.selected = AppState.pureDark;
+                if (AppState.pureDark) pDarkEl.setAttribute('selected', ''); else pDarkEl.removeAttribute('selected');
+            }
             const blurEl = document.getElementById('blur-mode-toggle');
-            if (blurEl) blurEl.checked = AppState.blurMode;
+            if (blurEl) {
+                blurEl.selected = AppState.blurMode;
+                if (AppState.blurMode) blurEl.setAttribute('selected', ''); else blurEl.removeAttribute('selected');
+            }
             const bNavEl = document.getElementById('hide-bottom-nav-toggle');
-            if (bNavEl) bNavEl.checked = AppState.hideBottomNav;
+            if (bNavEl) {
+                bNavEl.selected = AppState.hideBottomNav;
+                if (AppState.hideBottomNav) bNavEl.setAttribute('selected', ''); else bNavEl.removeAttribute('selected');
+            }
             const scrollToggle = document.getElementById('pdf-scrollbars-toggle');
-            if (scrollToggle) scrollToggle.checked = AppState.showPdfScrollbars;
+            if (scrollToggle) {
+                scrollToggle.selected = AppState.showPdfScrollbars;
+                if (AppState.showPdfScrollbars) scrollToggle.setAttribute('selected', ''); else scrollToggle.removeAttribute('selected');
+            }
+            const hbToggle = document.getElementById('header-btn-fill-toggle');
+            if (hbToggle) {
+                hbToggle.selected = AppState.headerBtnFill;
+                if (AppState.headerBtnFill) hbToggle.setAttribute('selected', ''); else hbToggle.removeAttribute('selected');
+            }
         }
+
+        window.setCustomTabColor = function(hex) {
+            AppState.tabTextColor = hex;
+            applySettings();
+            showToast(`🎨 Navigation Tab color set to ${hex}`);
+        };
 
         window.setCustomRoleColor = function(role, hex) {
             AppState.themePreset = 'custom';
@@ -4261,7 +5918,7 @@
         const blurModeToggleEl = document.getElementById('blur-mode-toggle');
         if (blurModeToggleEl) {
             blurModeToggleEl.addEventListener('change', (e) => {
-                AppState.blurMode = e.target.checked;
+                AppState.blurMode = !!e.target.selected;
                 applySettings();
                 showToast(AppState.blurMode ? "Ultra Blurry Glass ON" : "Normal Glass ON");
             });
@@ -4270,7 +5927,7 @@
         const hideBottomNavToggleEl = document.getElementById('hide-bottom-nav-toggle');
         if (hideBottomNavToggleEl) {
             hideBottomNavToggleEl.addEventListener('change', (e) => {
-                AppState.hideBottomNav = e.target.checked;
+                AppState.hideBottomNav = !!e.target.selected;
                 applySettings();
                 showToast(AppState.hideBottomNav ? "Bottom Page Tab Hidden" : "Bottom Page Tab Shown");
             });
@@ -4279,9 +5936,18 @@
         const scrollbarsToggleEl = document.getElementById('pdf-scrollbars-toggle');
         if (scrollbarsToggleEl) {
             scrollbarsToggleEl.addEventListener('change', (e) => {
-                AppState.showPdfScrollbars = e.target.checked;
+                AppState.showPdfScrollbars = !!e.target.selected;
                 applySettings();
                 showToast(AppState.showPdfScrollbars ? "PDF Scrollbars (Sliders) Enabled" : "PDF Scrollbars (Sliders) Hidden");
+            });
+        }
+
+        const headerBtnFillToggleEl = document.getElementById('header-btn-fill-toggle');
+        if (headerBtnFillToggleEl) {
+            headerBtnFillToggleEl.addEventListener('change', (e) => {
+                AppState.headerBtnFill = !!e.target.selected;
+                applySettings();
+                showToast(AppState.headerBtnFill ? "Header Button Solid Color Fill ON" : "Header Button Transparent Outline Mode ON");
             });
         }
 
@@ -4313,7 +5979,7 @@
         const pureDarkToggleEl = document.getElementById('pure-dark-toggle');
         if (pureDarkToggleEl) {
             pureDarkToggleEl.addEventListener('change', (e) => {
-                AppState.pureDark = e.target.checked;
+                AppState.pureDark = !!e.target.selected;
                 applySettings();
                 showToast(AppState.pureDark ? "Pure Dark (OLED) ON" : "Pure Dark OFF");
             });
@@ -4600,7 +6266,7 @@
                 });
             }, {
                 root: workspaceEl,
-                rootMargin: '800px 0px 800px 0px',
+                rootMargin: '1600px 0px 1600px 0px',
                 threshold: 0.01
             });
 
@@ -4643,10 +6309,12 @@
                 activePageObserver.observe(wrap);
             });
 
-            // Immediate render for active and adjacent pages
+            // Immediate parallel render for active and adjacent pages
             const renderTasks = [renderSinglePageLazy(pageNum)];
             if (pageNum + 1 <= pdfDoc.numPages) renderTasks.push(renderSinglePageLazy(pageNum + 1));
+            if (pageNum + 2 <= pdfDoc.numPages) renderTasks.push(renderSinglePageLazy(pageNum + 2));
             if (pageNum - 1 >= 1) renderTasks.push(renderSinglePageLazy(pageNum - 1));
+            if (pageNum - 2 >= 1) renderTasks.push(renderSinglePageLazy(pageNum - 2));
             await Promise.all(renderTasks);
 
             // Live viewport tracking and real-time scroll page indicator popup
@@ -4768,6 +6436,17 @@
         }
 
         function scrollToPage(num, behavior = 'smooth') {
+            if (!pdfDoc) return;
+            num = Math.max(1, Math.min(pdfDoc.numPages, parseInt(num) || 1));
+            pageNum = num;
+            updatePageIndicators(num);
+            
+            // Instantly trigger render for the target page and surrounding pages before scroll finishes
+            renderSinglePageLazy(num);
+            if (num - 1 >= 1) renderSinglePageLazy(num - 1);
+            if (num + 1 <= pdfDoc.numPages) renderSinglePageLazy(num + 1);
+            if (num + 2 <= pdfDoc.numPages) renderSinglePageLazy(num + 2);
+
             const targetWrapper = document.getElementById(`pdfWrapper-${num}`);
             if (targetWrapper) {
                 targetWrapper.scrollIntoView({ behavior: behavior, block: 'center' });
@@ -6307,6 +7986,11 @@
                 if (popoverId === 'anchoredTextPopover') targetBtn = document.getElementById('btnTextTool');
                 else if (popoverId === 'anchoredTablePopover') targetBtn = document.getElementById('btnTableTool');
                 else if (popoverId === 'anchoredCalloutPopover') targetBtn = document.getElementById('btnCalloutTool');
+                else if (popoverId === 'anchoredShapePopover') targetBtn = document.getElementById('btnShapeTool');
+                else if (popoverId === 'anchoredDrawPopover') targetBtn = document.getElementById('chevronDrawBtn') || document.getElementById('btnDrawTool');
+                else if (popoverId === 'anchoredHlPopover') targetBtn = document.getElementById('chevronHlBtn') || document.getElementById('btnHlTool');
+                else if (popoverId === 'anchoredNeetBoxPopover') targetBtn = document.getElementById('chevronNeetBoxBtn') || document.getElementById('btnDppBox');
+                else if (popoverId === 'anchoredSaveDatePopover') targetBtn = document.getElementById('btnSavePDF') || document.querySelector('button[onclick*="openSaveDatePickerDialog"]');
             }
 
             popover.style.display = 'flex';
@@ -8778,6 +10462,659 @@
           }
         };
       }
+
+      /* =========================================================================
+         7. MATERIAL 3 EXPRESSIVE UI & CONTROLLER LOGIC
+         ========================================================================= */
+
+      // 7.1 M3 SHAPE ANCHORED POPOVER CONTROLLER
+      window.openM3ShapeDialog = function(event, triggerBtn) {
+        if (event) event.stopPropagation();
+        openAnchoredPopover('anchoredShapePopover', triggerBtn || event || document.getElementById('btnShapeTool'));
+      };
+
+      window.selectShapeMode = function(shapeType, shapeTitle) {
+        const btnShape = document.getElementById('btnShapeTool');
+        if (typeof setMode === 'function') {
+          setMode(shapeType, btnShape);
+        }
+        closeAllAnchoredPopovers();
+        if (typeof showToast === 'function') {
+          showToast(`Selected Shape: ${shapeTitle}`);
+        }
+      };
+
+      // 7.2 M3 DRAW & BRUSH STUDIO CONTROLLER
+      window.openDrawConfigDialog = function(event, chevronBtn) {
+        if (event) event.stopPropagation();
+        
+        // Sync current bSize & bColor into popover state
+        const curSize = window.bSize || 3;
+        const curColor = window.bColor || '#e056fd';
+        setDrawBrushSize(curSize);
+        setDrawBrushColor(curColor);
+
+        openAnchoredPopover('anchoredDrawPopover', chevronBtn || event || document.getElementById('chevronDrawBtn'));
+      };
+
+      window.setDrawBrushSize = function(size) {
+        window.bSize = parseInt(size, 10);
+        document.querySelectorAll('.m3-draw-size-chip').forEach(chip => {
+          chip.classList.toggle('active', parseInt(chip.getAttribute('data-size'), 10) === window.bSize);
+        });
+        const preview = document.getElementById('m3DrawBrushPreview');
+        if (preview) {
+          const displaySize = Math.max(4, Math.min(20, window.bSize * 1.5));
+          preview.style.width = displaySize + 'px';
+          preview.style.height = displaySize + 'px';
+        }
+      };
+
+      window.setDrawBrushColor = function(color) {
+        window.bColor = color;
+        const colorInput = document.getElementById('m3DrawColorInput');
+        if (colorInput) colorInput.value = color;
+        const legacyInput = document.getElementById('penColorPicker');
+        if (legacyInput) legacyInput.value = color;
+        const preview = document.getElementById('m3DrawBrushPreview');
+        if (preview) {
+          preview.style.background = color;
+        }
+      };
+
+      window.confirmDrawConfig = function() {
+        closeAllAnchoredPopovers();
+        const btnDraw = document.getElementById('btnDrawTool');
+        if (typeof setMode === 'function') {
+          setMode('pen', btnDraw);
+        }
+        if (typeof showToast === 'function') {
+          showToast(`Pen Activated: ${window.bSize}px`);
+        }
+      };
+
+      // 7.3 M3 HIGHLIGHTER STUDIO CONTROLLER
+      window.openHlConfigDialog = function(event, chevronBtn) {
+        if (event) event.stopPropagation();
+
+        const curSize = window.highlighterSize || 18;
+        const curColor = window.highlighterColor || '#ffeb3b';
+        setM3HighlighterSize(curSize);
+        setM3HighlighterColor(curColor);
+
+        openAnchoredPopover('anchoredHlPopover', chevronBtn || event || document.getElementById('chevronHlBtn'));
+      };
+
+      window.setM3HighlighterSize = function(size) {
+        const numSize = parseInt(size, 10);
+        if (typeof setHighlighterSize === 'function') {
+          setHighlighterSize(numSize);
+        } else {
+          window.highlighterSize = numSize;
+        }
+        document.querySelectorAll('.m3-hl-size-chip').forEach(chip => {
+          chip.classList.toggle('active', parseInt(chip.getAttribute('data-size'), 10) === numSize);
+        });
+        const preview = document.getElementById('m3HlPreviewBar');
+        if (preview) {
+          preview.style.height = Math.max(6, Math.min(20, numSize * 0.7)) + 'px';
+        }
+      };
+
+      window.setM3HighlighterColor = function(color) {
+        if (typeof setHighlighterColor === 'function') {
+          setHighlighterColor(color);
+        } else {
+          window.highlighterColor = color;
+        }
+        const colorInput = document.getElementById('m3HlColorInput');
+        if (colorInput) colorInput.value = color;
+        const legacyInput = document.getElementById('hlColorPicker');
+        if (legacyInput) legacyInput.value = color;
+        const preview = document.getElementById('m3HlPreviewBar');
+        if (preview) {
+          preview.style.background = color;
+        }
+      };
+
+      window.confirmHlConfig = function() {
+        closeAllAnchoredPopovers();
+        const btnHl = document.getElementById('btnHlTool');
+        if (typeof setMode === 'function') {
+          setMode('free_highlighter', btnHl);
+        }
+        if (typeof showToast === 'function') {
+          showToast(`Highlighter Activated: ${window.highlighterSize || 18}px`);
+        }
+      };
+
+      // 7.4 M3 NEET BOX STUDIO CONTROLLER
+      window.openNeetBoxConfigDialog = function(event, chevronBtn) {
+        if (event) event.stopPropagation();
+
+        const boxColor = document.getElementById('neetBoxColor')?.value || '#e84118';
+        const txtColor = document.getElementById('neetTextColor')?.value || '#ffffff';
+        const boxInput = document.getElementById('m3NeetBoxColorInput');
+        const txtInput = document.getElementById('m3NeetTextColorInput');
+        if (boxInput) boxInput.value = boxColor;
+        if (txtInput) txtInput.value = txtColor;
+        updateNeetLivePreview();
+
+        openAnchoredPopover('anchoredNeetBoxPopover', chevronBtn || event || document.getElementById('chevronNeetBoxBtn'));
+      };
+
+      window.selectNeetPreset = function(tagTitle, boxColor, txtColor = '#ffffff') {
+        const tagInput = document.getElementById('m3NeetTagInput');
+        const boxInput = document.getElementById('m3NeetBoxColorInput');
+        const txtInput = document.getElementById('m3NeetTextColorInput');
+        if (tagInput) tagInput.value = tagTitle;
+        if (boxInput) boxInput.value = boxColor;
+        if (txtInput) txtInput.value = txtColor;
+        updateNeetLivePreview();
+      };
+
+      window.updateNeetLivePreview = function() {
+        const tagTitle = document.getElementById('m3NeetTagInput')?.value || 'DPP Question';
+        const boxColor = document.getElementById('m3NeetBoxColorInput')?.value || '#e84118';
+        const txtColor = document.getElementById('m3NeetTextColorInput')?.value || '#ffffff';
+        
+        const previewBox = document.getElementById('m3NeetLivePreview');
+        const previewTag = document.getElementById('m3NeetLiveTag');
+        if (previewBox) {
+          previewBox.style.borderColor = boxColor;
+          previewBox.style.background = boxColor + '14';
+        }
+        if (previewTag) {
+          previewTag.textContent = tagTitle;
+          previewTag.style.background = boxColor;
+          previewTag.style.color = txtColor;
+        }
+      };
+
+      window.confirmNeetBoxConfig = function() {
+        const tagTitle = document.getElementById('m3NeetTagInput')?.value || 'DPP Question';
+        const boxColor = document.getElementById('m3NeetBoxColorInput')?.value || '#e84118';
+        const txtColor = document.getElementById('m3NeetTextColorInput')?.value || '#ffffff';
+
+        const legacyBox = document.getElementById('neetBoxColor');
+        const legacyTxt = document.getElementById('neetTextColor');
+        if (legacyBox) legacyBox.value = boxColor;
+        if (legacyTxt) legacyTxt.value = txtColor;
+
+        closeAllAnchoredPopovers();
+
+        const btnDpp = document.getElementById('btnDppBox');
+        if (typeof setNeetBoxMode === 'function') {
+          setNeetBoxMode(tagTitle, btnDpp);
+        }
+        if (typeof showToast === 'function') {
+          showToast(`NEET Box Active: ${tagTitle}`);
+        }
+      };
+
+      // 7.5 M3 SAVE PDF DATE & DATE RANGE PICKER (IMAGE 2 DESIGN)
+      let m3CalCurrentDate = new Date();
+      let m3CalSelectedDate = new Date();
+      let m3CalStartDate = new Date();
+      let m3CalEndDate = null;
+      let m3IsRangeMode = false;
+      let m3IsYearSelectorOpen = false;
+      let m3IsManualInputMode = false;
+
+      window.openSaveDatePickerDialog = function(event, triggerBtn) {
+        if (event) event.stopPropagation();
+        const baseDate = (m3IsRangeMode && m3CalStartDate) ? m3CalStartDate : m3CalSelectedDate;
+        m3CalCurrentDate = new Date(baseDate.getTime());
+        m3IsYearSelectorOpen = false;
+        m3IsManualInputMode = false;
+
+        const yearSel = document.getElementById('m3DpYearSelector');
+        if (yearSel) yearSel.style.display = 'none';
+        const manualInput = document.getElementById('m3DpManualInputContainer');
+        if (manualInput) manualInput.style.display = 'none';
+        const gridView = document.getElementById('m3DpGridViewContainer');
+        if (gridView) gridView.style.display = 'block';
+
+        updateRangeModeUI();
+        renderM3Calendar();
+        openAnchoredPopover('anchoredSaveDatePopover', triggerBtn || event || document.getElementById('btnSavePDF'));
+      };
+
+      window.toggleDateRangeMode = function() {
+        m3IsRangeMode = !m3IsRangeMode;
+        if (m3IsRangeMode) {
+          if (!m3CalStartDate) {
+            m3CalStartDate = new Date(m3CalSelectedDate.getTime());
+          }
+          if (m3CalEndDate && m3CalEndDate.getTime() < m3CalStartDate.getTime()) {
+            m3CalEndDate = null;
+          }
+        }
+        updateRangeModeUI();
+        renderM3Calendar();
+      };
+
+      function updateRangeModeUI() {
+        const toggleBtn = document.getElementById('m3ToggleRangeBtn');
+        const btnLabel = document.getElementById('m3RangeBtnLabel');
+        const overline = document.getElementById('m3DpOverline');
+        const singleManual = document.getElementById('m3SingleDateManualGroup');
+        const rangeManual = document.getElementById('m3RangeDateManualGroup');
+
+        if (toggleBtn) {
+          toggleBtn.classList.toggle('active', m3IsRangeMode);
+        }
+        if (btnLabel) {
+          btnLabel.textContent = m3IsRangeMode ? 'Single Date' : '+ End Date';
+        }
+        if (overline) {
+          overline.textContent = m3IsRangeMode ? 'Select range' : 'Select date';
+        }
+        if (m3IsManualInputMode) {
+          if (singleManual) singleManual.style.display = m3IsRangeMode ? 'none' : 'block';
+          if (rangeManual) rangeManual.style.display = m3IsRangeMode ? 'grid' : 'none';
+          syncManualInputs();
+        }
+      }
+
+      window.changeCalMonth = function(delta) {
+        m3CalCurrentDate.setMonth(m3CalCurrentDate.getMonth() + delta);
+        renderM3Calendar();
+      };
+
+      window.selectCalDate = function(day, month, year) {
+        const clickedDate = new Date(year, month, day);
+        const clickedTime = new Date(year, month, day).setHours(0, 0, 0, 0);
+
+        if (!m3IsRangeMode) {
+          m3CalSelectedDate = clickedDate;
+          m3CalStartDate = new Date(clickedDate.getTime());
+          m3CalEndDate = null;
+          m3CalCurrentDate = new Date(year, month, 1);
+        } else {
+          const startTime = m3CalStartDate ? new Date(m3CalStartDate).setHours(0, 0, 0, 0) : null;
+          const endTime = m3CalEndDate ? new Date(m3CalEndDate).setHours(0, 0, 0, 0) : null;
+
+          if (!m3CalStartDate || (m3CalStartDate && m3CalEndDate)) {
+            m3CalStartDate = clickedDate;
+            m3CalEndDate = null;
+          } else if (m3CalStartDate && !m3CalEndDate) {
+            if (clickedTime < startTime) {
+              m3CalStartDate = clickedDate;
+              m3CalEndDate = null;
+            } else {
+              m3CalEndDate = clickedDate;
+            }
+          }
+          m3CalSelectedDate = new Date(m3CalStartDate.getTime());
+          m3CalCurrentDate = new Date(year, month, 1);
+        }
+
+        renderM3Calendar();
+      };
+
+      window.toggleYearSelector = function() {
+        m3IsYearSelectorOpen = !m3IsYearSelectorOpen;
+        const yearSel = document.getElementById('m3DpYearSelector');
+        const gridView = document.getElementById('m3DpGridViewContainer');
+        const manualInput = document.getElementById('m3DpManualInputContainer');
+        if (manualInput) manualInput.style.display = 'none';
+
+        if (m3IsYearSelectorOpen) {
+          if (gridView) gridView.style.display = 'none';
+          if (yearSel) {
+            yearSel.style.display = 'grid';
+            renderM3YearSelector();
+          }
+        } else {
+          if (yearSel) yearSel.style.display = 'none';
+          if (gridView) gridView.style.display = 'block';
+        }
+      };
+
+      function renderM3YearSelector() {
+        const yearSel = document.getElementById('m3DpYearSelector');
+        if (!yearSel) return;
+        yearSel.innerHTML = '';
+        const baseDate = (m3IsRangeMode && m3CalStartDate) ? m3CalStartDate : m3CalSelectedDate;
+        const currentYear = baseDate.getFullYear();
+        const startYear = currentYear - 15;
+        const endYear = currentYear + 15;
+
+        for (let yr = startYear; yr <= endYear; yr++) {
+          const yrBtn = document.createElement('button');
+          yrBtn.type = 'button';
+          yrBtn.className = 'm3-dp-year-item' + (yr === currentYear ? ' active' : '');
+          yrBtn.textContent = yr;
+          yrBtn.onclick = () => {
+            if (m3IsRangeMode && m3CalStartDate) {
+              m3CalStartDate.setFullYear(yr);
+            }
+            m3CalSelectedDate.setFullYear(yr);
+            m3CalCurrentDate.setFullYear(yr);
+            m3IsYearSelectorOpen = false;
+            yearSel.style.display = 'none';
+            const gridView = document.getElementById('m3DpGridViewContainer');
+            if (gridView) gridView.style.display = 'block';
+            renderM3Calendar();
+          };
+          yearSel.appendChild(yrBtn);
+        }
+      }
+
+      function syncManualInputs() {
+        const dateInp = document.getElementById('m3DpManualDateInput');
+        const rangeStartInp = document.getElementById('m3DpManualRangeStartInput');
+        const rangeEndInp = document.getElementById('m3DpManualRangeEndInput');
+
+        if (dateInp && m3CalSelectedDate) {
+          const yyyy = m3CalSelectedDate.getFullYear();
+          const mm = String(m3CalSelectedDate.getMonth() + 1).padStart(2, '0');
+          const dd = String(m3CalSelectedDate.getDate()).padStart(2, '0');
+          dateInp.value = `${yyyy}-${mm}-${dd}`;
+        }
+        if (rangeStartInp && m3CalStartDate) {
+          const yyyy = m3CalStartDate.getFullYear();
+          const mm = String(m3CalStartDate.getMonth() + 1).padStart(2, '0');
+          const dd = String(m3CalStartDate.getDate()).padStart(2, '0');
+          rangeStartInp.value = `${yyyy}-${mm}-${dd}`;
+        }
+        if (rangeEndInp) {
+          if (m3CalEndDate) {
+            const yyyy = m3CalEndDate.getFullYear();
+            const mm = String(m3CalEndDate.getMonth() + 1).padStart(2, '0');
+            const dd = String(m3CalEndDate.getDate()).padStart(2, '0');
+            rangeEndInp.value = `${yyyy}-${mm}-${dd}`;
+          } else {
+            rangeEndInp.value = '';
+          }
+        }
+      }
+
+      window.toggleManualDateMode = function() {
+        m3IsManualInputMode = !m3IsManualInputMode;
+        const manualInput = document.getElementById('m3DpManualInputContainer');
+        const singleManual = document.getElementById('m3SingleDateManualGroup');
+        const rangeManual = document.getElementById('m3RangeDateManualGroup');
+        const gridView = document.getElementById('m3DpGridViewContainer');
+        const yearSel = document.getElementById('m3DpYearSelector');
+        if (yearSel) yearSel.style.display = 'none';
+
+        if (m3IsManualInputMode) {
+          if (gridView) gridView.style.display = 'none';
+          if (manualInput) {
+            manualInput.style.display = 'block';
+            if (singleManual) singleManual.style.display = m3IsRangeMode ? 'none' : 'block';
+            if (rangeManual) rangeManual.style.display = m3IsRangeMode ? 'grid' : 'none';
+            syncManualInputs();
+          }
+        } else {
+          if (manualInput) manualInput.style.display = 'none';
+          if (gridView) gridView.style.display = 'block';
+        }
+      };
+
+      window.handleManualDateChange = function(val) {
+        if (!val) return;
+        const parts = val.split('-');
+        if (parts.length === 3) {
+          const yr = parseInt(parts[0], 10);
+          const mon = parseInt(parts[1], 10) - 1;
+          const day = parseInt(parts[2], 10);
+          if (!isNaN(yr) && !isNaN(mon) && !isNaN(day)) {
+            m3CalSelectedDate = new Date(yr, mon, day);
+            m3CalStartDate = new Date(yr, mon, day);
+            m3CalEndDate = null;
+            m3CalCurrentDate = new Date(yr, mon, 1);
+            renderM3Calendar();
+          }
+        }
+      };
+
+      window.handleManualRangeStartChange = function(val) {
+        if (!val) return;
+        const parts = val.split('-');
+        if (parts.length === 3) {
+          const yr = parseInt(parts[0], 10);
+          const mon = parseInt(parts[1], 10) - 1;
+          const day = parseInt(parts[2], 10);
+          if (!isNaN(yr) && !isNaN(mon) && !isNaN(day)) {
+            m3CalStartDate = new Date(yr, mon, day);
+            m3CalSelectedDate = new Date(yr, mon, day);
+            if (m3CalEndDate && m3CalEndDate.getTime() < m3CalStartDate.getTime()) {
+              m3CalEndDate = null;
+            }
+            m3CalCurrentDate = new Date(yr, mon, 1);
+            renderM3Calendar();
+          }
+        }
+      };
+
+      window.handleManualRangeEndChange = function(val) {
+        if (!val) {
+          m3CalEndDate = null;
+          renderM3Calendar();
+          return;
+        }
+        const parts = val.split('-');
+        if (parts.length === 3) {
+          const yr = parseInt(parts[0], 10);
+          const mon = parseInt(parts[1], 10) - 1;
+          const day = parseInt(parts[2], 10);
+          if (!isNaN(yr) && !isNaN(mon) && !isNaN(day)) {
+            const endD = new Date(yr, mon, day);
+            if (!m3CalStartDate || endD.getTime() < m3CalStartDate.getTime()) {
+              m3CalStartDate = endD;
+              m3CalEndDate = null;
+            } else {
+              m3CalEndDate = endD;
+            }
+            renderM3Calendar();
+          }
+        }
+      };
+
+      function renderM3Calendar() {
+        const monthNames = [
+          "January", "February", "March", "April", "May", "June",
+          "July", "August", "September", "October", "November", "December"
+        ];
+        const shortMonths = [
+          "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+          "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
+        ];
+        const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+        const year = m3CalCurrentDate.getFullYear();
+        const month = m3CalCurrentDate.getMonth();
+
+        // 1. Update Month Year Dropdown Button Text
+        const titleEl = document.getElementById('calMonthYearTitle');
+        if (titleEl) {
+          titleEl.innerHTML = `<span>${monthNames[month]} ${year}</span><span class="material-symbols-rounded" style="font-size:18px;">arrow_drop_down</span>`;
+        }
+
+        // 2. Update Headline
+        const headlineEl = document.getElementById('m3DpDisplayHeadline');
+        if (headlineEl) {
+          if (!m3IsRangeMode) {
+            const selDayName = dayNames[m3CalSelectedDate.getDay()];
+            const selMonthName = shortMonths[m3CalSelectedDate.getMonth()];
+            const selDayNum = m3CalSelectedDate.getDate();
+            headlineEl.textContent = `${selDayName}, ${selMonthName} ${selDayNum}`;
+          } else {
+            if (m3CalStartDate && m3CalEndDate) {
+              const sMon = shortMonths[m3CalStartDate.getMonth()];
+              const sDay = m3CalStartDate.getDate();
+              const sYr = m3CalStartDate.getFullYear();
+              const eMon = shortMonths[m3CalEndDate.getMonth()];
+              const eDay = m3CalEndDate.getDate();
+              const eYr = m3CalEndDate.getFullYear();
+
+              if (sYr === eYr) {
+                if (sMon === eMon && sDay === eDay) {
+                  headlineEl.textContent = `${sMon} ${sDay}, ${sYr}`;
+                } else {
+                  headlineEl.textContent = `${sMon} ${sDay} – ${eMon} ${eDay}`;
+                }
+              } else {
+                headlineEl.textContent = `${sMon} ${sDay}, ${sYr} – ${eMon} ${eDay}, ${eYr}`;
+              }
+            } else if (m3CalStartDate && !m3CalEndDate) {
+              const sMon = shortMonths[m3CalStartDate.getMonth()];
+              const sDay = m3CalStartDate.getDate();
+              headlineEl.textContent = `${sMon} ${sDay} – Select end date`;
+            } else {
+              headlineEl.textContent = `Select start date`;
+            }
+          }
+        }
+
+        // 3. Render Calendar Day Grid
+        const daysGrid = document.getElementById('calDaysGrid');
+        if (!daysGrid) return;
+        daysGrid.innerHTML = '';
+
+        const firstDayIndex = new Date(year, month, 1).getDay();
+        const totalDaysInMonth = new Date(year, month + 1, 0).getDate();
+        const prevMonthTotalDays = new Date(year, month, 0).getDate();
+
+        const todayTime = new Date().setHours(0, 0, 0, 0);
+        const selTime = m3CalSelectedDate ? new Date(m3CalSelectedDate).setHours(0, 0, 0, 0) : null;
+        const startTime = m3CalStartDate ? new Date(m3CalStartDate).setHours(0, 0, 0, 0) : null;
+        const endTime = m3CalEndDate ? new Date(m3CalEndDate).setHours(0, 0, 0, 0) : null;
+
+        let cellIndex = 0;
+
+        function createDayCell(dayNum, mIndex, yIndex, isOtherMonth) {
+          const cellTime = new Date(yIndex, mIndex, dayNum).setHours(0, 0, 0, 0);
+          const dayOfWeek = cellIndex % 7; // 0 = Sun, 6 = Sat
+          cellIndex++;
+
+          const cellDiv = document.createElement('div');
+          cellDiv.className = 'm3-dp-cell';
+
+          const dayBtn = document.createElement('button');
+          dayBtn.type = 'button';
+          dayBtn.className = 'm3-cal-day';
+          dayBtn.textContent = dayNum;
+
+          if (isOtherMonth) {
+            dayBtn.classList.add('is-other-month');
+          }
+
+          if (!m3IsRangeMode) {
+            if (cellTime === todayTime) {
+              dayBtn.classList.add('is-today');
+            }
+            if (cellTime === selTime) {
+              dayBtn.classList.add('is-selected');
+            }
+          } else {
+            if (startTime !== null && endTime === null) {
+              if (cellTime === startTime) {
+                dayBtn.classList.add('is-selected');
+              } else if (cellTime === todayTime) {
+                dayBtn.classList.add('is-today');
+              }
+            } else if (startTime !== null && endTime !== null) {
+              if (startTime === endTime && cellTime === startTime) {
+                cellDiv.classList.add('is-single-day-range');
+                dayBtn.classList.add('is-selected');
+              } else if (cellTime === startTime) {
+                cellDiv.classList.add('is-range-start');
+                if (dayOfWeek === 6) cellDiv.classList.add('is-range-row-end');
+                dayBtn.classList.add('is-selected');
+              } else if (cellTime === endTime) {
+                cellDiv.classList.add('is-range-end');
+                if (dayOfWeek === 0) cellDiv.classList.add('is-range-row-start');
+                dayBtn.classList.add('is-selected');
+              } else if (cellTime > startTime && cellTime < endTime) {
+                cellDiv.classList.add('is-in-range');
+                if (dayOfWeek === 0) cellDiv.classList.add('is-range-row-start');
+                if (dayOfWeek === 6) cellDiv.classList.add('is-range-row-end');
+                dayBtn.classList.add('is-in-range-text');
+              } else if (cellTime === todayTime) {
+                dayBtn.classList.add('is-today');
+              }
+            } else if (cellTime === todayTime) {
+              dayBtn.classList.add('is-today');
+            }
+          }
+
+          dayBtn.onclick = () => {
+            selectCalDate(dayNum, mIndex, yIndex);
+          };
+
+          cellDiv.appendChild(dayBtn);
+          return cellDiv;
+        }
+
+        // Ghost days from previous month
+        for (let i = firstDayIndex - 1; i >= 0; i--) {
+          const dayNum = prevMonthTotalDays - i;
+          daysGrid.appendChild(createDayCell(dayNum, month - 1, year, true));
+        }
+
+        // Days in current month
+        for (let day = 1; day <= totalDaysInMonth; day++) {
+          daysGrid.appendChild(createDayCell(day, month, year, false));
+        }
+
+        // Ghost days for remaining grid cells
+        const totalCells = firstDayIndex + totalDaysInMonth;
+        const remainingCells = (totalCells <= 35 ? 35 : 42) - totalCells;
+        for (let nextDay = 1; nextDay <= remainingCells; nextDay++) {
+          daysGrid.appendChild(createDayCell(nextDay, month + 1, year, true));
+        }
+      }
+
+      window.confirmSaveDateAndDownload = function() {
+        let dateStr = '';
+        let stampText = '';
+
+        if (m3IsRangeMode) {
+          const sDay = String(m3CalStartDate.getDate()).padStart(2, '0');
+          const sMon = String(m3CalStartDate.getMonth() + 1).padStart(2, '0');
+          const sYr = m3CalStartDate.getFullYear();
+
+          if (m3CalEndDate) {
+            const eDay = String(m3CalEndDate.getDate()).padStart(2, '0');
+            const eMon = String(m3CalEndDate.getMonth() + 1).padStart(2, '0');
+            const eYr = m3CalEndDate.getFullYear();
+            dateStr = `${sDay}/${sMon}/${sYr} - ${eDay}/${eMon}/${eYr}`;
+            stampText = `Range: ${dateStr}`;
+          } else {
+            dateStr = `${sDay}/${sMon}/${sYr}`;
+            stampText = `Date: ${dateStr}`;
+          }
+        } else {
+          const sDay = String(m3CalSelectedDate.getDate()).padStart(2, '0');
+          const sMon = String(m3CalSelectedDate.getMonth() + 1).padStart(2, '0');
+          const sYr = m3CalSelectedDate.getFullYear();
+          dateStr = `${sDay}/${sMon}/${sYr}`;
+          stampText = `Created: ${dateStr}`;
+        }
+
+        // Inject date stamp in header & workspace
+        const headerStamp = document.getElementById('pdfCreatedDateStamp');
+        if (headerStamp) {
+          headerStamp.innerHTML = `<span class="material-symbols-rounded" style="font-size:11px; vertical-align:middle; margin-right:3px;">event</span>${stampText}`;
+          headerStamp.style.display = 'inline-flex';
+        }
+
+        // Close popover
+        closeAllAnchoredPopovers();
+
+        if (typeof showToast === 'function') {
+          showToast(`PDF Date Set: ${dateStr} - Generating HD PDF...`);
+        }
+
+        // Call original PDF exporter
+        if (typeof saveRealHDPDF === 'function') {
+          saveRealHDPDF();
+        }
+      };
 
     })();
     </script>
