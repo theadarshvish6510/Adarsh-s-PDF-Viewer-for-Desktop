@@ -43,6 +43,47 @@
     <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Cinzel:wght@600&family=Comic+Neue:wght@400;700&family=Fira+Code:wght@500&family=Fredoka:wght@500;600&family=Google+Sans+Flex:opsz,wght@8..144,100..1000&family=Inter:wght@400;500;700&family=Kalam:wght@400;700&family=Montserrat:wght@500;700&family=Outfit:wght@400;600;700&family=Playfair+Display:ital,wght@0,600;1,600&family=Plus+Jakarta+Sans:wght@400;600;700&family=Poppins:wght@400;600&family=Roboto+Flex:wght@400;600;800&family=Space+Grotesk:wght@500;700&family=Syne:wght@600;800&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
 
     <style>
+        /* --- OFFLINE-FIRST LOCAL MATERIAL SYMBOLS FONT (ZERO-DELAY & NO RAW TEXT FOUT) --- */
+        @font-face {
+            font-family: 'Material Symbols Rounded';
+            font-style: normal;
+            font-weight: 100 700;
+            font-display: block;
+            src: url('./fonts/material-symbols-rounded.woff2') format('woff2');
+        }
+
+        .material-symbols-rounded {
+            font-family: 'Material Symbols Rounded' !important;
+            font-weight: normal;
+            font-style: normal;
+            font-size: 24px;
+            line-height: 1;
+            letter-spacing: normal;
+            text-transform: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            white-space: nowrap;
+            word-wrap: normal;
+            direction: ltr;
+            font-feature-settings: 'liga';
+            -webkit-font-feature-settings: 'liga';
+            -webkit-font-smoothing: antialiased;
+            user-select: none;
+            speak: never;
+            overflow: hidden;
+            vertical-align: middle;
+        }
+
+        /* Prevent uninitialized custom elements from flashing raw content */
+        md-dialog:not(:defined),
+        md-switch:not(:defined),
+        md-fab:not(:defined),
+        md-filled-button:not(:defined) {
+            opacity: 0;
+            visibility: hidden;
+        }
+
         /* ==========================================================================
            1. MATERIAL DESIGN 3 (M3) DESIGN TOKENS & SYSTEM ARCHITECTURE
            ========================================================================== */
@@ -1298,9 +1339,6 @@
             box-shadow: 0 6px 32px rgba(0,0,0,0.28), 0 0 20px var(--glass-border-glow);
             border-radius: 8px; margin: 0 auto;
             transform-origin: top center;
-            will-change: transform;
-            transform: translate3d(0, 0, 0);
-            backface-visibility: hidden;
             overflow: visible;
             display: block;
             min-height: 500px;
@@ -1318,9 +1356,6 @@
             -webkit-font-smoothing: antialiased;
             -moz-osx-font-smoothing: grayscale;
             text-rendering: optimizeLegibility;
-            filter: contrast(1.14) brightness(0.99);
-            transition: filter 0.2s ease;
-            will-change: filter;
         }
 
         /* EYE PROTECTION - & EYE COMFORT MODE */
@@ -1394,8 +1429,8 @@
         }
         .text-layer span::selection { background: var(--glow-primary); color: transparent; }
         
-        .draw-canvas { position: absolute; top: 0; left: 0; z-index: 4; pointer-events: none; transform: translate3d(0, 0, 0); }
-        .preview-canvas { position: absolute; top: 0; left: 0; z-index: 5; pointer-events: none; transform: translate3d(0, 0, 0); }
+        .draw-canvas { position: absolute; top: 0; left: 0; z-index: 4; pointer-events: none; }
+        .preview-canvas { position: absolute; top: 0; left: 0; z-index: 5; pointer-events: none; }
 
         .text-annotation { position: absolute; z-index: 10; pointer-events: auto; cursor: pointer; transition: 0.15s; border-radius: 4px; }
         .text-annotation:hover { outline: 2px dashed #ff4757; opacity: 0.9 !important; }
@@ -1534,7 +1569,7 @@
             opacity: 0 !important;
             pointer-events: none !important;
         }
-        .bottom-nav button { 
+        .bottom-nav button:not(.bottom-nav-icon-btn) { 
             background: var(--md-sys-color-surface-container-high); border: 1px solid var(--md-sys-color-outline-variant); 
             padding: 8px 16px; border-radius: var(--border-radius-pill); cursor: pointer; display: flex; align-items: center; gap: 6px; 
             font-weight: 700; color: var(--md-sys-color-on-background); transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, border-radius 0.2s ease, box-shadow 0.2s ease; 
@@ -1696,7 +1731,23 @@
         /* ==========================================================================
            PIXEL-PERFECT EXPORT STYLES (REALISTIC NODE HEADERS & CALLOUT TAILS KEPT)
            ========================================================================== */
-        .is-exporting { box-shadow: none !important; border-radius: 0px !important; }
+        .pdf-wrapper.is-exporting,
+        .is-exporting { 
+            background: transparent !important; 
+            background-color: transparent !important; 
+            box-shadow: none !important; 
+            border: none !important; 
+            border-radius: 0px !important; 
+        }
+        body.theme-warm .pdf-wrapper.is-exporting,
+        body.theme-sage .pdf-wrapper.is-exporting,
+        body.theme-parchment .pdf-wrapper.is-exporting,
+        body.theme-oled .pdf-wrapper.is-exporting {
+            background: transparent !important;
+            background-color: transparent !important;
+            box-shadow: none !important;
+            border: none !important;
+        }
         .is-exporting .pdf-canvas { border-radius: 0px !important; }
         
         /* Hide ONLY buttons, color pickers, select dropdowns & drag handles in PDF */
@@ -2129,68 +2180,43 @@
             --md-filled-text-field-container-shape: 12px;
         }
 
-        /* Smooth Page Skeleton & Render Transition */
+        /* Smooth Page Skeleton & Render Transition (M3 Surface Toned, No Blinking) */
         .page-render-skeleton {
             position: absolute; inset: 0;
-            background: linear-gradient(110deg, #181c24 8%, #242b38 18%, #181c24 33%);
-            background-size: 200% 100%;
-            animation: shimmerSweep 1.5s infinite linear;
+            background: var(--md-sys-color-surface-container, #1e1f26);
             display: flex; flex-direction: column; align-items: center; justify-content: center;
             gap: 12px; z-index: 12; border-radius: 4px; pointer-events: none;
             transition: opacity 0.25s ease;
         }
-        @keyframes shimmerSweep {
-            0% { background-position: 200% 0; }
-            100% { background-position: -200% 0; }
+        [data-mode="light"] .page-render-skeleton {
+            background: var(--md-sys-color-surface-container-high, #f2f0f4);
+        }
+        .page-render-skeleton .skeleton-loading-video,
+        .page-render-skeleton .skeleton-loading-img {
+            width: 72px;
+            height: 72px;
+            border-radius: 8px;
+            object-fit: contain;
+            display: block;
+            pointer-events: none;
+            background: transparent;
+            margin-bottom: 8px;
         }
         .page-render-skeleton .skeleton-spinner {
-            width: 32px; height: 32px; border: 3px solid rgba(255,255,255,0.15);
-            border-top-color: var(--md-sys-color-primary); border-radius: 50%;
-            animation: spinFast 0.8s linear infinite;
+            display: none;
         }
-        @keyframes spinFast { to { transform: rotate(360deg); } }
         .page-render-skeleton .skeleton-text {
-            font-size: 12px; font-weight: 800; color: var(--md-sys-color-primary); letter-spacing: 0.5px;
+            font-size: 13px; font-weight: 700; color: var(--md-sys-color-primary); letter-spacing: 0.3px;
         }
         .pdf-wrapper.is-rendered .page-render-skeleton {
             opacity: 0; pointer-events: none; visibility: hidden;
         }
 
-        /* Material 3 7-Shape Expressive Morphing Loader */
-        .m3-loader-path {
-            transform-origin: 50px 50px;
-            transform-box: fill-box;
-            animation: m3-pulse 1.3s var(--m3-spring) infinite alternate;
-            will-change: transform;
-            backface-visibility: hidden;
-            -webkit-backface-visibility: hidden;
-            transform: translateZ(0);
-        }
-        @keyframes m3-pulse {
-            0% { transform: scale(0.85) rotate(-8deg); }
-            100% { transform: scale(1.08) rotate(8deg); }
-        }
-
-        .m3-loader-spin {
-            animation: m3-spin 4.2s var(--m3-smooth) infinite;
-            will-change: transform;
-            transform-origin: 50% 50%;
-            transform-box: view-box;
-            backface-visibility: hidden;
-            -webkit-backface-visibility: hidden;
-            transform: translateZ(0);
-        }
-        @keyframes m3-spin {
-            0% { transform: rotate(0deg); }
-            50% { transform: rotate(180deg); }
-            100% { transform: rotate(360deg); }
-        }
-
-        /* Loading Overlay - Clean Translucent Frosted Glass */
+        /* Material 3 Expressive Morphing Video & WebP Loading Overlay */
         .loading-overlay { 
             position: fixed; 
             inset: 0; 
-            background: rgba(15, 12, 18, 0.68); 
+            background: rgba(15, 12, 18, 0.76); 
             backdrop-filter: blur(24px) saturate(180%); 
             -webkit-backdrop-filter: blur(24px) saturate(180%); 
             display: none; 
@@ -2201,7 +2227,32 @@
             transition: opacity 0.25s ease;
         }
         [data-mode="light"] .loading-overlay {
-            background: rgba(255, 252, 255, 0.75);
+            background: rgba(255, 252, 255, 0.85);
+        }
+        .m3-loading-media-container {
+            width: 171px;
+            height: 171px;
+            max-width: 215px;
+            max-height: 215px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 16px;
+            position: relative;
+            background: transparent;
+        }
+        .m3-loading-img,
+        .m3-loading-video {
+            width: 171px;
+            height: 171px;
+            max-width: 215px;
+            max-height: 215px;
+            object-fit: contain;
+            display: block;
+            pointer-events: none;
+            background: transparent;
+            outline: none;
+            border: none;
         }
         .loading-text { 
             font-size: 15px; 
@@ -2385,17 +2436,47 @@
         .bottom-nav-icon-btn {
             background: var(--md-sys-color-surface-container-high);
             border: 1px solid var(--md-sys-color-outline-variant);
-            width: 34px; height: 34px; border-radius: var(--border-radius-pill);
-            cursor: pointer; display: inline-flex; align-items: center; justify-content: center; text-align: center; vertical-align: middle;
-            font-weight: 700; color: var(--md-sys-color-on-background);
-            transition: all 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
-            -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: geometricPrecision; backface-visibility: hidden;
+            width: 36px !important;
+            height: 36px !important;
+            min-width: 36px !important;
+            min-height: 36px !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            border-radius: 9999px !important;
+            cursor: pointer;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            text-align: center !important;
+            vertical-align: middle !important;
+            color: var(--md-sys-color-on-background) !important;
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            box-sizing: border-box !important;
+            overflow: hidden !important;
+            outline: none !important;
             transform: none !important;
+            flex-shrink: 0;
         }
-        .bottom-nav-icon-btn .material-symbols-rounded { font-size: 19px; line-height: 1; display: inline-flex; align-items: center; justify-content: center; }
+        .bottom-nav-icon-btn .material-symbols-rounded {
+            font-size: 20px !important;
+            width: 20px !important;
+            height: 20px !important;
+            line-height: 20px !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            text-align: center !important;
+            color: inherit !important;
+            font-family: 'Material Symbols Rounded' !important;
+            font-weight: normal !important;
+            font-style: normal !important;
+            pointer-events: none !important;
+        }
         .bottom-nav-icon-btn:hover {
-            background: var(--md-sys-color-secondary) !important;
-            color: var(--md-sys-color-on-secondary) !important;
+            background: var(--md-sys-color-primary) !important;
+            color: var(--md-sys-color-on-primary) !important;
             border-radius: 9999px !important;
             border-color: transparent !important;
             box-shadow: 0 2px 10px rgba(0,0,0,0.3) !important;
@@ -3482,7 +3563,7 @@
                     <span class="label">Comment</span>
                 </button>
                 <button class="tab" data-tab="tools" onclick="switchTab('tools', this)" title="Study & Utility Tools">
-                    <span class="material-symbols-rounded">construction</span>
+                    <span class="material-symbols-rounded">widgets</span>
                     <span class="label">Tools</span>
                 </button>
             </div>
@@ -3499,7 +3580,7 @@
             </div>
         </div>
 
-        <div class="toolbar-panel" id="toolbarPanel" onmouseenter="cancelHide()" onmouseleave="startHide()">
+        <div class="toolbar-panel show" id="toolbarPanel" onmouseenter="cancelHide()" onmouseleave="startHide()">
             <!-- 1. HOME TAB (CONSOLIDATED) -->
             <div class="toolbar-group active" id="tb-home">
                 <!-- Group 1: [Import] + [Select] (Connected 2-button group) -->
@@ -3510,7 +3591,7 @@
                         <input type="file" id="pdfUploader" accept="application/pdf" style="display:none" onchange="loadCustomPDF(event)">
                     </button>
                     <button class="tool-btn active" id="btnSelectMode" onclick="setMode('select', this)" title="Select & Move Annotations">
-                        <span class="material-symbols-rounded" style="color:#00cec9;">ads_click</span>
+                        <span class="material-symbols-rounded" style="color:#00cec9;">arrow_selector_tool</span>
                         <span class="label">Select</span>
                     </button>
                 </div>
@@ -3552,12 +3633,12 @@
                 <!-- Group 3: [Image] + [Text] (Connected 2-button group) -->
                 <div class="btn-group group-2">
                     <button class="tool-btn" onclick="document.getElementById('imageUploader').click()" title="Insert Image onto PDF">
-                        <span class="material-symbols-rounded" style="color:#ff6b81;">image</span>
+                        <span class="material-symbols-rounded" style="color:#ff6b81;">add_photo_alternate</span>
                         <span class="label">Image</span>
                         <input type="file" id="imageUploader" accept="image/*" style="display:none" onchange="insertImageAnnotation(event)">
                     </button>
                     <button class="tool-btn" id="btnTextTool" onclick="addCustomText(event, this)" title="Add Custom Text Box">
-                        <span class="material-symbols-rounded" style="color:#00e676;">title</span>
+                        <span class="material-symbols-rounded" style="color:#00e676;">text_fields</span>
                         <span class="label">Text</span>
                     </button>
                 </div>
@@ -3571,7 +3652,7 @@
                         <span class="label">Table</span>
                     </button>
                     <button class="tool-btn" id="btnShapeTool" onclick="openM3ShapeDialog(event, this)" title="Insert Geometric Shapes">
-                        <span class="material-symbols-rounded" style="color:#ff9f43;">category</span>
+                        <span class="material-symbols-rounded" style="color:#ff9f43;">shapes</span>
                         <span class="label">Shape</span>
                     </button>
                 </div>
@@ -3618,7 +3699,7 @@
                 <!-- Group 2: [Hl-Area] + [Hl-Text] (Connected 2-button group) -->
                 <div class="btn-group group-2">
                     <button class="tool-btn" onclick="setMode('highlight_area', this)" title="Highlight Rectangle Area">
-                        <span class="material-symbols-rounded" style="color:#f9ca24;">format_color_fill</span>
+                        <span class="material-symbols-rounded" style="color:#f9ca24;">highlight</span>
                         <span class="label">Hl-Area</span>
                     </button>
                     <button class="tool-btn" onclick="triggerTextHighlightTool(this)" title="Highlight Selected Text (or Drag to Highlight)">
@@ -3646,11 +3727,11 @@
                 <!-- Swapped Placement: Group 4: [Callout] + [Notes] (Connected 2-button group) -->
                 <div class="btn-group group-2">
                     <button class="tool-btn" id="btnCalloutTool" onclick="addCallOutPrompt(event, this)" title="Add Callout Box">
-                        <span class="material-symbols-rounded" style="color:#686de0;">speaker_notes</span>
+                        <span class="material-symbols-rounded" style="color:#686de0;">chat_bubble</span>
                         <span class="label">Call Out</span>
                     </button>
                     <button class="tool-btn" onclick="addStickyNote()" title="Sticky Note (Shortcut: Alt+S)">
-                        <span class="material-symbols-rounded" style="color:#f6b93b;">notes</span>
+                        <span class="material-symbols-rounded" style="color:#f6b93b;">sticky_note_2</span>
                         <span class="label">Notes</span>
                     </button>
                 </div>
@@ -3664,7 +3745,7 @@
                         <span class="label">Eraser</span>
                     </button>
                     <button class="tool-btn" onclick="toggleRoughPad()" title="Toggle Rough Pad Scratchpad">
-                        <span class="material-symbols-rounded" style="color:#51606f;">draw</span>
+                        <span class="material-symbols-rounded" style="color:#51606f;">gesture</span>
                         <span class="label">Rough Pad</span>
                     </button>
                 </div>
@@ -3701,7 +3782,7 @@
                 <!-- Group 2: [DPP Box] + [Revision Box] + [Concept Box] (Connected 3-button group + Chevron) -->
                 <div class="btn-group group-3">
                     <button class="tool-btn" id="btnDppBox" onclick="setNeetBoxMode('DPP Question', this)" title="DPP Box (Shortcut: Alt+D)">
-                        <span class="material-symbols-rounded" style="color:#e84118;">assignment</span>
+                        <span class="material-symbols-rounded" style="color:#e84118;">quiz</span>
                         <span class="label">DPP Box</span>
                     </button>
                     <button class="tool-btn" id="btnRevBox" onclick="setNeetBoxMode('Revision Question', this)" title="Revision Box (Shortcut: Alt+R)">
@@ -3709,7 +3790,7 @@
                         <span class="label">Revision Box</span>
                     </button>
                     <button class="tool-btn" id="btnConceptBox" onclick="setNeetBoxMode('Conceptual Question', this)" title="Conceptual Box (Shortcut: Alt+C)">
-                        <span class="material-symbols-rounded" style="color:#2980b9;">psychology</span>
+                        <span class="material-symbols-rounded" style="color:#2980b9;">lightbulb</span>
                         <span class="label">Concept Box</span>
                     </button>
                     <button class="split-chevron-btn" id="chevronNeetBoxBtn" onclick="openNeetBoxConfigDialog(event, this)" title="Customize NEET Question Boxes">
@@ -3744,7 +3825,7 @@
     <div class="bottom-nav" id="bottomNav">
         <div class="bottom-nav-group">
             <button class="bottom-nav-icon-btn" onclick="goToFirstPage()" title="First Page (Home)"><span class="material-symbols-rounded">first_page</span></button>
-            <button class="bottom-nav-icon-btn" onclick="prevPage()" title="Previous Page (Left Arrow / PageUp)"><span class="material-symbols-rounded">navigate_before</span></button>
+            <button class="bottom-nav-icon-btn" onclick="prevPage()" title="Previous Page (Left Arrow / PageUp)"><span class="material-symbols-rounded">chevron_left</span></button>
         </div>
         
         <div class="bottom-nav-page-box" title="Click or type page number to jump">
@@ -3754,7 +3835,7 @@
         </div>
 
         <div class="bottom-nav-group">
-            <button class="bottom-nav-icon-btn" onclick="nextPage()" title="Next Page (Right Arrow / PageDown)"><span class="material-symbols-rounded">navigate_next</span></button>
+            <button class="bottom-nav-icon-btn" onclick="nextPage()" title="Next Page (Right Arrow / PageDown)"><span class="material-symbols-rounded">chevron_right</span></button>
             <button class="bottom-nav-icon-btn" onclick="goToLastPage()" title="Last Page (End)"><span class="material-symbols-rounded">last_page</span></button>
         </div>
 
@@ -5268,9 +5349,15 @@
         </div>
     </div>
 
-    <!-- M3 7-Shape Expressive Morphing Loading Screen -->
+    <!-- M3 Expressive Morphing Loading Screen with Video / WebP Animation -->
     <div class="loading-overlay" id="loadingOverlay">
-        <m3-expressive-loader size="96px" style="margin-bottom: 14px;"></m3-expressive-loader>
+        <div class="m3-loading-media-container" id="m3LoadingMediaContainer">
+            <img class="m3-loading-img" id="mainLoadingImg" src="./am-loading-animation.webp" alt="Loading" width="171" height="171" onerror="this.style.display='none'; document.getElementById('mainLoadingVideo').style.display='block';">
+            <video class="m3-loading-video" id="mainLoadingVideo" autoplay loop muted playsinline disablepictureinpicture style="display:none;">
+                <source src="./am-loading-video.webm" type="video/webm">
+                <source src="./am-loading-video.mp4" type="video/mp4">
+            </video>
+        </div>
         <div class="loading-text" id="loadingMsg">Please wait</div>
     </div>
 
@@ -5278,128 +5365,64 @@
 
     <script>
         /* ==========================================================================
-           M3 EXPRESSIVE 7-SHAPE MORPHING LOADER WEB COMPONENT
-           Using cubic-bezier(0.2, 0, 0, 1) ease and zero-allocation requestAnimationFrame
+           M3 EXPRESSIVE MORPHING LOADER (WEBP + HTML5 VIDEO FALLBACK)
            ========================================================================== */
-        function makeBezierEasing(x1, y1, x2, y2) {
-            const A = 1.0 - 3.0 * x2 + 3.0 * x1;
-            const B = 3.0 * x2 - 6.0 * x1;
-            const C = 3.0 * x1;
-
-            const A_y = 1.0 - 3.0 * y2 + 3.0 * y1;
-            const B_y = 3.0 * y2 - 6.0 * y1;
-            const C_y = 3.0 * y1;
-
-            function calcBezierX(t) { return ((A * t + B) * t + C) * t; }
-            function calcBezierY(t) { return ((A_y * t + B_y) * t + C_y) * t; }
-            function getSlopeX(t) { return 3.0 * A * t * t + 2.0 * B * t + C; }
-
-            return function (x) {
-                if (x <= 0) return 0;
-                if (x >= 1) return 1;
-                let t = x;
-                for (let i = 0; i < 8; i++) {
-                    const currentSlope = getSlopeX(t);
-                    if (Math.abs(currentSlope) < 1e-6) break;
-                    const currentX = calcBezierX(t) - x;
-                    t -= currentX / currentSlope;
-                }
-                t = Math.max(0, Math.min(1, t));
-                return calcBezierY(t);
-            };
-        }
-
         class M3ExpressiveLoader extends HTMLElement {
             connectedCallback() {
                 if (this.dataset.built === '1') return;
                 this.dataset.built = '1';
 
-                const size = this.getAttribute('size') || '96px';
-                const P = 120;        // point resolution per shape
-                const DUR = 3200;     // 3.2s full morph loop
-                const ease = makeBezierEasing(0.2, 0, 0, 1);
-
-                function shapePoints(freq, amp, phase, baseRadius) {
-                    const pts = [];
-                    for (let i = 0; i <= P; i++) {
-                        const angle = (i / P) * Math.PI * 2;
-                        const r = baseRadius + amp * Math.cos(freq * angle + phase);
-                        pts.push([50 + r * Math.cos(angle), 50 + r * Math.sin(angle)]);
-                    }
-                    return pts;
-                }
-
-                // Exact 7 M3 shapes in sequential closed loop
-                const shapes = [
-                    shapePoints(2, 16,  Math.PI / 2,  30), // 1. Slanted Pill
-                    shapePoints(5, 5.5, -Math.PI / 2, 33), // 2. Soft Pentagon
-                    shapePoints(3, 11,  -Math.PI / 2, 30), // 3. Trefoil
-                    shapePoints(4, 8,   0,            32), // 4. Clover
-                    shapePoints(8, 4.5, 0,            35), // 5. Starburst
-                    shapePoints(0, 0,   0,            37), // 6. Circle
-                    shapePoints(4, 5.5, Math.PI,      35), // 7. Octagon
-                    shapePoints(2, 16,  Math.PI / 2,  30)  // back to Slanted Pill (loop closes)
-                ];
-                const SEGMENTS = shapes.length - 1;
-
-                function pointsToPath(pts) {
-                    let d = '';
-                    for (let i = 0; i < pts.length; i++) {
-                        d += (i === 0 ? 'M ' : 'L ') + pts[i][0].toFixed(2) + ',' + pts[i][1].toFixed(2) + ' ';
-                    }
-                    return d + 'Z';
-                }
-
-                // Direct zero-allocation string generator for morph frames
-                function getMorphedPath(a, b, t) {
-                    const invT = 1.0 - t;
-                    let d = 'M ' + (a[0][0] * invT + b[0][0] * t).toFixed(2) + ',' + (a[0][1] * invT + b[0][1] * t).toFixed(2);
-                    for (let i = 1; i <= P; i++) {
-                        const x = a[i][0] * invT + b[i][0] * t;
-                        const y = a[i][1] * invT + b[i][1] * t;
-                        d += ' L ' + x.toFixed(2) + ',' + y.toFixed(2);
-                    }
-                    return d + ' Z';
-                }
-
-                this.innerHTML =
-                    '<div style="width:' + size + ';height:' + size + ';display:flex;align-items:center;justify-content:center;">' +
-                        '<svg class="m3-loader-spin" viewBox="0 0 100 100" style="width:100%;height:100%;overflow:visible;">' +
-                            '<circle cx="50" cy="50" r="46" fill="var(--track, var(--md-sys-color-secondary))"></circle>' +
-                            '<path class="m3-loader-path" fill="var(--indicator, var(--md-sys-color-primary))" d="' + pointsToPath(shapes[0]) + '"></path>' +
-                        '</svg>' +
-                    '</div>';
-
-                const pathEl = this.querySelector('path');
-                let startTime = null;
-                let animId = null;
-
-                const frame = (ts) => {
-                    if (!this.isConnected) return;
-                    if (startTime === null) startTime = ts;
-                    const elapsed = (ts - startTime) % DUR;
-                    const segFloat = (elapsed / DUR) * SEGMENTS;
-                    const segIndex = Math.min(SEGMENTS - 1, Math.floor(segFloat));
-                    const localT = ease(segFloat - segIndex);
-                    if (pathEl) {
-                        pathEl.setAttribute('d', getMorphedPath(shapes[segIndex], shapes[segIndex + 1], localT));
-                    }
-                    animId = requestAnimationFrame(frame);
-                };
-
-                animId = requestAnimationFrame(frame);
-                this._animId = animId;
-            }
-
-            disconnectedCallback() {
-                if (this._animId) {
-                    cancelAnimationFrame(this._animId);
-                    this._animId = null;
+                const size = this.getAttribute('size') || '91px';
+                this.innerHTML = `
+                    <div style="width:${size};height:${size};display:flex;align-items:center;justify-content:center;background:transparent;">
+                        <img src="./am-loading-animation.webp" alt="Loading..." style="width:100%;height:100%;object-fit:contain;display:block;margin:0;background:transparent;border:none;outline:none;" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                        <video class="m3-loading-video" autoplay loop muted playsinline disablepictureinpicture style="width:100%;height:100%;object-fit:contain;display:none;margin:0;background:transparent;border:none;">
+                            <source src="./am-loading-video.webm" type="video/webm">
+                            <source src="./am-loading-video.mp4" type="video/mp4">
+                        </video>
+                    </div>
+                `;
+                const vid = this.querySelector('video');
+                if (vid) {
+                    vid.play().catch(() => {});
                 }
             }
         }
         if (!customElements.get('m3-expressive-loader')) {
             customElements.define('m3-expressive-loader', M3ExpressiveLoader);
+        }
+
+        // Auto-play video whenever #loadingOverlay is displayed
+        function initOverlayVideoObserver() {
+            const overlay = document.getElementById('loadingOverlay');
+            if (overlay) {
+                const observer = new MutationObserver(() => {
+                    if (overlay.style.display === 'flex') {
+                        const vid = document.getElementById('mainLoadingVideo');
+                        if (vid) {
+                            try {
+                                if (vid.networkState === HTMLMediaElement.NETWORK_NO_SOURCE || vid.error) {
+                                    vid.load();
+                                }
+                                vid.currentTime = 0;
+                                const playPromise = vid.play();
+                                if (playPromise !== undefined) {
+                                    playPromise.catch(() => {
+                                        vid.muted = true;
+                                        vid.play().catch(() => {});
+                                    });
+                                }
+                            } catch(e) {}
+                        }
+                    }
+                });
+                observer.observe(overlay, { attributes: true, attributeFilter: ['style', 'class'] });
+            }
+        }
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initOverlayVideoObserver);
+        } else {
+            initOverlayVideoObserver();
         }
 
         /* --- GLOBAL UTILITY FUNCTIONS --- */
@@ -6170,13 +6193,9 @@
                     }, 1000);
                 }
             } else {
-                // In Non-Fullscreen Mode: Only sub-controller closes after 0.50s
+                // In Non-Fullscreen Mode: Sub-controller stays open so tools remain responsive and visible on tap
                 clearTimeout(subControllerTimer);
-                subControllerTimer = setTimeout(() => {
-                    subControllerTimer = null;
-                    if (isModalOrPopoverOpen()) return;
-                    if (toolbarPanel) toolbarPanel.classList.remove('show');
-                }, 500);
+                subControllerTimer = null;
             }
         }
 
@@ -6317,7 +6336,7 @@
         // Dynamically compute high-performance retina scale
         function getOptimalRenderScale() {
             const dpr = window.devicePixelRatio || 1;
-            return Math.min(2.0, Math.max(1.3, dpr * 1.2));
+            return Math.min(2.5, Math.max(1.5, dpr * 1.25));
         }
         const HD_OUTPUT_SCALE = (typeof window !== 'undefined' && window.devicePixelRatio) ? window.devicePixelRatio : 1.5;
         
@@ -6479,7 +6498,11 @@
 
                 wrapper.innerHTML = `
                     <div class="page-render-skeleton" id="skeleton-${i}">
-                        <div class="skeleton-spinner"></div>
+                        <img class="skeleton-loading-img" src="./am-loading-animation.webp" alt="Rendering Page ${i}" width="68" height="68" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                        <video class="skeleton-loading-video" autoplay loop muted playsinline disablepictureinpicture width="68" height="68" style="display:none;">
+                            <source src="./am-loading-video.webm" type="video/webm">
+                            <source src="./am-loading-video.mp4" type="video/mp4">
+                        </video>
                         <span class="skeleton-text">Rendering Page ${i}...</span>
                     </div>
                     <canvas class="pdf-canvas" id="pdfCanvas-${i}"></canvas>
@@ -6744,16 +6767,17 @@
             const ptWidth = nativeViewport.width;
             const ptHeight = nativeViewport.height;
 
-            const targetScale = 2.0;
+            // Ultra-crisp export resolution (2.5x native PDF points for razor-sharp text and annotations)
+            const targetScale = 2.5;
             const viewport = page.getViewport({ scale: targetScale });
             const offCanvas = document.createElement('canvas');
-            offCanvas.width = Math.floor(viewport.width);
-            offCanvas.height = Math.floor(viewport.height);
+            offCanvas.width = Math.round(viewport.width);
+            offCanvas.height = Math.round(viewport.height);
             const offCtx = offCanvas.getContext('2d', { alpha: false });
 
             const bgCol = (currentActiveThemeMode === 'sage' || currentActiveThemeMode === 'warm') ? '#C7EDCC' : (currentActiveThemeMode === 'parchment' ? '#f7e8c3' : ((currentActiveThemeMode === 'oled') ? '#121212' : '#ffffff'));
 
-            // 1. Fill theme background cleanly
+            // 1. Fill theme background completely to eliminate any transparent borders or edges
             offCtx.fillStyle = bgCol;
             offCtx.fillRect(0, 0, offCanvas.width, offCanvas.height);
 
@@ -6767,6 +6791,8 @@
             // 3. Overlay drawing strokes / pens / highlighters if present
             const storedDraw = pageCanvasStates[num];
             const drawCanvas = document.getElementById(`drawCanvas-${num}`);
+            offCtx.imageSmoothingEnabled = true;
+            offCtx.imageSmoothingQuality = 'high';
             if (storedDraw) {
                 await new Promise(resolve => {
                     const img = new Image();
@@ -6799,7 +6825,19 @@
                 document.querySelectorAll('.is-selected').forEach(el => el.classList.remove('is-selected'));
                 wrapper.classList.add('is-exporting');
 
-                // Temporarily hide base canvas and text layers to make html2canvas ultra-fast (20ms instead of 2000ms!)
+                // Enforce transparent background on wrapper to ensure underlying PDF is never covered by opaque canvas
+                const origWrapperBackground = wrapper.style.background;
+                const origWrapperBackgroundColor = wrapper.style.backgroundColor;
+                const origWrapperBoxShadow = wrapper.style.boxShadow;
+                const origWrapperBorder = wrapper.style.border;
+                const origWrapperOutline = wrapper.style.outline;
+                wrapper.style.setProperty('background', 'transparent', 'important');
+                wrapper.style.setProperty('background-color', 'transparent', 'important');
+                wrapper.style.setProperty('box-shadow', 'none', 'important');
+                wrapper.style.setProperty('border', 'none', 'important');
+                wrapper.style.setProperty('outline', 'none', 'important');
+
+                // Temporarily hide base canvas and text layers to make html2canvas ultra-fast
                 const hiddenElements = [];
                 const toHide = wrapper.querySelectorAll('.pdf-canvas, .draw-canvas, .preview-canvas, .text-layer, .page-render-skeleton');
                 toHide.forEach(el => {
@@ -6808,17 +6846,59 @@
                 });
 
                 try {
+                    const wrapW = wrapper.clientWidth || wrapper.offsetWidth;
+                    const wrapH = wrapper.clientHeight || wrapper.offsetHeight;
+                    const captureScale = offCanvas.width / (wrapW || 1);
+
                     const overlayCanvas = await html2canvas(wrapper, {
-                        scale: targetScale / (window.currentRenderedScale || 1.0),
+                        scale: captureScale,
                         useCORS: true,
                         allowTaint: true,
                         logging: false,
                         backgroundColor: null, // Pure transparent background
+                        width: wrapW,
+                        height: wrapH,
+                        x: 0,
+                        y: 0,
+                        scrollX: 0,
+                        scrollY: 0,
+                        windowWidth: wrapW,
+                        windowHeight: wrapH,
+                        onclone: (clonedDoc) => {
+                            // Strip ALL box-shadows, borders, outlines from wrappers to eliminate any black border artifacts
+                            const allWrappers = clonedDoc.querySelectorAll('.pdf-wrapper, .pdf-container, [id^="pdfWrapper-"]');
+                            allWrappers.forEach(w => {
+                                w.style.setProperty('box-shadow', 'none', 'important');
+                                w.style.setProperty('filter', 'none', 'important');
+                                w.style.setProperty('border', 'none', 'important');
+                                w.style.setProperty('outline', 'none', 'important');
+                                w.style.setProperty('border-radius', '0px', 'important');
+                                w.style.setProperty('background', 'transparent', 'important');
+                                w.style.setProperty('background-color', 'transparent', 'important');
+                                w.style.setProperty('margin', '0px', 'important');
+                                w.style.setProperty('transform', 'none', 'important');
+                            });
+                            const killShadowsStyle = clonedDoc.createElement('style');
+                            killShadowsStyle.textContent = `
+                                .pdf-wrapper, .pdf-container, #workspace, body, html {
+                                    box-shadow: none !important;
+                                    border: none !important;
+                                    outline: none !important;
+                                    background: transparent !important;
+                                    background-color: transparent !important;
+                                }
+                                * {
+                                    text-shadow: none !important;
+                                }
+                            `;
+                            clonedDoc.head.appendChild(killShadowsStyle);
+                        },
                         ignoreElements: (el) => {
                             return el.classList.contains('text-layer') ||
                                    el.classList.contains('preview-canvas') ||
                                    el.classList.contains('pdf-canvas') ||
                                    el.classList.contains('draw-canvas') ||
+                                   el.classList.contains('page-render-skeleton') ||
                                    el.classList.contains('mini-resize-handle') ||
                                    el.classList.contains('floating-text-toolbar') ||
                                    el.classList.contains('custom-resizer') ||
@@ -6831,7 +6911,9 @@
                         }
                     });
 
-                    // Composite annotations layer directly on top of offCanvas
+                    // Composite annotations layer directly on top of offCanvas (preserving crisp underlying PDF)
+                    offCtx.imageSmoothingEnabled = true;
+                    offCtx.imageSmoothingQuality = 'high';
                     offCtx.drawImage(overlayCanvas, 0, 0, offCanvas.width, offCanvas.height);
                 } catch (err) {
                     console.warn(`Annotation capture notice for page ${num}:`, err);
@@ -6839,9 +6921,20 @@
                     hiddenElements.forEach(item => {
                         item.el.style.display = item.origDisplay;
                     });
+                    wrapper.style.background = origWrapperBackground;
+                    wrapper.style.backgroundColor = origWrapperBackgroundColor;
+                    wrapper.style.boxShadow = origWrapperBoxShadow;
+                    wrapper.style.border = origWrapperBorder;
+                    wrapper.style.outline = origWrapperOutline;
                     wrapper.classList.remove('is-exporting');
                 }
             }
+
+            // CRITICAL: Guarantee 100% solid background coverage with zero transparent pixels around edges
+            offCtx.globalCompositeOperation = 'destination-over';
+            offCtx.fillStyle = bgCol;
+            offCtx.fillRect(0, 0, offCanvas.width, offCanvas.height);
+            offCtx.globalCompositeOperation = 'source-over';
 
             return {
                 canvas: offCanvas,
@@ -6911,7 +7004,8 @@
                 for(let i = 1; i <= total; i++) {
                     document.getElementById('loadingMsg').innerText = `Baking & Saving Page ${i} of ${total}...`;
                     const { canvas, width, height } = await bakePageFast(i);
-                    const imgData = canvas.toDataURL('image/jpeg', 0.92);
+                    // High-fidelity 0.98 JPEG quality preserves crystal-clear text, sticky notes, and annotations without file bloat
+                    const imgData = canvas.toDataURL('image/jpeg', 0.98);
                     const orientation = width > height ? 'landscape' : 'portrait';
 
                     if(i === 1) { 
@@ -6924,7 +7018,7 @@
                     } else { 
                         pdf.addPage([width, height], orientation); 
                     }
-                    pdf.addImage(imgData, 'JPEG', 0, 0, width, height, undefined, 'FAST');
+                    pdf.addImage(imgData, 'JPEG', 0, 0, width, height, undefined, 'SLOW');
                     await new Promise(r => setTimeout(r, 5));
                 }
 
@@ -7315,6 +7409,7 @@
         let currentActiveTabName = 'home';
         function switchTab(tabId, el) { 
             cancelHide();
+            openSubController();
             currentActiveTabName = tabId;
             document.querySelectorAll('.tab').forEach(t => t.classList.remove('active')); 
             if (el && el.classList) {
@@ -7331,8 +7426,8 @@
 
         document.addEventListener('pointerdown', (e) => {
             if (!e.target.closest('.top-nav') && !e.target.closest('.toolbar-panel')) {
-                if (toolbarPanel) toolbarPanel.classList.remove('show');
                 if (isFullscreenActive()) {
+                    if (toolbarPanel) toolbarPanel.classList.remove('show');
                     if (mainHeaderEl) mainHeaderEl.classList.remove('fs-active');
                     if (bottomNavEl && !e.target.closest('.bottom-nav')) bottomNavEl.classList.remove('fs-active');
                     clearTimeout(subControllerTimer); subControllerTimer = null;
@@ -10487,8 +10582,9 @@
             });
 
             let refreshing = false;
+            const hadController = !!navigator.serviceWorker.controller;
             navigator.serviceWorker.addEventListener('controllerchange', () => {
-              if (!refreshing) {
+              if (hadController && !refreshing) {
                 refreshing = true;
                 window.location.reload();
               }

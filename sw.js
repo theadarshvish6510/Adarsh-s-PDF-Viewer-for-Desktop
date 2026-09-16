@@ -13,10 +13,14 @@ const STATIC_APP_SHELL_ASSETS = [
   './',
   './manifest.json',
   './idb-storage.js',
+  './material-web.js',
   './pdfium-engine.js',
   './pdfium.wasm',
-  './icon-192.png',
-  './icon-512.png',
+  './fonts/material-symbols-rounded.woff2',
+  './am-loading-video.webm',
+  './am-loading-video.mp4',
+  './loading-animation.mp4',
+  './loading-animation.webm',
   './icon-192.png',
   './icon-512.png',
   'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',
@@ -24,8 +28,7 @@ const STATIC_APP_SHELL_ASSETS = [
   'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js',
   'https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css',
   'https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js',
-  'https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js',
-  'https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Cinzel:wght@600&family=Comic+Neue:wght@400;700&family=Fira+Code:wght@500&family=Fredoka:wght@500;600&family=Google+Sans+Flex:opsz,wght@8..144,100..1000&family=Inter:wght@400;500;700&family=Kalam:wght@400;700&family=Montserrat:wght@500;700&family=Outfit:wght@400;600;700&family=Playfair+Display:ital,wght@0,600;1,600&family=Plus+Jakarta+Sans:wght@400;600;700&family=Poppins:wght@400;600&family=Roboto+Flex:wght@400;600;800&family=Space+Grotesk:wght@500;700&family=Syne:wght@600;800&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200'
+  'https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js'
 ];
 
 self.addEventListener('install', (event) => {
