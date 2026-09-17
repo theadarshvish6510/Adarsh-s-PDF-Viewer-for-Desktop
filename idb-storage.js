@@ -23,6 +23,9 @@
     }
 
     _initDatabase() {
+      if (typeof indexedDB === 'undefined') {
+        return Promise.resolve(null);
+      }
       return new Promise((resolve, reject) => {
         const request = indexedDB.open(DB_NAME, DB_VERSION);
 
@@ -242,6 +245,35 @@
       });
     }
 
+    async clearAnnotations() {
+      try {
+        const store = await this._getStore(STORES.ANNOTATIONS, 'readwrite');
+        return new Promise((resolve) => {
+          const req = store.clear();
+          req.onsuccess = () => resolve(true);
+          req.onerror = () => resolve(false);
+        });
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async clearAllDocumentsAndAnnotations() {
+      try {
+        const db = await this.dbReadyPromise;
+        const tx = db.transaction([STORES.DOCUMENTS, STORES.ANNOTATIONS, STORES.PREFERENCES], 'readwrite');
+        tx.objectStore(STORES.DOCUMENTS).clear();
+        tx.objectStore(STORES.ANNOTATIONS).clear();
+        tx.objectStore(STORES.PREFERENCES).delete('last_active_doc_id');
+        return new Promise((resolve) => {
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        });
+      } catch (e) {
+        return false;
+      }
+    }
+
     /* =========================================================================
        3. NTA SIMULATION & POMODORO TIMER HISTORY
        ========================================================================= */
@@ -332,4 +364,5 @@
   }
 
   global.AMPdfStorage = new AMPdfDatabase();
-})(typeof window !== 'undefined' ? window : this);
+  global.AMPdfStorage.computeBufferHash = AMPdfDatabase.computeBufferHash;
+})(typeof window !== 'undefined' ? window : (typeof globalThis !== 'undefined' ? globalThis : this));

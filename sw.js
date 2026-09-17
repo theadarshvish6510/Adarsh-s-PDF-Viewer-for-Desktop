@@ -4,9 +4,9 @@
  */
 
 const CACHE_NAMES = {
-  APP_SHELL: 'pdf-app-shell-v1',
-  RENDERED_PAGES: 'pdf-rendered-pages-v1',
-  OFFLINE_DOCS: 'pdf-offline-docs-v1'
+  APP_SHELL: 'pdf-app-shell-v2',
+  RENDERED_PAGES: 'pdf-rendered-pages-v2',
+  OFFLINE_DOCS: 'pdf-offline-docs-v2'
 };
 
 const STATIC_APP_SHELL_ASSETS = [
@@ -19,10 +19,13 @@ const STATIC_APP_SHELL_ASSETS = [
   './fonts/material-symbols-rounded.woff2',
   './am-loading-video.webm',
   './am-loading-video.mp4',
+  './am-loading-animation.webp',
   './loading-animation.mp4',
   './loading-animation.webm',
   './icon-192.png',
   './icon-512.png',
+  'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js',
+  'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js',
   'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',
   'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
   'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js',

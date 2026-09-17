@@ -20,7 +20,49 @@
     <meta name="theme-color" content="#F500FF">
 
     <!-- Persistent Storage Database Engine -->
-    <script src="./idb-storage.js"></script>
+    <script src="./idb-storage.js?v=2.1"></script>
+    <script>
+      (function() {
+        function patchStorage(storage) {
+          if (!storage) return;
+          if (typeof storage.clearAnnotations !== 'function') {
+            storage.clearAnnotations = async function() {
+              try {
+                const store = await this._getStore('annotationStates', 'readwrite');
+                return new Promise((resolve) => {
+                  const req = store.clear();
+                  req.onsuccess = () => resolve(true);
+                  req.onerror = () => resolve(false);
+                });
+              } catch (e) {
+                return false;
+              }
+            };
+          }
+          if (typeof storage.clearAllDocumentsAndAnnotations !== 'function') {
+            storage.clearAllDocumentsAndAnnotations = async function() {
+              try {
+                const db = await this.dbReadyPromise;
+                const tx = db.transaction(['pdfDocuments', 'annotationStates', 'userPreferences'], 'readwrite');
+                tx.objectStore('pdfDocuments').clear();
+                tx.objectStore('annotationStates').clear();
+                tx.objectStore('userPreferences').delete('last_active_doc_id');
+                return new Promise((resolve) => {
+                  tx.oncomplete = () => resolve(true);
+                  tx.onerror = () => resolve(false);
+                });
+              } catch (e) {
+                return false;
+              }
+            };
+          }
+        }
+        if (window.AMPdfStorage) patchStorage(window.AMPdfStorage);
+        window.addEventListener('DOMContentLoaded', () => {
+          if (window.AMPdfStorage) patchStorage(window.AMPdfStorage);
+        });
+      })();
+    </script>
 
     <!-- PDF.js Core & PDFium WebAssembly HD Dual-Engine Rendering -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
@@ -48,7 +90,7 @@
             font-family: 'Material Symbols Rounded';
             font-style: normal;
             font-weight: 100 700;
-            font-display: block;
+            font-display: swap;
             src: url('./fonts/material-symbols-rounded.woff2') format('woff2');
         }
 
@@ -66,12 +108,14 @@
             white-space: nowrap;
             word-wrap: normal;
             direction: ltr;
-            font-feature-settings: 'liga';
-            -webkit-font-feature-settings: 'liga';
+            font-feature-settings: 'liga' 1;
+            -webkit-font-feature-settings: 'liga' 1;
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
             -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
             user-select: none;
             speak: never;
-            overflow: hidden;
+            overflow: visible;
             vertical-align: middle;
         }
 
@@ -1293,7 +1337,7 @@
            ========================================================================== */
         main#workspace { 
             flex: 1; display: flex; justify-content: center; align-items: flex-start;
-            overflow-y: auto; overflow-x: auto; padding: 110px 20px 100px 20px; 
+            overflow-y: auto; overflow-x: auto; padding: 95px 5px 85px 5px; 
             position: relative; z-index: 10; scroll-behavior: smooth;
             scrollbar-width: none !important;
             -ms-overflow-style: none !important;
@@ -1617,6 +1661,10 @@
             transform: translateX(-50%) translateY(0);
             opacity: 1;
             pointer-events: auto;
+        }
+
+        body.is-fullscreen main#workspace {
+            padding: 30px 5px 30px 5px;
         }
 
         /* ADVANCED VECTOR SHAPES ENGINE & QUESTION BOXES */
@@ -2193,8 +2241,8 @@
         }
         .page-render-skeleton .skeleton-loading-video,
         .page-render-skeleton .skeleton-loading-img {
-            width: 72px;
-            height: 72px;
+            width: 55px;
+            height: 55px;
             border-radius: 8px;
             object-fit: contain;
             display: block;
@@ -2230,10 +2278,10 @@
             background: rgba(255, 252, 255, 0.85);
         }
         .m3-loading-media-container {
-            width: 171px;
-            height: 171px;
-            max-width: 215px;
-            max-height: 215px;
+            width: 138px;
+            height: 138px;
+            max-width: 174px;
+            max-height: 174px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -2243,10 +2291,10 @@
         }
         .m3-loading-img,
         .m3-loading-video {
-            width: 171px;
-            height: 171px;
-            max-width: 215px;
-            max-height: 215px;
+            width: 138px;
+            height: 138px;
+            max-width: 174px;
+            max-height: 174px;
             object-fit: contain;
             display: block;
             pointer-events: none;
@@ -2449,21 +2497,20 @@
             justify-content: center !important;
             text-align: center !important;
             vertical-align: middle !important;
-            color: var(--md-sys-color-on-background) !important;
+            color: var(--md-sys-color-on-surface, var(--md-sys-color-on-background)) !important;
             transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
             -webkit-font-smoothing: antialiased;
             -moz-osx-font-smoothing: grayscale;
             box-sizing: border-box !important;
-            overflow: hidden !important;
             outline: none !important;
             transform: none !important;
             flex-shrink: 0;
         }
         .bottom-nav-icon-btn .material-symbols-rounded {
             font-size: 20px !important;
-            width: 20px !important;
-            height: 20px !important;
-            line-height: 20px !important;
+            width: auto !important;
+            height: auto !important;
+            line-height: 1 !important;
             display: inline-flex !important;
             align-items: center !important;
             justify-content: center !important;
@@ -2472,6 +2519,9 @@
             font-family: 'Material Symbols Rounded' !important;
             font-weight: normal !important;
             font-style: normal !important;
+            font-feature-settings: 'liga' 1 !important;
+            -webkit-font-feature-settings: 'liga' 1 !important;
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20 !important;
             pointer-events: none !important;
         }
         .bottom-nav-icon-btn:hover {
@@ -3811,8 +3861,9 @@
             <div class="pdf-wrapper is-current-active" id="pdfWrapper-1" data-page="1">
                 <canvas class="pdf-canvas" id="pdfCanvas-1"></canvas>
                 <div class="text-layer" id="textLayer-1">
-                    <div style="padding:40px; font-size:17px; color:var(--md-sys-color-on-background);" class="page-linked" data-page="1">
-                        <h3 style="color:var(--md-sys-color-primary); margin-bottom:10px;">Adarsh's PDF Viewer</h3>
+                    <div style="padding:40px; font-size:17px; color:var(--md-sys-color-on-background);" class="page-linked" data-page="1" id="adarshWorkspaceContainer">
+                        <h3 style="color:var(--md-sys-color-primary); margin-bottom:4px;" id="adarshWorkspaceTitle">Adarsh's PDF Viewer</h3>
+                        <div class="pdf-created-date page-linked adarsh-date-stamp-injected" id="pdfWorkspaceDateStamp" style="display:none; font-size:14px; font-weight:600; color:var(--md-sys-color-secondary); margin-top:2px; margin-bottom:12px;"></div>
                     </div>
                 </div>
                 <canvas class="draw-canvas" id="drawCanvas-1"></canvas>
@@ -5352,8 +5403,8 @@
     <!-- M3 Expressive Morphing Loading Screen with Video / WebP Animation -->
     <div class="loading-overlay" id="loadingOverlay">
         <div class="m3-loading-media-container" id="m3LoadingMediaContainer">
-            <img class="m3-loading-img" id="mainLoadingImg" src="./am-loading-animation.webp" alt="Loading" width="171" height="171" onerror="this.style.display='none'; document.getElementById('mainLoadingVideo').style.display='block';">
-            <video class="m3-loading-video" id="mainLoadingVideo" autoplay loop muted playsinline disablepictureinpicture style="display:none;">
+            <img class="m3-loading-img" id="mainLoadingImg" src="./am-loading-animation.webp" alt="Loading" width="138" height="138" onerror="this.style.display='none'; document.getElementById('mainLoadingVideo').style.display='block';">
+            <video class="m3-loading-video" id="mainLoadingVideo" autoplay loop muted playsinline disablepictureinpicture width="138" height="138" style="display:none;">
                 <source src="./am-loading-video.webm" type="video/webm">
                 <source src="./am-loading-video.mp4" type="video/mp4">
             </video>
@@ -5529,23 +5580,52 @@
             }
         };
 
-        const _savedColor = localStorage.getItem('pdf_custom_color');
+        const safeGetStorage = (key, fallback = null) => {
+            try {
+                const val = localStorage.getItem(key);
+                return val !== null ? val : fallback;
+            } catch (e) {
+                return fallback;
+            }
+        };
+        const safeSetStorage = (key, value) => {
+            try {
+                localStorage.setItem(key, value);
+            } catch (e) {}
+        };
+
+        // Extreme Resilience Global Exception Guards
+        window.addEventListener('error', (e) => {
+            if (e && e.message && (e.message.includes('ResizeObserver') || e.message.includes('Script error'))) {
+                return;
+            }
+            console.warn('[Global Guard]', e.message || e);
+        });
+        window.addEventListener('unhandledrejection', (e) => {
+            if (e && e.reason && (e.reason.name === 'RenderingCancelledException' || (e.reason.message && e.reason.message.includes('Rendering cancelled')))) {
+                e.preventDefault();
+                return;
+            }
+            console.warn('[Unhandled Rejection Guard]', e.reason || e);
+        });
+
+        const _savedColor = safeGetStorage('pdf_custom_color');
         const AppState = {
-            mode: localStorage.getItem('pdf_mode') || 'dark',
-            contrast: localStorage.getItem('pdf_contrast') || 'normal',
-            shapeDensity: localStorage.getItem('pdf_shape_density') || 'full',
-            pureDark: localStorage.getItem('pdf_puredark') === 'true',
-            blurMode: localStorage.getItem('pdf_blur_mode') === 'true',
-            hideBottomNav: localStorage.getItem('pdf_hide_bottom_nav') === 'true',
-            showPdfScrollbars: localStorage.getItem('pdf_show_scrollbars') === 'true',
-            headerBtnFill: localStorage.getItem('pdf_header_btn_fill') !== 'false',
-            tabTextColor: localStorage.getItem('pdf_tab_text_color') || '#FFFFFF',
-            themePreset: localStorage.getItem('pdf_theme_preset') || 'system',
+            mode: safeGetStorage('pdf_mode', 'dark'),
+            contrast: safeGetStorage('pdf_contrast', 'normal'),
+            shapeDensity: safeGetStorage('pdf_shape_density', 'full'),
+            pureDark: safeGetStorage('pdf_puredark') === 'true',
+            blurMode: safeGetStorage('pdf_blur_mode') === 'true',
+            hideBottomNav: safeGetStorage('pdf_hide_bottom_nav') === 'true',
+            showPdfScrollbars: safeGetStorage('pdf_show_scrollbars') === 'true',
+            headerBtnFill: safeGetStorage('pdf_header_btn_fill') !== 'false',
+            tabTextColor: safeGetStorage('pdf_tab_text_color', '#FFFFFF'),
+            themePreset: safeGetStorage('pdf_theme_preset', 'system'),
             customColor: (_savedColor && _savedColor !== '#00FF66') ? _savedColor : '#DBB9F9',
-            primaryColor: localStorage.getItem('pdf_primary_color') || '#DBB9F9',
-            secondaryColor: localStorage.getItem('pdf_secondary_color') || '#D1C0DD',
-            tertiaryColor: localStorage.getItem('pdf_tertiary_color') || '#FFB0C9',
-            font: localStorage.getItem('pdf_font') || "'Google Sans Flex', sans-serif"
+            primaryColor: safeGetStorage('pdf_primary_color', '#DBB9F9'),
+            secondaryColor: safeGetStorage('pdf_secondary_color', '#D1C0DD'),
+            tertiaryColor: safeGetStorage('pdf_tertiary_color', '#FFB0C9'),
+            font: safeGetStorage('pdf_font', "'Google Sans Flex', sans-serif")
         };
 
         const toast = document.getElementById('toast');
@@ -5746,22 +5826,22 @@
             const activePresetCard = document.getElementById(`preset-${AppState.themePreset.replace('_', '-')}`);
             if (activePresetCard) activePresetCard.classList.add('active');
 
-            // Save to localStorage
-            localStorage.setItem('pdf_mode', AppState.mode);
-            localStorage.setItem('pdf_contrast', AppState.contrast);
-            localStorage.setItem('pdf_shape_density', AppState.shapeDensity);
-            localStorage.setItem('pdf_puredark', AppState.pureDark);
-            localStorage.setItem('pdf_blur_mode', AppState.blurMode);
-            localStorage.setItem('pdf_hide_bottom_nav', AppState.hideBottomNav);
-            localStorage.setItem('pdf_show_scrollbars', AppState.showPdfScrollbars);
-            localStorage.setItem('pdf_header_btn_fill', AppState.headerBtnFill);
-            localStorage.setItem('pdf_tab_text_color', AppState.tabTextColor);
-            localStorage.setItem('pdf_theme_preset', AppState.themePreset);
-            localStorage.setItem('pdf_custom_color', effectivePrimary);
-            localStorage.setItem('pdf_primary_color', effectivePrimary);
-            localStorage.setItem('pdf_secondary_color', effectiveSecondary);
-            localStorage.setItem('pdf_tertiary_color', effectiveTertiary);
-            localStorage.setItem('pdf_font', AppState.font);
+            // Save to localStorage safely
+            safeSetStorage('pdf_mode', AppState.mode);
+            safeSetStorage('pdf_contrast', AppState.contrast);
+            safeSetStorage('pdf_shape_density', AppState.shapeDensity);
+            safeSetStorage('pdf_puredark', AppState.pureDark);
+            safeSetStorage('pdf_blur_mode', AppState.blurMode);
+            safeSetStorage('pdf_hide_bottom_nav', AppState.hideBottomNav);
+            safeSetStorage('pdf_show_scrollbars', AppState.showPdfScrollbars);
+            safeSetStorage('pdf_header_btn_fill', AppState.headerBtnFill);
+            safeSetStorage('pdf_tab_text_color', AppState.tabTextColor);
+            safeSetStorage('pdf_theme_preset', AppState.themePreset);
+            safeSetStorage('pdf_custom_color', effectivePrimary);
+            safeSetStorage('pdf_primary_color', effectivePrimary);
+            safeSetStorage('pdf_secondary_color', effectiveSecondary);
+            safeSetStorage('pdf_tertiary_color', effectiveTertiary);
+            safeSetStorage('pdf_font', AppState.font);
 
             document.querySelectorAll('#mode-segmented .segmented-btn').forEach(btn => {
                 btn.classList.toggle('active', btn.dataset.mode === AppState.mode);
@@ -6329,6 +6409,9 @@
 
         /* --- 4. ULTRA-FAST PDFIUM WEBASSEMBLY ENGINE & SEAMLESS CONTINUOUS SCROLLING --- */
         const pdfjsLib = window.pdfjsLib;
+        if (pdfjsLib && pdfjsLib.GlobalWorkerOptions && !pdfjsLib.GlobalWorkerOptions.workerSrc) {
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js';
+        }
         
         let pdfDoc = null, pageNum = 1, customScale = null;
         let originalFileName = "Edited_PDF_Studio.pdf"; 
@@ -6469,12 +6552,12 @@
             if (pageLazyObserver) pageLazyObserver.disconnect();
             if (activePageObserver) activePageObserver.disconnect();
 
-            // Calculate auto-fit scale
+            // Calculate auto-fit scale (+15px larger on top/bottom/left/right)
             const firstPage = await pdfDoc.getPage(1);
             const unscaledViewport = firstPage.getViewport({ scale: 1.0 });
             const workspaceEl = document.getElementById('workspace');
-            const availWidth = (workspaceEl.clientWidth || window.innerWidth) - 80;
-            const availHeight = (workspaceEl.clientHeight || window.innerHeight) - 220;
+            const availWidth = (workspaceEl.clientWidth || window.innerWidth) - 10;
+            const availHeight = (workspaceEl.clientHeight || window.innerHeight) - 180;
 
             let autoFitScale = Math.min(availWidth / unscaledViewport.width, availHeight / unscaledViewport.height);
             if (autoFitScale <= 0.2 || isNaN(autoFitScale)) autoFitScale = 1.0;
@@ -6498,8 +6581,8 @@
 
                 wrapper.innerHTML = `
                     <div class="page-render-skeleton" id="skeleton-${i}">
-                        <img class="skeleton-loading-img" src="./am-loading-animation.webp" alt="Rendering Page ${i}" width="68" height="68" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
-                        <video class="skeleton-loading-video" autoplay loop muted playsinline disablepictureinpicture width="68" height="68" style="display:none;">
+                        <img class="skeleton-loading-img" src="./am-loading-animation.webp" alt="Rendering Page ${i}" width="55" height="55" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                        <video class="skeleton-loading-video" autoplay loop muted playsinline disablepictureinpicture width="55" height="55" style="display:none;">
                             <source src="./am-loading-video.webm" type="video/webm">
                             <source src="./am-loading-video.mp4" type="video/mp4">
                         </video>
@@ -6717,6 +6800,11 @@
         async function loadCustomPDF(event) {
             const file = event.target.files[0];
             if (file) {
+                if (typeof window.processAndMountPdfFile === 'function') {
+                    await window.processAndMountPdfFile(file, false);
+                    event.target.value = '';
+                    return;
+                }
                 originalFileName = file.name;
                 document.getElementById('loadingMsg').innerText = "Loading & Rendering PDF...";
                 document.getElementById('loadingOverlay').style.display = 'flex';
@@ -6817,7 +6905,7 @@
                 restoreCanvasStates(num);
             }
 
-            const domAnnotations = wrapper ? wrapper.querySelectorAll('.page-linked, .sticky-note, .callout-widget, .custom-widget, .custom-shape-widget, .neet-box-annotation, .remove-box-annotation, .highlight-area-annotation, .underline-annotation, .strikethrough-annotation, .image-annotation-widget, .latex-render-box, .text-annotation, .text-input-box') : [];
+            const domAnnotations = wrapper ? wrapper.querySelectorAll('.page-linked, .sticky-note, .callout-widget, .custom-widget, .custom-shape-widget, .neet-box-annotation, .remove-box-annotation, .highlight-area-annotation, .underline-annotation, .strikethrough-annotation, .image-annotation-widget, .latex-render-box, .text-annotation, .text-input-box, .adarsh-date-stamp-injected') : [];
             const hasDomAnnotations = domAnnotations && domAnnotations.length > 0;
 
             if (hasDomAnnotations && wrapper && typeof html2canvas !== 'undefined') {
@@ -7184,15 +7272,15 @@
                 const unscaled = page.getViewport({ scale: 1.0 });
                 const workspaceEl = document.getElementById('workspace');
                 
-                // Calculate available width inside workspace on laptop/desktop screen
+                // Calculate available width inside workspace on laptop/desktop screen (+15px on left/right/top/bottom)
                 const workspaceW = workspaceEl ? workspaceEl.clientWidth : window.innerWidth;
-                const availableW = Math.max(200, workspaceW - 40);
+                const availableW = Math.max(200, workspaceW - 10);
                 
                 let targetScale = availableW / (unscaled.width || 595);
                 targetScale = parseFloat(targetScale.toFixed(3));
                 targetScale = Math.max(0.2, Math.min(6.0, targetScale));
                 
-                const slider = document.getElementById('zoomSlider');
+                const slider = document.getElementById('bottomZoomSlider') || document.getElementById('zoomSlider');
                 if (slider) {
                     if (targetScale > parseFloat(slider.max)) slider.max = (Math.ceil(targetScale) + 1).toString();
                     if (targetScale < parseFloat(slider.min)) slider.min = Math.max(0.1, parseFloat((targetScale - 0.1).toFixed(2))).toString();
@@ -7220,13 +7308,13 @@
                 const page = await pdfDoc.getPage(pageNum || 1);
                 const unscaled = page.getViewport({ scale: 1.0 });
                 const workspaceEl = document.getElementById('workspace');
-                const availableH = Math.max(200, (workspaceEl ? workspaceEl.clientHeight : (window.innerHeight - 100)) - 32);
+                const availableH = Math.max(200, (workspaceEl ? workspaceEl.clientHeight : (window.innerHeight - 85)) - 10);
                 
                 let targetScale = availableH / unscaled.height;
                 targetScale = Math.max(0.4, Math.min(3.5, parseFloat(targetScale.toFixed(2))));
                 
                 customScale = targetScale;
-                const slider = document.getElementById('zoomSlider');
+                const slider = document.getElementById('bottomZoomSlider') || document.getElementById('zoomSlider');
                 if (slider) slider.value = customScale;
                 updateZoomPercentDisplay(customScale);
                 saveAllActiveCanvasStates();
@@ -7492,10 +7580,10 @@
             document.addEventListener('pointerup', onEnd); 
         }
 
-        document.getElementById('pomoHeader').addEventListener('pointerdown', (e) => dragContainer(e, document.getElementById('pomodoro')));
-        document.getElementById('calcHeader').addEventListener('pointerdown', (e) => dragContainer(e, document.getElementById('calcWidget')));
-        document.getElementById('roughHeader').addEventListener('pointerdown', (e) => dragContainer(e, document.getElementById('roughPad')));
-        document.getElementById('miniPreviewHeader').addEventListener('pointerdown', (e) => dragContainer(e, document.getElementById('miniPreviewWidget')));
+        document.getElementById('pomoHeader')?.addEventListener('pointerdown', (e) => dragContainer(e, document.getElementById('pomodoro')));
+        document.getElementById('calcHeader')?.addEventListener('pointerdown', (e) => dragContainer(e, document.getElementById('calcWidget')));
+        document.getElementById('roughHeader')?.addEventListener('pointerdown', (e) => dragContainer(e, document.getElementById('roughPad')));
+        document.getElementById('miniPreviewHeader')?.addEventListener('pointerdown', (e) => dragContainer(e, document.getElementById('miniPreviewWidget')));
 
         /* --- 9. ENHANCED MULTI-EDGE RESIZABLE MINI PREVIEW & PAGE INSPECTION ENGINE --- */
         let isMiniPreviewModeActive = false;
@@ -7696,6 +7784,7 @@
                 if (curWrap) curWrap.classList.add('is-current-active');
                 const pi = document.getElementById('pageIndicator');
                 if (pi) pi.innerText = `Page ${pageNum} of ${pdfDoc.numPages}`;
+                if (typeof updatePageIndicators === 'function') updatePageIndicators(pageNum);
                 updateMiniPreviewViewportRect(currentMiniPreviewPage);
                 showToast(`🚀 Workspace Jumped to Page ${currentMiniPreviewPage}`);
             }
@@ -10615,7 +10704,7 @@
         `;
         document.body.appendChild(banner);
 
-        document.getElementById('pwa-refresh-btn').addEventListener('click', () => {
+        document.getElementById('pwa-refresh-btn')?.addEventListener('click', () => {
           worker.postMessage({ action: 'SKIP_WAITING' });
           banner.remove();
         });
@@ -10689,8 +10778,8 @@
         }
       });
 
-      async function processAndMountPdfFile(file) {
-        document.getElementById('loadingMsg').innerText = `Ingesting ${file.name}...`;
+      async function processAndMountPdfFile(file, isRehydration = false) {
+        document.getElementById('loadingMsg').innerText = `Loading ${file.name}...`;
         document.getElementById('loadingOverlay').style.display = 'flex';
 
         try {
@@ -10708,18 +10797,35 @@
           });
 
           pdfDoc = await loadingTask.promise;
+          window.currentLoadedPdfBytes = new Uint8Array(arrayBuffer);
           pageNum = 1;
           currentMiniPreviewPage = 1;
           customScale = null;
           pageCanvasStates = {};
           pageAnnotationsStore = {};
 
-          // Store in IndexedDB
-          await window.AMPdfStorage.storeDocument(currentDocumentChecksum, file.name, arrayBuffer, pdfDoc.numPages);
-          await window.AMPdfStorage.setPreference('last_active_doc_id', currentDocumentChecksum);
+          if (!isRehydration) {
+            // USER REQUIREMENT: "koi bhi annotion ya kuch bhi new pdf me nhi aan chhiye"
+            // When opening a fresh PDF, clear any old annotations so the new PDF starts completely clean
+            if (window.AMPdfStorage && typeof window.AMPdfStorage.clearAnnotations === 'function') {
+              try {
+                await window.AMPdfStorage.clearAnnotations();
+              } catch (e) {
+                console.warn('[Storage: clearAnnotations]', e);
+              }
+            }
+          }
 
-          // Rehydrate any existing historical annotations
-          await rehydrateDocumentState(currentDocumentChecksum);
+          // Store current document in IndexedDB
+          if (window.AMPdfStorage) {
+            await window.AMPdfStorage.storeDocument(currentDocumentChecksum, file.name, arrayBuffer, pdfDoc.numPages);
+            await window.AMPdfStorage.setPreference('last_active_doc_id', currentDocumentChecksum);
+          }
+
+          // Rehydrate annotations ONLY if this is a session reload (isRehydration === true)
+          if (isRehydration) {
+            await rehydrateDocumentState(currentDocumentChecksum);
+          }
 
           // Automatically activate Adjust Width tool immediately to match screen/laptop workspace width
           if (typeof adjustPdfWidth === 'function') {
@@ -10727,6 +10833,12 @@
           } else {
             await initSeamlessDocument();
           }
+
+          await renderSinglePageLazy(1);
+          if (pdfDoc.numPages > 1) {
+            renderSinglePageLazy(2);
+          }
+
           document.getElementById('loadingOverlay').style.display = 'none';
           showToast(`⚡ ${file.name} is opened`);
 
@@ -10736,9 +10848,10 @@
         } catch (err) {
           console.error('[Document Ingestion Error]', err);
           document.getElementById('loadingOverlay').style.display = 'none';
-          alert('Failed to process and mount local PDF document.');
+          alert('Failed to process and mount local PDF document: ' + (err.message || ''));
         }
       }
+      window.processAndMountPdfFile = processAndMountPdfFile;
 
       /* =========================================================================
          4. WORKSPACE HISTORY RE-HYDRATION & PERSISTENCE ENGINE
@@ -10854,19 +10967,41 @@
             return; 
         }
 
-        // Rehydrate last active document
-        try {
-          const lastDocId = await window.AMPdfStorage.getPreference('last_active_doc_id');
-          if (lastDocId) {
-            const docRecord = await window.AMPdfStorage.getDocument(lastDocId);
-            if (docRecord && docRecord.data) {
-              const blob = new Blob([docRecord.data], { type: 'application/pdf' });
-              const file = new File([blob], docRecord.filename, { type: 'application/pdf' });
-              processAndMountPdfFile(file);
+        // Distinguish Page Refresh from PWA Close / Fresh App Launch
+        const isPageRefresh = sessionStorage.getItem('ampdf_session_active') === '1';
+
+        if (isPageRefresh) {
+          // USER REQUIREMENT: "page ko refresh karne par annotion rahe"
+          // In same session reload: rehydrate active document and its annotations
+          try {
+            const lastDocId = await window.AMPdfStorage.getPreference('last_active_doc_id');
+            if (lastDocId) {
+              const docRecord = await window.AMPdfStorage.getDocument(lastDocId);
+              if (docRecord && docRecord.data) {
+                const blob = new Blob([docRecord.data], { type: 'application/pdf' });
+                const file = new File([blob], docRecord.filename, { type: 'application/pdf' });
+                await processAndMountPdfFile(file, true /* isRehydration */);
+              }
             }
+          } catch (e) {
+            console.log('[Workspace Session Rehydration Error]', e);
           }
-        } catch (e) {
-          console.log('[Workspace Cold Start: Clean Session]');
+        } else {
+          // USER REQUIREMENT: "jaise hi mai apne pwa ko close karke open karu to koi bhi pdf open na rhe pahle se aur koi bhi annotion ya kuch bhi new pdf me nhi aan chhiye"
+          // PWA was closed and reopened: start with a completely fresh, clean workspace!
+          sessionStorage.setItem('ampdf_session_active', '1');
+
+          try {
+            if (window.AMPdfStorage && typeof window.AMPdfStorage.clearAllDocumentsAndAnnotations === 'function') {
+              await window.AMPdfStorage.clearAllDocumentsAndAnnotations();
+            }
+          } catch (e) {
+            console.warn('[Workspace Clean Reset Error]', e);
+          }
+          pageCanvasStates = {};
+          pageAnnotationsStore = {};
+          currentDocumentChecksum = 'initial-empty-doc';
+          console.log('[Workspace Fresh Start: PWA opened clean with zero previous PDF or annotations]');
         }
 
         // Connect WakeLock to Timer Actions
@@ -11550,11 +11685,60 @@
           stampText = `Created: ${dateStr}`;
         }
 
-        // Inject date stamp in header & workspace
+        window.currentPickedDateStr = dateStr;
+
+        // 1. Inject date stamp in header logo
         const headerStamp = document.getElementById('pdfCreatedDateStamp');
         if (headerStamp) {
-          headerStamp.innerHTML = `<span class="material-symbols-rounded" style="font-size:11px; vertical-align:middle; margin-right:3px;">event</span>${stampText}`;
+          headerStamp.innerHTML = `<span class="material-symbols-rounded" style="font-size:11px; vertical-align:middle; margin-right:3px;">event</span>${dateStr}`;
           headerStamp.style.display = 'inline-flex';
+        }
+
+        // 2. Ensure ONLY A SINGLE date stamp is displayed & saved under "Adarsh's PDF Viewer"
+        const wsStamp = document.getElementById('pdfWorkspaceDateStamp');
+        if (wsStamp) {
+          // If #pdfWorkspaceDateStamp exists, it is ALREADY placed directly under "Adarsh's PDF Viewer"
+          wsStamp.innerHTML = `<span class="material-symbols-rounded" style="font-size:14px; vertical-align:middle; margin-right:4px;">event</span>${dateStr}`;
+          wsStamp.style.display = 'inline-flex';
+          
+          // Purge any extra duplicate date elements in the document to ensure strictly ONE single date
+          document.querySelectorAll('.adarsh-date-stamp-injected:not(#pdfWorkspaceDateStamp)').forEach(el => el.remove());
+        } else {
+          // If #pdfWorkspaceDateStamp is not present (e.g. on external/uploaded PDF pages),
+          // clean any previous injected date stamps first
+          document.querySelectorAll('.adarsh-date-stamp-injected').forEach(el => el.remove());
+
+          // Search strictly for leaf headings/text nodes that match "Adarsh's PDF Viewer"
+          let injected = false;
+          const allWrappers = document.querySelectorAll('.pdf-wrapper');
+          for (const wrapper of allWrappers) {
+            const headings = Array.from(wrapper.querySelectorAll('h1, h2, h3, h4, h5, p, span')).filter(el => {
+              const txt = (el.textContent || '').trim().toLowerCase();
+              return (txt === "adarsh's pdf viewer" || txt === "adarsh pdf viewer") && el.children.length === 0;
+            });
+
+            if (headings.length > 0) {
+              const titleEl = headings[0];
+              const d = document.createElement('div');
+              d.className = 'adarsh-date-stamp-injected page-linked pdf-created-date';
+              d.style.fontSize = '14px';
+              d.style.fontWeight = '600';
+              d.style.color = 'var(--md-sys-color-secondary, #00639b)';
+              d.style.marginTop = '4px';
+              d.style.marginBottom = '12px';
+              d.style.display = 'inline-flex';
+              d.style.alignItems = 'center';
+              d.innerHTML = `<span class="material-symbols-rounded" style="font-size:14px; vertical-align:middle; margin-right:4px;">event</span>${dateStr}`;
+              titleEl.parentNode.insertBefore(d, titleEl.nextSibling);
+              injected = true;
+              break; // Ensure ONLY 1 single instance across the entire document
+            }
+          }
+        }
+
+        // Persist the page state if helper exists
+        if (typeof saveCanvasStates === 'function' && typeof pageNum !== 'undefined') {
+          saveCanvasStates(pageNum);
         }
 
         // Close popover
