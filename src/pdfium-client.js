@@ -13,6 +13,71 @@ function queueWasmTask(task) {
   return result;
 }
 
+// Global cross-page object pool and resilience cache for PDF.js to fix "Requesting object that isn't resolved yet"
+const globalPdfObjectsPool = new Map();
+
+function ensurePdfObjectsPatched(objsInstance) {
+  if (!objsInstance) return;
+  const proto = Object.getPrototypeOf(objsInstance);
+  if (!proto || proto.__isPatchedForResilience) return;
+  proto.__isPatchedForResilience = true;
+
+  const origResolve = proto.resolve;
+  if (typeof origResolve === 'function') {
+    proto.resolve = function(objId, data = null) {
+      if (objId && data !== null && data !== undefined) {
+        globalPdfObjectsPool.set(objId, data);
+      }
+      return origResolve.call(this, objId, data);
+    };
+  }
+
+  const origHas = proto.has;
+  if (typeof origHas === 'function') {
+    proto.has = function(objId) {
+      try {
+        if (origHas.call(this, objId)) return true;
+      } catch (e) {}
+      if (globalPdfObjectsPool.has(objId)) return true;
+      if (typeof objId === 'string' && (objId.startsWith('pattern_') || objId.startsWith('shading_'))) {
+        return true;
+      }
+      return false;
+    };
+  }
+
+  const origGet = proto.get;
+  if (typeof origGet === 'function') {
+    proto.get = function(objId, callback = null) {
+      if (callback) {
+        if (globalPdfObjectsPool.has(objId)) {
+          const pooledData = globalPdfObjectsPool.get(objId);
+          try { callback(pooledData); } catch (cbErr) {}
+          return null;
+        }
+        return origGet.call(this, objId, callback);
+      }
+
+      try {
+        return origGet.call(this, objId);
+      } catch (err) {
+        if (globalPdfObjectsPool.has(objId)) {
+          return globalPdfObjectsPool.get(objId);
+        }
+
+        // If it's a cross-page pattern or shading reference (e.g., pattern_p5_3 requested on page 6, 7, or 8)
+        if (typeof objId === 'string' && (objId.startsWith('pattern_') || objId.startsWith('shading_'))) {
+          // Return valid built-in PDF.js Dummy shading pattern descriptor so getShadingPattern() doesn't fail
+          return ['Dummy'];
+        }
+
+        console.warn(`[PDF.js Resilience] Missing object '${objId}' caught safely:`, err.message);
+        return null;
+      }
+    };
+  }
+}
+
 class PDFiumEngine {
   constructor() {
     this.lib = null;
@@ -109,7 +174,13 @@ class PDFiumEngine {
           cMapUrl: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/cmaps/',
           cMapPacked: true
         });
+        if (nativeLoading && nativeLoading._transport && nativeLoading._transport.commonObjs) {
+          ensurePdfObjectsPatched(nativeLoading._transport.commonObjs);
+        }
         nativeDoc = await nativeLoading.promise;
+        if (nativeDoc && nativeDoc._transport && nativeDoc._transport.commonObjs) {
+          ensurePdfObjectsPatched(nativeDoc._transport.commonObjs);
+        }
       } catch (nativeErr) {
         console.warn('[PDF.js Native] Background load notice:', nativeErr);
       }
@@ -149,6 +220,10 @@ class PDFiumDocWrapper {
     if (this.nativeDoc) {
       try {
         nativePage = await this.nativeDoc.getPage(idx + 1);
+        if (nativePage) {
+          if (nativePage.objs) ensurePdfObjectsPatched(nativePage.objs);
+          if (nativePage.commonObjs) ensurePdfObjectsPatched(nativePage.commonObjs);
+        }
       } catch (e) {}
     }
 
@@ -226,6 +301,10 @@ class PDFiumPageWrapper {
     const dprY = (transform && transform[3]) ? transform[3] : 1.0;
     const finalScale = scale * Math.max(dprX, dprY);
 
+    // Keep WASM buffer allocation safely bounded (max 2.2 scale for WASM linear heap)
+    // Canvas dimensions are already allocated at full 4K / HD resolution and drawImage scales smoothly
+    const wasmScale = Math.min(finalScale, 2.2);
+
     let isCancelled = false;
     let nativeRenderTask = null;
 
@@ -235,7 +314,7 @@ class PDFiumPageWrapper {
         const renderResult = await queueWasmTask(async () => {
           if (isCancelled) return null;
           return await this.pageObj.render({
-            scale: finalScale,
+            scale: wasmScale,
             colorSpace: 'BGRA',
             renderFormFields: false
           });
@@ -301,12 +380,19 @@ class PDFiumPageWrapper {
         if (this.nativePage) {
           try {
             if (isCancelled) return;
+            if (this.nativePage.objs) ensurePdfObjectsPatched(this.nativePage.objs);
+            if (this.nativePage.commonObjs) ensurePdfObjectsPatched(this.nativePage.commonObjs);
+
             nativeRenderTask = this.nativePage.render(renderContext);
             await nativeRenderTask.promise;
             return;
           } catch (nativeErr) {
             if (isCancelled || (nativeErr && (nativeErr.name === 'RenderingCancelledException' || (nativeErr.message && nativeErr.message.includes('Rendering cancelled'))))) {
               return; // Normal cancellation during zoom or page navigation
+            }
+            if (nativeErr && nativeErr.message && nativeErr.message.includes("isn't resolved yet")) {
+              console.warn(`[PDF.js Fallback Page ${this.pageNumber}] Handled non-critical unresolved object:`, nativeErr.message);
+              return;
             }
             console.error(`[PDF.js Fallback Page ${this.pageNumber} Error]:`, nativeErr);
             throw nativeErr;

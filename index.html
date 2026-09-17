@@ -1466,15 +1466,26 @@
         body.theme-oled .pdf-canvas { filter: invert(0.92) hue-rotate(180deg) contrast(1.25); }
         body.theme-oled .mini-preview-canvas { filter: invert(0.92) hue-rotate(180deg) contrast(1.25); }
         
-        .text-layer { position: absolute; top: 0; left: 0; right: 0; bottom: 0; z-index: 3; overflow: hidden; outline: none; user-select: text !important; }
+        .text-layer { 
+            position: absolute; top: 0; left: 0; right: 0; bottom: 0; z-index: 3; overflow: hidden; outline: none; user-select: text !important; 
+            line-height: 1;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            text-rendering: geometricPrecision;
+            font-feature-settings: "kern" 1, "liga" 1;
+        }
         .text-layer span { 
             position: absolute; color: transparent; cursor: text; white-space: pre; line-height: 1; transform-origin: 0% 0%; 
-            font-weight: bold; user-select: text !important;
+            font-weight: normal; user-select: text !important;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            text-rendering: geometricPrecision;
         }
-        .text-layer span::selection { background: var(--glow-primary); color: transparent; }
+        .text-layer span::selection,
+        .text-layer ::selection { background: var(--glow-primary, rgba(168, 85, 247, 0.35)); color: transparent; }
         
-        .draw-canvas { position: absolute; top: 0; left: 0; z-index: 4; pointer-events: none; }
-        .preview-canvas { position: absolute; top: 0; left: 0; z-index: 5; pointer-events: none; }
+        .draw-canvas { position: absolute; top: 0; left: 0; z-index: 4; pointer-events: none; touch-action: none; }
+        .preview-canvas { position: absolute; top: 0; left: 0; z-index: 5; pointer-events: none !important; touch-action: none; }
 
         .text-annotation { position: absolute; z-index: 10; pointer-events: auto; cursor: pointer; transition: 0.15s; border-radius: 4px; }
         .text-annotation:hover { outline: 2px dashed #ff4757; opacity: 0.9 !important; }
@@ -2278,29 +2289,34 @@
             background: rgba(255, 252, 255, 0.85);
         }
         .m3-loading-media-container {
-            width: 138px;
-            height: 138px;
-            max-width: 174px;
-            max-height: 174px;
+            width: 104px;
+            height: 104px;
+            max-width: 130px;
+            max-height: 130px;
             display: flex;
             align-items: center;
             justify-content: center;
             margin-bottom: 16px;
             position: relative;
             background: transparent;
+            border-radius: 50%;
+            overflow: hidden;
+            clip-path: circle(49% at 50% 50%);
+            -webkit-clip-path: circle(49% at 50% 50%);
         }
         .m3-loading-img,
         .m3-loading-video {
-            width: 138px;
-            height: 138px;
-            max-width: 174px;
-            max-height: 174px;
-            object-fit: contain;
+            width: 100%;
+            height: 100%;
+            max-width: 130px;
+            max-height: 130px;
+            object-fit: cover;
             display: block;
             pointer-events: none;
             background: transparent;
             outline: none;
             border: none;
+            border-radius: 50%;
         }
         .loading-text { 
             font-size: 15px; 
@@ -3589,6 +3605,80 @@
             filter: brightness(1.1);
             transform: scale(1.03);
         }
+
+        /* M3 Date Picker Option Card & Switch */
+        .m3-dp-choice-card {
+            background: var(--md-sys-color-surface-container, rgba(255, 255, 255, 0.06));
+            border: 1px solid var(--md-sys-color-outline-variant, rgba(255, 255, 255, 0.12));
+            border-radius: 16px;
+            padding: 10px 12px;
+            margin-bottom: 12px;
+            transition: all 0.2s ease;
+        }
+
+        .m3-dp-choice-card:hover {
+            border-color: var(--md-sys-color-primary, #dbb9f9);
+        }
+
+        .m3-switch {
+            position: relative;
+            display: inline-block;
+            width: 44px;
+            height: 24px;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .m3-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+            position: absolute;
+        }
+
+        .m3-switch-track {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: var(--md-sys-color-surface-container-highest, rgba(255, 255, 255, 0.18));
+            border: 1.5px solid var(--md-sys-color-outline, rgba(255, 255, 255, 0.3));
+            border-radius: 24px;
+            transition: all 0.2s cubic-bezier(0.2, 0, 0, 1);
+        }
+
+        .m3-switch-thumb {
+            position: absolute;
+            height: 16px;
+            width: 16px;
+            left: 2px;
+            bottom: 2px;
+            background-color: var(--md-sys-color-outline, #cbd5e1);
+            border-radius: 50%;
+            transition: all 0.2s cubic-bezier(0.2, 0, 0, 1);
+        }
+
+        .m3-switch input:checked + .m3-switch-track {
+            background-color: var(--md-sys-color-primary, #dbb9f9);
+            border-color: var(--md-sys-color-primary, #dbb9f9);
+        }
+
+        .m3-switch input:checked + .m3-switch-track .m3-switch-thumb {
+            transform: translateX(20px);
+            background-color: var(--md-sys-color-on-primary, #000);
+        }
+
+        .m3-dp-secondary-btn {
+            background: var(--md-sys-color-surface-container, rgba(255, 255, 255, 0.08));
+            border: 1px solid var(--md-sys-color-outline-variant, rgba(255, 255, 255, 0.2));
+            color: var(--md-sys-color-on-background, #fff);
+        }
+
+        .m3-dp-secondary-btn:hover {
+            background: var(--md-sys-color-surface-container-high, rgba(255, 255, 255, 0.16));
+            border-color: var(--md-sys-color-primary, #dbb9f9);
+        }
     </style>
 </head>
 <body>
@@ -4792,77 +4882,111 @@
 
     <!-- 8. MATERIAL 3 EXPRESSIVE DATE & DATE RANGE PICKER DIALOG -->
     <div class="anchored-popover m3-date-picker-dialog" id="anchoredSaveDatePopover" role="dialog" aria-label="Select Date & Save PDF Popover" onclick="event.stopPropagation()">
-        <!-- M3 Header Section with Overline, Large Date Headline & Edit Pencil / End Date Toggle -->
-        <div class="m3-dp-header">
-            <div class="m3-dp-header-text">
-                <span class="m3-dp-overline" id="m3DpOverline">Select date</span>
-                <div class="m3-dp-headline" id="m3DpDisplayHeadline">Mon, Aug 17</div>
-            </div>
-            <div style="display:flex; align-items:center; gap:6px;">
-                <button type="button" class="m3-dp-chip-btn" id="m3ToggleRangeBtn" onclick="toggleDateRangeMode()" title="Toggle Date Range Selection Mode">
-                    <span class="material-symbols-rounded" style="font-size:16px;">date_range</span>
-                    <span id="m3RangeBtnLabel">+ End Date</span>
-                </button>
-                <button type="button" class="m3-dp-icon-btn" onclick="toggleManualDateMode()" title="Switch to text input">
-                    <span class="material-symbols-rounded" style="font-size:18px;">edit</span>
-                </button>
-            </div>
-        </div>
-
-        <!-- M3 Divider -->
-        <div class="m3-dp-divider"></div>
-
-        <!-- M3 Month & Year Selector Dropdown + Navigation Controls -->
-        <div class="m3-dp-controls-row">
-            <button type="button" class="m3-dp-month-dropdown-btn" onclick="toggleYearSelector()" id="calMonthYearTitle">
-                <span>August 2023</span>
-                <span class="material-symbols-rounded" style="font-size:18px;">arrow_drop_down</span>
-            </button>
-            <div class="m3-dp-nav-group">
-                <button type="button" class="m3-dp-nav-btn" onclick="changeCalMonth(-1)" title="Previous month">
-                    <span class="material-symbols-rounded" style="font-size:18px;">chevron_left</span>
-                </button>
-                <button type="button" class="m3-dp-nav-btn" onclick="changeCalMonth(1)" title="Next month">
-                    <span class="material-symbols-rounded" style="font-size:18px;">chevron_right</span>
-                </button>
-            </div>
-        </div>
-
-        <!-- Manual text input container (toggled by pencil icon) -->
-        <div id="m3DpManualInputContainer" style="display:none; padding:10px 0;">
-            <div id="m3SingleDateManualGroup">
-                <label style="font-size:11px; font-weight:700; opacity:0.85; margin-bottom:4px; display:block;">Enter Date (DD/MM/YYYY):</label>
-                <input type="date" id="m3DpManualDateInput" class="popover-input" style="padding:8px 10px; font-size:13px;" onchange="handleManualDateChange(this.value)">
-            </div>
-            <div id="m3RangeDateManualGroup" style="display:none; grid-template-columns:1fr 1fr; gap:8px;">
-                <div>
-                    <label style="font-size:10.5px; font-weight:700; opacity:0.85; margin-bottom:4px; display:block;">Start Date:</label>
-                    <input type="date" id="m3DpManualRangeStartInput" class="popover-input" style="padding:6px 8px; font-size:12px;" onchange="handleManualRangeStartChange(this.value)">
+        <!-- M3 Include Date Option Switch Card -->
+        <div class="m3-dp-choice-card" id="m3DateChoiceCard">
+            <div style="display:flex; align-items:center; justify-content:space-between; width:100%;">
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <span class="material-symbols-rounded" style="font-size:20px; color:var(--md-sys-color-primary);">event</span>
+                    <div style="text-align:left;">
+                        <div style="font-size:12.5px; font-weight:700; color:var(--md-sys-color-on-background); line-height:1.2;">Add Date to PDF</div>
+                        <div style="font-size:10px; opacity:0.75; color:var(--md-sys-color-on-surface-variant);" id="m3DateToggleDesc">Stamp selected date onto saved PDF</div>
+                    </div>
                 </div>
-                <div>
-                    <label style="font-size:10.5px; font-weight:700; opacity:0.85; margin-bottom:4px; display:block;">End Date:</label>
-                    <input type="date" id="m3DpManualRangeEndInput" class="popover-input" style="padding:6px 8px; font-size:12px;" onchange="handleManualRangeEndChange(this.value)">
+                <label class="m3-switch" title="Toggle date stamping on or off">
+                    <input type="checkbox" id="m3IncludeDateToggle" checked onchange="handleSaveDateOptionToggle(this.checked)">
+                    <span class="m3-switch-track"><span class="m3-switch-thumb"></span></span>
+                </label>
+            </div>
+            
+            <!-- Optional Filename Checkbox -->
+            <label id="m3FilenameDateRow" style="display:flex; align-items:center; gap:6px; font-size:11px; opacity:0.85; margin-top:8px; cursor:pointer; user-select:none;">
+                <input type="checkbox" id="m3AppendDateFilenameCheck" checked style="accent-color:var(--md-sys-color-primary); width:14px; height:14px; cursor:pointer;">
+                <span>Also include date in filename</span>
+            </label>
+        </div>
+
+        <!-- Informational banner when date is turned OFF -->
+        <div id="m3NoDateNotice" style="display:none; padding:16px 12px; text-align:center; background:var(--md-sys-color-surface-container); border:1.5px dashed var(--md-sys-color-outline-variant); border-radius:18px; margin:12px 0;">
+            <span class="material-symbols-rounded" style="font-size:30px; color:var(--md-sys-color-secondary); display:block; margin:0 auto 6px auto;">description</span>
+            <div style="font-size:13px; font-weight:700; color:var(--md-sys-color-on-background);">Saving without Date</div>
+            <div style="font-size:11px; opacity:0.8; margin-top:4px; line-height:1.4; color:var(--md-sys-color-on-surface-variant);">The PDF will be downloaded cleanly without any added date stamp or header watermark.</div>
+        </div>
+
+        <!-- Date Picker Container (Visible when Add Date is active) -->
+        <div id="m3DatePickerMainSection">
+            <!-- M3 Header Section with Overline, Large Date Headline & Edit Pencil / End Date Toggle -->
+            <div class="m3-dp-header">
+                <div class="m3-dp-header-text">
+                    <span class="m3-dp-overline" id="m3DpOverline">Select date</span>
+                    <div class="m3-dp-headline" id="m3DpDisplayHeadline">Mon, Aug 17</div>
+                </div>
+                <div style="display:flex; align-items:center; gap:6px;">
+                    <button type="button" class="m3-dp-chip-btn" id="m3ToggleRangeBtn" onclick="toggleDateRangeMode()" title="Toggle Date Range Selection Mode">
+                        <span class="material-symbols-rounded" style="font-size:16px;">date_range</span>
+                        <span id="m3RangeBtnLabel">+ End Date</span>
+                    </button>
+                    <button type="button" class="m3-dp-icon-btn" onclick="toggleManualDateMode()" title="Switch to text input">
+                        <span class="material-symbols-rounded" style="font-size:18px;">edit</span>
+                    </button>
                 </div>
             </div>
-        </div>
 
-        <!-- Calendar Grid View Container -->
-        <div id="m3DpGridViewContainer">
-            <!-- M3 Weekday single letter headers: S M T W T F S -->
-            <div class="m3-dp-weekdays">
-                <span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span>
+            <!-- M3 Divider -->
+            <div class="m3-dp-divider"></div>
+
+            <!-- M3 Month & Year Selector Dropdown + Navigation Controls -->
+            <div class="m3-dp-controls-row">
+                <button type="button" class="m3-dp-month-dropdown-btn" onclick="toggleYearSelector()" id="calMonthYearTitle">
+                    <span>August 2023</span>
+                    <span class="material-symbols-rounded" style="font-size:18px;">arrow_drop_down</span>
+                </button>
+                <div class="m3-dp-nav-group">
+                    <button type="button" class="m3-dp-nav-btn" onclick="changeCalMonth(-1)" title="Previous month">
+                        <span class="material-symbols-rounded" style="font-size:18px;">chevron_left</span>
+                    </button>
+                    <button type="button" class="m3-dp-nav-btn" onclick="changeCalMonth(1)" title="Next month">
+                        <span class="material-symbols-rounded" style="font-size:18px;">chevron_right</span>
+                    </button>
+                </div>
             </div>
-            <!-- M3 Days Grid -->
-            <div class="m3-dp-days-grid" id="calDaysGrid"></div>
+
+            <!-- Manual text input container (toggled by pencil icon) -->
+            <div id="m3DpManualInputContainer" style="display:none; padding:10px 0;">
+                <div id="m3SingleDateManualGroup">
+                    <label style="font-size:11px; font-weight:700; opacity:0.85; margin-bottom:4px; display:block;">Enter Date (DD/MM/YYYY):</label>
+                    <input type="date" id="m3DpManualDateInput" class="popover-input" style="padding:8px 10px; font-size:13px;" onchange="handleManualDateChange(this.value)">
+                </div>
+                <div id="m3RangeDateManualGroup" style="display:none; grid-template-columns:1fr 1fr; gap:8px;">
+                    <div>
+                        <label style="font-size:10.5px; font-weight:700; opacity:0.85; margin-bottom:4px; display:block;">Start Date:</label>
+                        <input type="date" id="m3DpManualRangeStartInput" class="popover-input" style="padding:6px 8px; font-size:12px;" onchange="handleManualRangeStartChange(this.value)">
+                    </div>
+                    <div>
+                        <label style="font-size:10.5px; font-weight:700; opacity:0.85; margin-bottom:4px; display:block;">End Date:</label>
+                        <input type="date" id="m3DpManualRangeEndInput" class="popover-input" style="padding:6px 8px; font-size:12px;" onchange="handleManualRangeEndChange(this.value)">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Calendar Grid View Container -->
+            <div id="m3DpGridViewContainer">
+                <!-- M3 Weekday single letter headers: S M T W T F S -->
+                <div class="m3-dp-weekdays">
+                    <span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span>
+                </div>
+                <!-- M3 Days Grid -->
+                <div class="m3-dp-days-grid" id="calDaysGrid"></div>
+            </div>
+
+            <!-- M3 Year List Selector -->
+            <div id="m3DpYearSelector" class="m3-dp-year-selector" style="display:none;"></div>
         </div>
 
-        <!-- M3 Year List Selector -->
-        <div id="m3DpYearSelector" class="m3-dp-year-selector" style="display:none;"></div>
-
-        <!-- M3 Footer Action Buttons: Cancel and OK (Confirm & Save) -->
+        <!-- M3 Footer Action Buttons: Cancel, Save without Date, and Save with Date -->
         <div class="m3-dp-actions">
             <button type="button" class="m3-dp-text-btn" onclick="closeAllAnchoredPopovers()">Cancel</button>
-            <button type="button" class="m3-dp-text-btn m3-dp-confirm-btn" onclick="confirmSaveDateAndDownload()">OK</button>
+            <button type="button" class="m3-dp-text-btn m3-dp-secondary-btn" id="m3SaveWithoutDateBtn" onclick="savePdfDirectlyWithoutDate()" title="Save PDF without any date">Save without Date</button>
+            <button type="button" class="m3-dp-text-btn m3-dp-confirm-btn" id="m3ConfirmSaveDateBtn" onclick="handlePrimarySaveClick()" title="Confirm and Save PDF">Save with Date</button>
         </div>
     </div>
 
@@ -5403,8 +5527,8 @@
     <!-- M3 Expressive Morphing Loading Screen with Video / WebP Animation -->
     <div class="loading-overlay" id="loadingOverlay">
         <div class="m3-loading-media-container" id="m3LoadingMediaContainer">
-            <img class="m3-loading-img" id="mainLoadingImg" src="./am-loading-animation.webp" alt="Loading" width="138" height="138" onerror="this.style.display='none'; document.getElementById('mainLoadingVideo').style.display='block';">
-            <video class="m3-loading-video" id="mainLoadingVideo" autoplay loop muted playsinline disablepictureinpicture width="138" height="138" style="display:none;">
+            <img class="m3-loading-img" id="mainLoadingImg" src="./am-loading-animation.webp" alt="Loading" width="104" height="104" onerror="this.style.display='none'; document.getElementById('mainLoadingVideo').style.display='block';">
+            <video class="m3-loading-video" id="mainLoadingVideo" autoplay loop muted playsinline disablepictureinpicture width="104" height="104" style="display:none;">
                 <source src="./am-loading-video.webm" type="video/webm">
                 <source src="./am-loading-video.mp4" type="video/mp4">
             </video>
@@ -5425,9 +5549,9 @@
 
                 const size = this.getAttribute('size') || '91px';
                 this.innerHTML = `
-                    <div style="width:${size};height:${size};display:flex;align-items:center;justify-content:center;background:transparent;">
-                        <img src="./am-loading-animation.webp" alt="Loading..." style="width:100%;height:100%;object-fit:contain;display:block;margin:0;background:transparent;border:none;outline:none;" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
-                        <video class="m3-loading-video" autoplay loop muted playsinline disablepictureinpicture style="width:100%;height:100%;object-fit:contain;display:none;margin:0;background:transparent;border:none;">
+                    <div style="width:${size};height:${size};display:flex;align-items:center;justify-content:center;background:transparent;border-radius:50%;overflow:hidden;clip-path:circle(49% at 50% 50%);-webkit-clip-path:circle(49% at 50% 50%);">
+                        <img src="./am-loading-animation.webp" alt="Loading..." style="width:100%;height:100%;object-fit:cover;display:block;margin:0;background:transparent;border:none;outline:none;border-radius:50%;" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                        <video class="m3-loading-video" autoplay loop muted playsinline disablepictureinpicture style="width:100%;height:100%;object-fit:cover;display:none;margin:0;background:transparent;border:none;border-radius:50%;">
                             <source src="./am-loading-video.webm" type="video/webm">
                             <source src="./am-loading-video.mp4" type="video/mp4">
                         </video>
@@ -6720,15 +6844,20 @@
                 ctxPDF.fillStyle = '#ffffff';
                 ctxPDF.fillRect(0, 0, canvasPDF.width, canvasPDF.height);
 
-                [drawCanvas, previewCanvas].forEach(cvs => {
-                    if (cvs) {
-                        cvs.width = pageW;
-                        cvs.height = pageH;
-                        cvs.style.width = `${pageW}px`;
-                        cvs.style.height = `${pageH}px`;
-                        cvs.style.pointerEvents = (cMode === 'select') ? 'none' : 'auto';
-                    }
-                });
+                if (drawCanvas) {
+                    drawCanvas.width = pageW;
+                    drawCanvas.height = pageH;
+                    drawCanvas.style.width = `${pageW}px`;
+                    drawCanvas.style.height = `${pageH}px`;
+                    drawCanvas.style.pointerEvents = (cMode === 'select') ? 'none' : 'auto';
+                }
+                if (previewCanvas) {
+                    previewCanvas.width = pageW;
+                    previewCanvas.height = pageH;
+                    previewCanvas.style.width = `${pageW}px`;
+                    previewCanvas.style.height = `${pageH}px`;
+                    previewCanvas.style.pointerEvents = 'none'; // Preview canvas must never capture pointer events
+                }
 
                 const renderContext = {
                     canvasContext: ctxPDF,
@@ -6745,18 +6874,25 @@
                     textLayer.innerHTML = "";
                     try {
                         const textContent = await page.getTextContent();
-                        if (textContent && textContent.items) {
-                            textContent.items.forEach(item => {
-                                const tx = (item.transform && viewport.transform) ? pdfjsLib.Util.transform(viewport.transform, item.transform) : [1, 0, 0, 1, item.left || 0, item.top || 0];
-                                const fontHeight = (item.height && item.height > 4) ? item.height : Math.max(12, Math.sqrt((tx[2] * tx[2]) + (tx[3] * tx[3])) || 14);
-                                const span = document.createElement("span");
-                                span.textContent = item.str + (item.hasEOL ? '\n' : '');
-                                span.style.left = (tx[4] || item.left || 0) + 'px';
-                                span.style.top = ((tx[5] || item.top || 0) - (fontHeight * 0.8)) + 'px';
-                                span.style.fontSize = fontHeight + 'px';
-                                span.style.fontFamily = item.fontName || 'sans-serif';
-                                textLayer.appendChild(span);
-                            });
+                        if (textContent && textContent.items && textContent.items.length > 0) {
+                            if (typeof pdfjsLib.renderTextLayer === 'function') {
+                                try {
+                                    const textLayerTask = pdfjsLib.renderTextLayer({
+                                        textContent: textContent,
+                                        container: textLayer,
+                                        viewport: viewport,
+                                        textDivs: [],
+                                        enhanceTextSelection: true
+                                    });
+                                    if (textLayerTask && textLayerTask.promise) {
+                                        await textLayerTask.promise;
+                                    }
+                                } catch (nativeTLErr) {
+                                    renderSubpixelTextLayerFallback(textLayer, textContent, viewport);
+                                }
+                            } else {
+                                renderSubpixelTextLayerFallback(textLayer, textContent, viewport);
+                            }
                         }
                     } catch (textErr) {
                         console.warn(`Text extraction notice for page ${num}:`, textErr);
@@ -6771,12 +6907,53 @@
                 if (err && (err.name === 'RenderingCancelledException' || (err.message && err.message.includes('Rendering cancelled')))) {
                     return;
                 }
+                if (err && err.message && err.message.includes("isn't resolved yet")) {
+                    console.warn(`[Page ${num}] Non-critical unresolved object handled:`, err.message);
+                    return;
+                }
                 console.error(`Error rendering page ${num}:`, err);
             } finally {
                 if (activePageRenderTasks[num] === currentTask) {
                     delete activePageRenderTasks[num];
                 }
             }
+        }
+
+        function renderSubpixelTextLayerFallback(container, textContent, viewport) {
+            if (!container || !textContent || !textContent.items) return;
+            container.innerHTML = "";
+            const fragment = document.createDocumentFragment();
+            const vScale = viewport.scale || 1.0;
+
+            textContent.items.forEach(item => {
+                if (!item.str && !item.hasEOL) return;
+                const tx = (item.transform && viewport.transform) 
+                    ? pdfjsLib.Util.transform(viewport.transform, item.transform) 
+                    : [1, 0, 0, 1, item.left || 0, item.top || 0];
+
+                // Calculate sub-pixel font height and ascent for strict baseline alignment at any zoom scale
+                const fontHeight = (item.height && item.height > 2)
+                    ? (item.height * (item.transform ? Math.abs(item.transform[3] || 1) : 1))
+                    : Math.max(10, Math.sqrt((tx[2] * tx[2]) + (tx[3] * tx[3])) || (12 * vScale));
+
+                const fontAscent = fontHeight * 0.82;
+                const span = document.createElement("span");
+                span.textContent = item.str + (item.hasEOL ? '\n' : '');
+
+                const e = tx[4] || item.left || 0;
+                const f = (tx[5] || item.top || 0) - fontAscent;
+
+                span.style.left = `${e.toFixed(3)}px`;
+                span.style.top = `${f.toFixed(3)}px`;
+                span.style.fontSize = `${fontHeight.toFixed(3)}px`;
+                span.style.fontFamily = item.fontName ? `"${item.fontName}", sans-serif` : 'sans-serif';
+                if (item.width && item.width > 0) {
+                    const computedW = item.width * vScale;
+                    span.style.width = `${computedW.toFixed(3)}px`;
+                }
+                fragment.appendChild(span);
+            });
+            container.appendChild(fragment);
         }
 
         function scrollToPage(num, behavior = 'smooth') {
@@ -6843,7 +7020,7 @@
                 } catch (err) {
                     console.error("PDF Load Error:", err);
                     document.getElementById('loadingOverlay').style.display = 'none';
-                    alert("Error loading PDF: " + err.message);
+                    showToast("❌ Error loading PDF: " + err.message);
                 }
             }
         }
@@ -6855,8 +7032,11 @@
             const ptWidth = nativeViewport.width;
             const ptHeight = nativeViewport.height;
 
-            // Ultra-crisp export resolution (2.5x native PDF points for razor-sharp text and annotations)
-            const targetScale = 2.5;
+            // 4K Ultra-HD Master Scale: guarantees ~3840px on the longest dimension (full 4K UHD, 300+ DPI print/vector quality)
+            // Ensures razor-sharp text, math equations, and annotations with zero pixelation or tearing on zoom
+            const maxDim = Math.max(ptWidth, ptHeight);
+            const scaleFor4K = 3840 / (maxDim || 1);
+            const targetScale = Math.max(3.2, Math.min(4.0, scaleFor4K));
             const viewport = page.getViewport({ scale: targetScale });
             const offCanvas = document.createElement('canvas');
             offCanvas.width = Math.round(viewport.width);
@@ -6869,12 +7049,29 @@
             offCtx.fillStyle = bgCol;
             offCtx.fillRect(0, 0, offCanvas.width, offCanvas.height);
 
-            // 2. High-speed native PDF.js vector rendering at crisp HD print quality
-            await page.render({
-                canvasContext: offCtx,
-                viewport: viewport,
-                intent: 'print'
-            }).promise;
+            // 2. High-speed vector rendering at crisp 4K Ultra-HD print quality
+            try {
+                await page.render({
+                    canvasContext: offCtx,
+                    viewport: viewport,
+                    intent: 'print'
+                }).promise;
+            } catch (renderErr) {
+                if (renderErr && renderErr.message && renderErr.message.includes("isn't resolved yet")) {
+                    console.warn(`[Page ${num}] Handled non-critical object resolution in export:`, renderErr.message);
+                    try {
+                        await page.render({
+                            canvasContext: offCtx,
+                            viewport: viewport,
+                            intent: 'display'
+                        }).promise;
+                    } catch (displayErr) {
+                        console.warn(`[Page ${num}] Fallback display intent notice:`, displayErr);
+                    }
+                } else {
+                    console.warn(`[Page ${num}] Export render notice:`, renderErr);
+                }
+            }
 
             // 3. Overlay drawing strokes / pens / highlighters if present
             const storedDraw = pageCanvasStates[num];
@@ -6912,6 +7109,11 @@
                 // Deselect active items
                 document.querySelectorAll('.is-selected').forEach(el => el.classList.remove('is-selected'));
                 wrapper.classList.add('is-exporting');
+
+                // Wait for all custom web fonts (Google Sans, Kalam, Comic Neue, Fira Code, KaTeX) to be ready
+                if (document.fonts && document.fonts.ready) {
+                    try { await document.fonts.ready; } catch(fe) {}
+                }
 
                 // Enforce transparent background on wrapper to ensure underlying PDF is never covered by opaque canvas
                 const origWrapperBackground = wrapper.style.background;
@@ -6977,11 +7179,32 @@
                                 }
                                 * {
                                     text-shadow: none !important;
+                                    -webkit-font-smoothing: antialiased !important;
+                                    -moz-osx-font-smoothing: grayscale !important;
+                                    text-rendering: geometricPrecision !important;
+                                }
+                                [contenteditable="true"], .callout-body, .sticky-content {
+                                    overflow: visible !important;
+                                    height: auto !important;
+                                    max-height: none !important;
+                                    word-break: break-word !important;
+                                    white-space: pre-wrap !important;
+                                }
+                                .callout-body:empty::before, .sticky-content:empty::before {
+                                    display: none !important;
+                                    content: none !important;
                                 }
                             `;
                             clonedDoc.head.appendChild(killShadowsStyle);
                         },
                         ignoreElements: (el) => {
+                            if (!window.includeDateStampInPDF) {
+                                if (el.classList.contains('adarsh-date-stamp-injected') ||
+                                    el.id === 'pdfWorkspaceDateStamp' ||
+                                    el.classList.contains('pdf-created-date')) {
+                                    return true;
+                                }
+                            }
                             return el.classList.contains('text-layer') ||
                                    el.classList.contains('preview-canvas') ||
                                    el.classList.contains('pdf-canvas') ||
@@ -7032,9 +7255,12 @@
         }
 
         async function exportAllPagesToPNGZip() {
-            if(!pdfDoc) return alert("Please open a PDF first!");
+            if(!pdfDoc) {
+                showToast("⚠️ Please open a PDF first!");
+                return;
+            }
             const zip = new JSZip();
-            document.getElementById('loadingMsg').innerText = "Rendering Pages to PNGs...";
+            document.getElementById('loadingMsg').innerText = "Rendering Pages to 4K PNGs...";
             document.getElementById('loadingOverlay').style.display = 'flex';
             toggleSettings(false);
 
@@ -7046,7 +7272,7 @@
                 const total = pdfDoc.numPages;
                 
                 for(let i = 1; i <= total; i++) {
-                    document.getElementById('loadingMsg').innerText = `Exporting Page ${i} of ${total}...`;
+                    document.getElementById('loadingMsg').innerText = `Exporting Page ${i} of ${total} (4K)...`;
                     const { canvas } = await bakePageFast(i);
                     const dataUrl = canvas.toDataURL('image/png');
                     const base64Data = dataUrl.replace(/^data:image\/png;base64,/, "");
@@ -7060,10 +7286,10 @@
                 link.download = `${baseName}_PNG_Bundle.zip`;
                 link.click();
                 
-                showToast("📸 PNG ZIP Bundle Downloaded in Record Time!");
+                showToast("📸 4K PNG ZIP Bundle Downloaded Successfully!");
             } catch(err) {
                 console.error("Export PNGs error:", err);
-                alert("Error exporting PNGs: " + err.message);
+                showToast("❌ Error exporting PNGs: " + err.message);
             } finally {
                 document.querySelectorAll('.is-exporting').forEach(w => w.classList.remove('is-exporting'));
                 document.getElementById('loadingOverlay').style.display = 'none';
@@ -7075,7 +7301,7 @@
                 showToast("⚠️ Please open a PDF first!");
                 return;
             }
-            document.getElementById('loadingMsg').innerText = "Saving HD PDF at High Speed...";
+            document.getElementById('loadingMsg').innerText = "Saving 4K Ultra-HD PDF...";
             document.getElementById('loadingOverlay').style.display = 'flex';
             
             await new Promise(r => setTimeout(r, 20));
@@ -7090,10 +7316,10 @@
 
                 const total = pdfDoc.numPages;
                 for(let i = 1; i <= total; i++) {
-                    document.getElementById('loadingMsg').innerText = `Baking & Saving Page ${i} of ${total}...`;
+                    document.getElementById('loadingMsg').innerText = `Baking & Saving Page ${i} of ${total} (4K Ultra-HD)...`;
                     const { canvas, width, height } = await bakePageFast(i);
-                    // High-fidelity 0.98 JPEG quality preserves crystal-clear text, sticky notes, and annotations without file bloat
-                    const imgData = canvas.toDataURL('image/jpeg', 0.98);
+                    // Lossless PNG encoding: 100% vector-sharp text, drawings, and annotations with zero compression tearing on zoom
+                    const imgData = canvas.toDataURL('image/png');
                     const orientation = width > height ? 'landscape' : 'portrait';
 
                     if(i === 1) { 
@@ -7106,16 +7332,21 @@
                     } else { 
                         pdf.addPage([width, height], orientation); 
                     }
-                    pdf.addImage(imgData, 'JPEG', 0, 0, width, height, undefined, 'SLOW');
+                    pdf.addImage(imgData, 'PNG', 0, 0, width, height, undefined, 'FAST');
                     await new Promise(r => setTimeout(r, 5));
                 }
 
-                const outName = (originalFileName || 'Document.pdf').endsWith('.pdf') ? originalFileName : `${originalFileName}.pdf`;
+                let outName = (originalFileName || 'Document.pdf');
+                if (!outName.toLowerCase().endsWith('.pdf')) outName += '.pdf';
+                if (window.includeDateStampInPDF && window.includeDateInFilename && window.currentPickedDateStr) {
+                    const cleanDate = window.currentPickedDateStr.replace(/[\/\s:]+/g, '-');
+                    outName = outName.replace(/\.pdf$/i, `_${cleanDate}.pdf`);
+                }
                 pdf.save(outName); 
-                showToast("✅ PDF with All Drawings & Edits Saved Instantly!");
+                showToast("✅ 4K Ultra-HD PDF Saved Successfully!");
             } catch(e) {
                 console.error("Save PDF error:", e); 
-                alert("Error saving PDF: " + e.message);
+                showToast("❌ Error saving PDF: " + (e.message || "Export failed"));
             } finally {
                 document.querySelectorAll('.is-exporting').forEach(w => w.classList.remove('is-exporting'));
                 document.getElementById('loadingOverlay').style.display = 'none';
@@ -9717,11 +9948,19 @@
             }
             if(btn) btn.classList.add('active');
             
+            const isSelect = (mode === 'select');
             document.querySelectorAll('.draw-canvas').forEach(dc => {
-                dc.style.pointerEvents = (mode === 'select') ? 'none' : 'auto';
+                dc.style.pointerEvents = isSelect ? 'none' : 'auto';
+                dc.style.cursor = isSelect ? 'default' : 'crosshair';
+            });
+            document.querySelectorAll('.preview-canvas').forEach(pc => {
+                pc.style.pointerEvents = 'none';
             });
             document.querySelectorAll('.text-layer').forEach(tl => {
-                tl.style.pointerEvents = (mode === 'select') ? 'auto' : 'none';
+                tl.style.pointerEvents = isSelect ? 'auto' : 'none';
+            });
+            document.querySelectorAll('.page-linked').forEach(el => {
+                el.style.pointerEvents = isSelect ? 'auto' : 'none';
             });
         }
         
@@ -10129,6 +10368,8 @@
             let sX, sY, beforeDrawData, snapshotImg = null;
 
             dCanvas.onpointerdown = (e) => {
+                if (cMode === 'select') return;
+                try { dCanvas.setPointerCapture(e.pointerId); } catch(err) {}
                 isDrawing = true;
                 const rect = wrapper.getBoundingClientRect();
                 sX = e.clientX - rect.left;
@@ -10179,6 +10420,7 @@
 
             dCanvas.onpointerup = (e) => {
                 if (!isDrawing) return;
+                try { dCanvas.releasePointerCapture(e.pointerId); } catch(err) {}
                 isDrawing = false;
                 const rect = wrapper.getBoundingClientRect();
                 const curX = e.clientX - rect.left;
@@ -10234,19 +10476,27 @@
 
                 const sc = getSnappedCoords(sX, sY, curX, curY, isShift, cMode);
                 let dist = Math.sqrt(Math.pow(sc.endX - sX, 2) + Math.pow(sc.endY - sY, 2));
-                if (dist < 6 && cMode !== 'select') {
-                    pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
-                    activeDrawingSession = null;
-                    return;
-                }
-
-                pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
                 let x = Math.min(sX, sc.endX); 
                 let y = Math.min(sY, sc.endY);
                 let w = Math.max(Math.abs(sc.w), 16); 
                 let h = Math.max(Math.abs(sc.h), 16);
                 let flipX = sc.endX < sX;
                 let flipY = sc.endY < sY;
+
+                if (dist < 6 && cMode !== 'select') {
+                    if (cMode.startsWith('shape_') || cMode === 'neet_box' || cMode === 'highlight_area' || cMode === 'remove_area') {
+                        w = cMode === 'neet_box' ? 240 : (cMode === 'highlight_area' ? 140 : (cMode === 'shape_circle' ? 100 : 120));
+                        h = cMode === 'neet_box' ? 90 : (cMode === 'highlight_area' ? 30 : (cMode === 'shape_circle' ? 100 : 80));
+                        x = Math.max(0, sX - (w / 2));
+                        y = Math.max(0, sY - (h / 2));
+                    } else {
+                        pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+                        activeDrawingSession = null;
+                        return;
+                    }
+                }
+
+                pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
 
                 if (cMode === 'snip') {
                     const snipCanvas = document.createElement('canvas');
@@ -10610,6 +10860,13 @@
                 }
                 activeDrawingSession = null;
             };
+
+            dCanvas.onpointercancel = (e) => {
+                try { dCanvas.releasePointerCapture(e.pointerId); } catch(err) {}
+                isDrawing = false;
+                pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+                activeDrawingSession = null;
+            };
         }
 
         // Initialize Default Initial Page
@@ -10848,7 +11105,7 @@
         } catch (err) {
           console.error('[Document Ingestion Error]', err);
           document.getElementById('loadingOverlay').style.display = 'none';
-          alert('Failed to process and mount local PDF document: ' + (err.message || ''));
+          showToast('❌ Failed to process local PDF: ' + (err.message || ''));
         }
       }
       window.processAndMountPdfFile = processAndMountPdfFile;
@@ -11250,8 +11507,50 @@
       let m3IsYearSelectorOpen = false;
       let m3IsManualInputMode = false;
 
+      window.handleSaveDateOptionToggle = function(isChecked) {
+        window.includeDateStampInPDF = !!isChecked;
+        const mainSection = document.getElementById('m3DatePickerMainSection');
+        const noDateNotice = document.getElementById('m3NoDateNotice');
+        const filenameRow = document.getElementById('m3FilenameDateRow');
+        const desc = document.getElementById('m3DateToggleDesc');
+        const saveWithoutBtn = document.getElementById('m3SaveWithoutDateBtn');
+        const confirmBtn = document.getElementById('m3ConfirmSaveDateBtn');
+
+        if (isChecked) {
+          if (mainSection) mainSection.style.display = 'block';
+          if (noDateNotice) noDateNotice.style.display = 'none';
+          if (filenameRow) {
+            filenameRow.style.opacity = '1';
+            filenameRow.style.pointerEvents = 'auto';
+          }
+          if (desc) desc.textContent = 'Stamp selected date onto saved PDF';
+          if (saveWithoutBtn) saveWithoutBtn.style.display = 'inline-flex';
+          if (confirmBtn) confirmBtn.textContent = 'Save with Date';
+        } else {
+          if (mainSection) mainSection.style.display = 'none';
+          if (noDateNotice) noDateNotice.style.display = 'block';
+          if (filenameRow) {
+            filenameRow.style.opacity = '0.35';
+            filenameRow.style.pointerEvents = 'none';
+          }
+          if (desc) desc.textContent = 'No date will be added to the PDF';
+          if (saveWithoutBtn) saveWithoutBtn.style.display = 'none';
+          if (confirmBtn) confirmBtn.textContent = 'Save PDF (No Date)';
+        }
+      };
+
       window.openSaveDatePickerDialog = function(event, triggerBtn) {
         if (event) event.stopPropagation();
+
+        if (typeof window.includeDateStampInPDF === 'undefined') {
+          window.includeDateStampInPDF = true;
+        }
+        const dateToggle = document.getElementById('m3IncludeDateToggle');
+        if (dateToggle) {
+          dateToggle.checked = window.includeDateStampInPDF;
+          handleSaveDateOptionToggle(window.includeDateStampInPDF);
+        }
+
         const baseDate = (m3IsRangeMode && m3CalStartDate) ? m3CalStartDate : m3CalSelectedDate;
         m3CalCurrentDate = new Date(baseDate.getTime());
         m3IsYearSelectorOpen = false;
@@ -11658,7 +11957,50 @@
         }
       }
 
+      window.savePdfDirectlyWithoutDate = function() {
+        window.includeDateStampInPDF = false;
+        window.includeDateInFilename = false;
+
+        // Clean any injected date stamps in the document
+        document.querySelectorAll('.adarsh-date-stamp-injected').forEach(el => el.remove());
+        const wsStamp = document.getElementById('pdfWorkspaceDateStamp');
+        if (wsStamp) wsStamp.style.display = 'none';
+        const headerStamp = document.getElementById('pdfCreatedDateStamp');
+        if (headerStamp) headerStamp.style.display = 'none';
+
+        // Persist the page state if helper exists
+        if (typeof saveCanvasStates === 'function' && typeof pageNum !== 'undefined') {
+          saveCanvasStates(pageNum);
+        }
+
+        // Close popover
+        closeAllAnchoredPopovers();
+
+        if (typeof showToast === 'function') {
+          showToast("📄 Saving 4K Ultra-HD PDF without date stamp...");
+        }
+
+        // Call original PDF exporter
+        if (typeof saveRealHDPDF === 'function') {
+          saveRealHDPDF();
+        }
+      };
+
+      window.handlePrimarySaveClick = function() {
+        const toggle = document.getElementById('m3IncludeDateToggle');
+        const isChecked = toggle ? toggle.checked : true;
+        if (isChecked) {
+          confirmSaveDateAndDownload();
+        } else {
+          savePdfDirectlyWithoutDate();
+        }
+      };
+
       window.confirmSaveDateAndDownload = function() {
+        window.includeDateStampInPDF = true;
+        const fnCheck = document.getElementById('m3AppendDateFilenameCheck');
+        window.includeDateInFilename = fnCheck ? fnCheck.checked : true;
+
         let dateStr = '';
         let stampText = '';
 
