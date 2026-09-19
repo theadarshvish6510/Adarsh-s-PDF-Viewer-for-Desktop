@@ -4,13 +4,14 @@
  */
 
 const CACHE_NAMES = {
-  APP_SHELL: 'pdf-app-shell-v2',
-  RENDERED_PAGES: 'pdf-rendered-pages-v2',
-  OFFLINE_DOCS: 'pdf-offline-docs-v2'
+  APP_SHELL: 'pdf-app-shell-v3',
+  RENDERED_PAGES: 'pdf-rendered-pages-v3',
+  OFFLINE_DOCS: 'pdf-offline-docs-v3'
 };
 
 const STATIC_APP_SHELL_ASSETS = [
   './',
+  './index.html',
   './manifest.json',
   './idb-storage.js',
   './material-web.js',
@@ -71,11 +72,26 @@ self.addEventListener('activate', (event) => {
 });
 
 /* =============================================================================
-   RANGE REQUEST SYNTHESIZER FOR CHUNKED PDF STREAMING
+   RANGE REQUEST SYNTHESIZER FOR CHUNKED PDF STREAMING & MEDIA
    ============================================================================= */
 
-async function handleRangeRequest(request, cachedResponse) {
+function inferContentType(url, cachedResponse) {
+  const header = cachedResponse && typeof cachedResponse.headers?.get === 'function' ? cachedResponse.headers.get('Content-Type') : null;
+  if (header && header !== 'text/plain' && header !== 'application/octet-stream') return header;
+  const path = (url ? url.pathname : '').toLowerCase();
+  if (path.endsWith('.webm')) return 'video/webm';
+  if (path.endsWith('.mp4')) return 'video/mp4';
+  if (path.endsWith('.webp')) return 'image/webp';
+  if (path.endsWith('.png')) return 'image/png';
+  if (path.endsWith('.woff2')) return 'font/woff2';
+  if (path.endsWith('.wasm')) return 'application/wasm';
+  if (path.endsWith('.pdf')) return 'application/pdf';
+  return header || 'application/octet-stream';
+}
+
+async function handleRangeRequest(request, cachedResponse, url) {
   const rangeHeader = request.headers.get('range');
+  const contentType = inferContentType(url, cachedResponse);
   if (!rangeHeader) return cachedResponse;
 
   const arrayBuffer = await cachedResponse.arrayBuffer();
@@ -86,7 +102,7 @@ async function handleRangeRequest(request, cachedResponse) {
     return new Response(arrayBuffer, {
       status: 200,
       headers: {
-        'Content-Type': cachedResponse.headers.get('Content-Type') || 'application/pdf',
+        'Content-Type': contentType,
         'Content-Length': totalLength.toString(),
         'Accept-Ranges': 'bytes'
       }
@@ -107,7 +123,7 @@ async function handleRangeRequest(request, cachedResponse) {
   return new Response(slicedBuffer, {
     status: 206,
     headers: {
-      'Content-Type': cachedResponse.headers.get('Content-Type') || 'application/pdf',
+      'Content-Type': contentType,
       'Content-Range': `bytes ${start}-${end}/${totalLength}`,
       'Content-Length': slicedBuffer.byteLength.toString(),
       'Accept-Ranges': 'bytes'
@@ -155,9 +171,9 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       (async () => {
         try {
-          const cached = await caches.match(request, { ignoreSearch: true });
+          const cached = await caches.match(request, { ignoreSearch: true }) || await caches.match(url.pathname);
           if (cached) {
-            return await handleRangeRequest(request, cached);
+            return await handleRangeRequest(request, cached, url);
           }
           const networkRes = await fetch(request);
           return networkRes;

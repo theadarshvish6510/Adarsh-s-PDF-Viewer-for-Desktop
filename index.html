@@ -3723,12 +3723,13 @@
         <div class="toolbar-panel show" id="toolbarPanel" onmouseenter="cancelHide()" onmouseleave="startHide()">
             <!-- 1. HOME TAB (CONSOLIDATED) -->
             <div class="toolbar-group active" id="tb-home">
+                <input type="file" id="pdfUploader" accept="application/pdf" style="display:none" onchange="loadCustomPDF(event)">
+                <input type="file" id="imageUploader" accept="image/*" style="display:none" onchange="insertImageAnnotation(event)">
                 <!-- Group 1: [Import] + [Select] (Connected 2-button group) -->
                 <div class="btn-group group-2">
                     <button class="tool-btn" onclick="document.getElementById('pdfUploader').click()" title="Import PDF Document">
                         <span class="material-symbols-rounded" style="color:var(--md-sys-color-primary);">upload_file</span>
                         <span class="label">Import</span>
-                        <input type="file" id="pdfUploader" accept="application/pdf" style="display:none" onchange="loadCustomPDF(event)" onclick="event.stopPropagation()">
                     </button>
                     <button class="tool-btn active" id="btnSelectMode" onclick="setMode('select', this)" title="Select & Move Annotations">
                         <span class="material-symbols-rounded" style="color:#00cec9;">arrow_selector_tool</span>
@@ -3775,7 +3776,6 @@
                     <button class="tool-btn" onclick="document.getElementById('imageUploader').click()" title="Insert Image onto PDF">
                         <span class="material-symbols-rounded" style="color:#ff6b81;">add_photo_alternate</span>
                         <span class="label">Image</span>
-                        <input type="file" id="imageUploader" accept="image/*" style="display:none" onchange="insertImageAnnotation(event)">
                     </button>
                     <button class="tool-btn" id="btnTextTool" onclick="addCustomText(event, this)" title="Add Custom Text Box">
                         <span class="material-symbols-rounded" style="color:#00e676;">text_fields</span>
@@ -8510,8 +8510,9 @@
 
         /* --- 13. IMAGE ANNOTATION & TABLE MODAL --- */
         function insertImageAnnotation(event) {
-            const file = event.target.files[0];
+            const file = event.target.files && event.target.files[0];
             if (!file) return;
+            event.target.value = '';
             const reader = new FileReader();
             reader.onload = function(e) {
                 const activeWrapper = getActiveWrapper();
