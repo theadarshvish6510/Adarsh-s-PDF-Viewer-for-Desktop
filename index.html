@@ -3728,7 +3728,7 @@
                     <button class="tool-btn" onclick="document.getElementById('pdfUploader').click()" title="Import PDF Document">
                         <span class="material-symbols-rounded" style="color:var(--md-sys-color-primary);">upload_file</span>
                         <span class="label">Import</span>
-                        <input type="file" id="pdfUploader" accept="application/pdf" style="display:none" onchange="loadCustomPDF(event)">
+                        <input type="file" id="pdfUploader" accept="application/pdf" style="display:none" onchange="loadCustomPDF(event)" onclick="event.stopPropagation()">
                     </button>
                     <button class="tool-btn active" id="btnSelectMode" onclick="setMode('select', this)" title="Select & Move Annotations">
                         <span class="material-symbols-rounded" style="color:#00cec9;">arrow_selector_tool</span>
@@ -6975,11 +6975,11 @@
         }
 
         async function loadCustomPDF(event) {
-            const file = event.target.files[0];
+            const file = event.target.files && event.target.files[0];
             if (file) {
+                event.target.value = '';
                 if (typeof window.processAndMountPdfFile === 'function') {
                     await window.processAndMountPdfFile(file, false);
-                    event.target.value = '';
                     return;
                 }
                 originalFileName = file.name;
@@ -6987,6 +6987,27 @@
                 document.getElementById('loadingOverlay').style.display = 'flex';
                 
                 try {
+                    if (activePageRenderTasks) {
+                        Object.keys(activePageRenderTasks).forEach(k => {
+                            try {
+                                if (activePageRenderTasks[k] && typeof activePageRenderTasks[k].cancel === 'function') {
+                                    activePageRenderTasks[k].cancel();
+                                }
+                            } catch(e) {}
+                        });
+                        activePageRenderTasks = {};
+                    }
+                    if (pageLazyObserver) pageLazyObserver.disconnect();
+                    if (activePageObserver) activePageObserver.disconnect();
+                    const container = document.getElementById('pdfContainer');
+                    if (container) container.innerHTML = "";
+                    renderedPagesSet.clear();
+                    pageCanvasStates = {}; 
+                    pageAnnotationsStore = {};
+                    if (pdfDoc && typeof pdfDoc.destroy === 'function') {
+                        try { pdfDoc.destroy(); } catch(e) {}
+                    }
+
                     const arrayBuf = await file.arrayBuffer();
                     const uint8 = new Uint8Array(arrayBuf);
                     window.currentLoadedPdfBytes = uint8;
@@ -7003,8 +7024,6 @@
                     pageNum = 1; 
                     currentMiniPreviewPage = 1;
                     customScale = null;
-                    pageCanvasStates = {}; 
-                    pageAnnotationsStore = {};
                     
                     // Immediately automatically activate Adjust Width to match screen/laptop workspace width
                     await adjustPdfWidth(true);
@@ -7013,6 +7032,12 @@
                     await renderSinglePageLazy(1);
                     if (pdfDoc.numPages > 1) {
                         renderSinglePageLazy(2);
+                    }
+
+                    const workspaceEl = document.getElementById('workspace');
+                    if (workspaceEl) {
+                        workspaceEl.scrollTop = 0;
+                        workspaceEl.scrollLeft = 0;
                     }
 
                     document.getElementById('loadingOverlay').style.display = 'none';
@@ -11040,26 +11065,61 @@
         document.getElementById('loadingOverlay').style.display = 'flex';
 
         try {
+          // Cancel any in-flight rendering tasks from previous document
+          if (activePageRenderTasks) {
+            Object.keys(activePageRenderTasks).forEach(k => {
+              try {
+                if (activePageRenderTasks[k] && typeof activePageRenderTasks[k].cancel === 'function') {
+                  activePageRenderTasks[k].cancel();
+                }
+              } catch (e) {}
+            });
+            activePageRenderTasks = {};
+          }
+
+          // Disconnect observers from old document wrappers
+          if (pageLazyObserver) pageLazyObserver.disconnect();
+          if (activePageObserver) activePageObserver.disconnect();
+
+          // If opening a new document, clear old container DOM and cached states BEFORE processing
+          if (!isRehydration) {
+            const container = document.getElementById('pdfContainer');
+            if (container) container.innerHTML = "";
+            renderedPagesSet.clear();
+            pageCanvasStates = {};
+            pageAnnotationsStore = {};
+
+            if (pdfDoc && typeof pdfDoc.destroy === 'function') {
+              try { pdfDoc.destroy(); } catch (e) {}
+            }
+          }
+
           const arrayBuffer = await file.arrayBuffer();
-          currentDocumentChecksum = await window.AMPdfStorage.constructor.computeBufferHash(arrayBuffer);
+          if (window.AMPdfStorage && typeof window.AMPdfStorage.constructor.computeBufferHash === 'function') {
+            try {
+              currentDocumentChecksum = await window.AMPdfStorage.constructor.computeBufferHash(arrayBuffer);
+            } catch (hashErr) {
+              currentDocumentChecksum = 'doc_' + Date.now();
+            }
+          } else {
+            currentDocumentChecksum = 'doc_' + Date.now();
+          }
 
           originalFileName = file.name;
-          const fileURL = URL.createObjectURL(file);
+          const uint8Array = new Uint8Array(arrayBuffer);
+          window.currentLoadedPdfBytes = uint8Array;
 
           const loadingTask = pdfjsLib.getDocument({
-            url: fileURL,
+            data: uint8Array,
             cMapUrl: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/cmaps/',
             cMapPacked: true,
             enableXfa: true
           });
 
           pdfDoc = await loadingTask.promise;
-          window.currentLoadedPdfBytes = new Uint8Array(arrayBuffer);
           pageNum = 1;
           currentMiniPreviewPage = 1;
           customScale = null;
-          pageCanvasStates = {};
-          pageAnnotationsStore = {};
 
           if (!isRehydration) {
             // USER REQUIREMENT: "koi bhi annotion ya kuch bhi new pdf me nhi aan chhiye"
@@ -11075,8 +11135,12 @@
 
           // Store current document in IndexedDB
           if (window.AMPdfStorage) {
-            await window.AMPdfStorage.storeDocument(currentDocumentChecksum, file.name, arrayBuffer, pdfDoc.numPages);
-            await window.AMPdfStorage.setPreference('last_active_doc_id', currentDocumentChecksum);
+            try {
+              await window.AMPdfStorage.storeDocument(currentDocumentChecksum, file.name, arrayBuffer, pdfDoc.numPages);
+              await window.AMPdfStorage.setPreference('last_active_doc_id', currentDocumentChecksum);
+            } catch (storeErr) {
+              console.warn('[Storage Error: storeDocument]', storeErr);
+            }
           }
 
           // Rehydrate annotations ONLY if this is a session reload (isRehydration === true)
@@ -11094,6 +11158,12 @@
           await renderSinglePageLazy(1);
           if (pdfDoc.numPages > 1) {
             renderSinglePageLazy(2);
+          }
+
+          const workspaceEl = document.getElementById('workspace');
+          if (workspaceEl) {
+            workspaceEl.scrollTop = 0;
+            workspaceEl.scrollLeft = 0;
           }
 
           document.getElementById('loadingOverlay').style.display = 'none';
