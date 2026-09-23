@@ -10,6 +10,11 @@
     
     <!-- PWA Primary Manifest & Meta Security Tokens -->
     <link rel="manifest" href="./manifest.json">
+    <link rel="icon" type="image/x-icon" href="./favicon.ico">
+    <link rel="icon" type="image/webp" href="./AP%20Viewer%20pdf%20icon.webp">
+    <link rel="icon" type="image/png" sizes="32x32" href="./pdf-file-icon-32.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="./pdf-file-icon-192.png">
+    <link rel="apple-touch-icon" href="./pdf-file-icon-192.png">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1465,6 +1470,30 @@
         body.theme-oled .pdf-wrapper { background-color: #121212 !important; box-shadow: 0 8px 30px rgba(255,255,255,0.06) !important; }
         body.theme-oled .pdf-canvas { filter: invert(0.92) hue-rotate(180deg) contrast(1.25); }
         body.theme-oled .mini-preview-canvas { filter: invert(0.92) hue-rotate(180deg) contrast(1.25); }
+
+        /* VIVID HIGH-CONTRAST & ULTRA VIBRANT COLOR BOOST MODE */
+        body.theme-vivid { 
+            background-color: #0b0f19 !important; 
+            --md-sys-color-background: #0b0f19 !important;
+        }
+        body.theme-vivid #workspace { background-color: #0b0f19 !important; }
+        body.theme-vivid .pdf-wrapper { 
+            background-color: #ffffff !important; 
+            box-shadow: 0 12px 48px rgba(0, 0, 0, 0.7), 0 0 25px rgba(245, 0, 255, 0.2) !important; 
+        }
+        body.theme-vivid .pdf-canvas { 
+            filter: contrast(1.45) saturate(1.85) brightness(1.02) !important; 
+            background-color: #ffffff !important; 
+        }
+        body.theme-vivid .mini-preview-canvas-wrap {
+            background-color: #ffffff !important;
+            border-radius: 4px;
+        }
+        body.theme-vivid .mini-preview-canvas { 
+            filter: contrast(1.45) saturate(1.85) brightness(1.02) !important; 
+            background-color: #ffffff !important; 
+        }
+        body.theme-vivid .remove-box-annotation { background-color: #ffffff !important; }
         
         .text-layer { 
             position: absolute; top: 0; left: 0; right: 0; bottom: 0; z-index: 3; overflow: hidden; outline: none; user-select: text !important; 
@@ -1801,6 +1830,7 @@
         body.theme-warm .pdf-wrapper.is-exporting,
         body.theme-sage .pdf-wrapper.is-exporting,
         body.theme-parchment .pdf-wrapper.is-exporting,
+        body.theme-vivid .pdf-wrapper.is-exporting,
         body.theme-oled .pdf-wrapper.is-exporting {
             background: transparent !important;
             background-color: transparent !important;
@@ -3992,7 +4022,7 @@
         <div class="bottom-nav-divider"></div>
 
         <div class="bottom-nav-group">
-            <button class="bottom-nav-icon-btn" id="btnBottomTheme" onclick="cycleThemeMode()" title="Toggle Reading Themes (Default / Eye Care Warm / Parchment / OLED Black)"><span class="material-symbols-rounded">palette</span></button>
+            <button class="bottom-nav-icon-btn" id="btnBottomTheme" onclick="cycleThemeMode()" title="Toggle Reading Themes (Default / Eye Care Warm / Parchment / Vivid High-Contrast / OLED Black)"><span class="material-symbols-rounded">palette</span></button>
             <button class="bottom-nav-icon-btn" onclick="toggleFullscreen()" title="Fullscreen Mode (F12)"><span class="material-symbols-rounded">fullscreen</span></button>
         </div>
     </div>
@@ -4681,6 +4711,21 @@
                     </div>
                     <div style="font-size:11.5px; line-height:1.55; opacity:0.9;">
                         Powered by Google PDFium WebAssembly for crisp sub-pixel rendering. The PWA is fully installable on Android, Windows, macOS, and iOS with persistent offline state caching.
+                    </div>
+                </div>
+
+                <!-- Feature 6: Default PDF Viewer & File Explorer Icon -->
+                <div style="background:var(--md-sys-color-surface-container-high); border:1px solid var(--md-sys-color-outline-variant); border-radius:16px; padding:12px 14px;">
+                    <div style="font-weight:800; font-size:12.5px; color:var(--md-sys-color-primary); margin-bottom:4px; display:flex; align-items:center; gap:6px;">
+                        <span class="material-symbols-rounded" style="font-size:16px;">picture_as_pdf</span>
+                        <span>6. Default PDF Viewer & File Explorer Icon (डिफ़ॉल्ट PDF आइकॉन)</span>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:12px; margin-top:6px;">
+                        <img src="./pdf-file-icon.png" alt="PDF Icon" style="width:40px; height:48px; object-fit:contain; filter:drop-shadow(0 2px 4px rgba(0,0,0,0.3)); flex-shrink:0;">
+                        <div style="font-size:11.5px; line-height:1.55; opacity:0.9;">
+                            जब आप इस PWA को Windows / Android में Install करके Default PDF Viewer बनाते हैं, तो Windows File Explorer में सभी <strong>.pdf फ़ाइलों पर यही आधिकारिक आइकॉन</strong> दिखाई देता है।<br>
+                            <strong>Windows Setup:</strong> किसी भी PDF फ़ाइल पर Right-click करें → <em>Open with</em> → <em>Choose another app</em> → <em>Adarsh's PDF Viewer</em> चुनें और <em>Always</em> पर टिक करें।
+                        </div>
                     </div>
                 </div>
             </div>
@@ -7448,7 +7493,7 @@
         }
 
         function cycleThemeMode() {
-            const themes = ['default', 'warm', 'parchment', 'oled'];
+            const themes = ['default', 'warm', 'parchment', 'vivid', 'oled'];
             let idx = themes.indexOf(currentActiveThemeMode);
             if (idx === -1) idx = 0;
             let nextTheme = themes[(idx + 1) % themes.length];
@@ -7734,7 +7779,7 @@
         let currentActiveThemeMode = 'default';
         function setVisualTheme(mode) {
             currentActiveThemeMode = mode;
-            document.body.classList.remove('theme-warm', 'theme-sage', 'theme-parchment', 'theme-oled');
+            document.body.classList.remove('theme-warm', 'theme-sage', 'theme-parchment', 'theme-oled', 'theme-vivid');
             
             if (mode === 'sage' || mode === 'warm') {
                 document.body.classList.add('theme-warm');
@@ -7742,6 +7787,9 @@
             } else if (mode === 'parchment') {
                 document.body.classList.add('theme-parchment');
                 showToast("📖 Warm Parchment Paper Mode Active");
+            } else if (mode === 'vivid') {
+                document.body.classList.add('theme-vivid');
+                showToast("⚡ Vivid High-Contrast Mode Active (Deep Blacks & Vibrant Colors)");
             } else if (mode === 'oled') {
                 document.body.classList.add('theme-oled');
                 showToast("🌙 OLED Black Mode Active");

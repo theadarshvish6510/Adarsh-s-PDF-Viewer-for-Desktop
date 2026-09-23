@@ -24,25 +24,25 @@
   ],
   "icons": [
     {
-      "src": "./icon-192.png",
+      "src": "./pdf-file-icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./icon-192.png",
+      "src": "./pdf-file-icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "maskable"
     },
     {
-      "src": "./icon-512.png",
+      "src": "./pdf-file-icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./icon-512.png",
+      "src": "./pdf-file-icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
@@ -50,18 +50,6 @@
     {
       "src": "./icon-192.png",
       "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "./icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "maskable"
-    },
-    {
-      "src": "./icon-512.png",
-      "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
@@ -69,7 +57,7 @@
       "src": "./icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "maskable"
+      "purpose": "any"
     }
   ],
   "screenshots": [
@@ -97,14 +85,64 @@
       },
       "icons": [
         {
-          "src": "./icon-192.png",
+          "src": "./pdf-file-icon-16.png",
+          "sizes": "16x16",
+          "type": "image/png"
+        },
+        {
+          "src": "./pdf-file-icon-24.png",
+          "sizes": "24x24",
+          "type": "image/png"
+        },
+        {
+          "src": "./pdf-file-icon-32.png",
+          "sizes": "32x32",
+          "type": "image/png"
+        },
+        {
+          "src": "./pdf-file-icon-48.png",
+          "sizes": "48x48",
+          "type": "image/png"
+        },
+        {
+          "src": "./pdf-file-icon-64.png",
+          "sizes": "64x64",
+          "type": "image/png"
+        },
+        {
+          "src": "./pdf-file-icon-96.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        },
+        {
+          "src": "./pdf-file-icon-128.png",
+          "sizes": "128x128",
+          "type": "image/png"
+        },
+        {
+          "src": "./pdf-file-icon-192.png",
           "sizes": "192x192",
           "type": "image/png"
         },
         {
-          "src": "./icon-512.png",
+          "src": "./pdf-file-icon-256.png",
+          "sizes": "256x256",
+          "type": "image/png"
+        },
+        {
+          "src": "./pdf-file-icon-512.png",
           "sizes": "512x512",
           "type": "image/png"
+        },
+        {
+          "src": "./pdf-file-icon.png",
+          "sizes": "120x148",
+          "type": "image/png"
+        },
+        {
+          "src": "./AP Viewer pdf icon.webp",
+          "sizes": "120x148",
+          "type": "image/webp"
         }
       ]
     },
@@ -116,8 +154,9 @@
       },
       "icons": [
         {
-          "src": "./icon-192.png",
-          "sizes": "192x192"
+          "src": "./pdf-file-icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
         }
       ]
     },
@@ -129,8 +168,9 @@
       },
       "icons": [
         {
-          "src": "./icon-192.png",
-          "sizes": "192x192"
+          "src": "./pdf-file-icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
         }
       ]
     }
@@ -141,28 +181,28 @@
       "short_name": "Import PDF",
       "description": "Launch workstation directly to open a PDF file",
       "url": "./?action=import",
-      "icons": [{ "src": "./icon-192.png", "sizes": "192x192" }]
+      "icons": [{ "src": "./pdf-file-icon-192.png", "sizes": "192x192", "type": "image/png" }]
     },
     {
       "name": "NCERT Warm Mode",
       "short_name": "NCERT View",
       "description": "Open workspace in warm sepia NCERT reading mode",
       "url": "./?theme=warm",
-      "icons": [{ "src": "./icon-192.png", "sizes": "192x192" }]
+      "icons": [{ "src": "./pdf-file-icon-192.png", "sizes": "192x192", "type": "image/png" }]
     },
     {
       "name": "Pixel Timer / NTA Sim",
       "short_name": "NTA Timer",
       "description": "Open workstation directly with NTA simulation timer active",
       "url": "./?tool=timer",
-      "icons": [{ "src": "./icon-192.png", "sizes": "192x192" }]
+      "icons": [{ "src": "./pdf-file-icon-192.png", "sizes": "192x192", "type": "image/png" }]
     },
     {
       "name": "Rough Pad",
       "short_name": "Scratchpad",
       "description": "Open scratchpad for scratch calculation and quick sketching",
       "url": "./?tool=roughpad",
-      "icons": [{ "src": "./icon-192.png", "sizes": "192x192" }]
+      "icons": [{ "src": "./pdf-file-icon-192.png", "sizes": "192x192", "type": "image/png" }]
     }
   ],
   "launch_handler": {

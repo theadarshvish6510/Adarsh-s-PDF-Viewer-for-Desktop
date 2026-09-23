@@ -4,15 +4,29 @@
  */
 
 const CACHE_NAMES = {
-  APP_SHELL: 'pdf-app-shell-v3',
-  RENDERED_PAGES: 'pdf-rendered-pages-v3',
-  OFFLINE_DOCS: 'pdf-offline-docs-v3'
+  APP_SHELL: 'pdf-app-shell-v4',
+  RENDERED_PAGES: 'pdf-rendered-pages-v4',
+  OFFLINE_DOCS: 'pdf-offline-docs-v4'
 };
 
 const STATIC_APP_SHELL_ASSETS = [
   './',
   './index.html',
   './manifest.json',
+  './favicon.ico',
+  './AP Viewer pdf icon.webp',
+  './pdf-file-icon.png',
+  './pdf-file-icon.webp',
+  './pdf-file-icon-16.png',
+  './pdf-file-icon-24.png',
+  './pdf-file-icon-32.png',
+  './pdf-file-icon-48.png',
+  './pdf-file-icon-64.png',
+  './pdf-file-icon-96.png',
+  './pdf-file-icon-128.png',
+  './pdf-file-icon-192.png',
+  './pdf-file-icon-256.png',
+  './pdf-file-icon-512.png',
   './idb-storage.js',
   './material-web.js',
   './pdfium-engine.js',
