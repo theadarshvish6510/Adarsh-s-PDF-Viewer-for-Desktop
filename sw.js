@@ -4,16 +4,30 @@
  */
 
 const CACHE_NAMES = {
-  APP_SHELL: 'pdf-app-shell-v4',
-  RENDERED_PAGES: 'pdf-rendered-pages-v4',
-  OFFLINE_DOCS: 'pdf-offline-docs-v4'
+  APP_SHELL: 'pdf-app-shell-v5',
+  RENDERED_PAGES: 'pdf-rendered-pages-v5',
+  OFFLINE_DOCS: 'pdf-offline-docs-v5'
 };
 
 const STATIC_APP_SHELL_ASSETS = [
   './',
+  '/',
   './index.html',
+  '/index.html',
   './manifest.json',
+  '/manifest.json',
   './favicon.ico',
+  '/favicon.ico',
+  './icon-512.bak.png',
+  '/icon-512.bak.png',
+  './icon-192.bak.png',
+  '/icon-192.bak.png',
+  './apple-touch-icon.png',
+  '/apple-touch-icon.png',
+  './icon-512.png',
+  '/icon-512.png',
+  './icon-192.png',
+  '/icon-192.png',
   './AP Viewer pdf icon.webp',
   './pdf-file-icon.png',
   './pdf-file-icon.webp',
@@ -31,14 +45,13 @@ const STATIC_APP_SHELL_ASSETS = [
   './material-web.js',
   './pdfium-engine.js',
   './pdfium.wasm',
+  './pdf-lib.min.js',
   './fonts/material-symbols-rounded.woff2',
   './am-loading-video.webm',
   './am-loading-video.mp4',
   './am-loading-animation.webp',
   './loading-animation.mp4',
   './loading-animation.webm',
-  './icon-192.png',
-  './icon-512.png',
   'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js',
   'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js',
   'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',

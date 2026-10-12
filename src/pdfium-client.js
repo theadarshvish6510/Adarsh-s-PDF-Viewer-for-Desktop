@@ -1,9 +1,12 @@
 import { PDFiumLibrary } from '@hyzyla/pdfium';
 import { PDFDocument, degrees } from 'pdf-lib';
+import { jsPDF } from 'jspdf';
 
-// Expose PDFium library and PDF-Lib for document manipulation
+// Expose PDFium library, PDF-Lib, and jsPDF for document manipulation
 window.PDFiumLibrary = PDFiumLibrary;
 window.PDFLib = { PDFDocument, degrees };
+window.jsPDF = jsPDF;
+window.jspdf = { jsPDF };
 
 // Global WASM operation serialization queue to prevent memory collisions & re-entrancy issues
 let wasmQueue = Promise.resolve();

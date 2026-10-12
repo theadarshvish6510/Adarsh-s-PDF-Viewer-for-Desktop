@@ -2,9 +2,9 @@
   "name": "Adarsh's PDF Viewer",
   "short_name": "AM PDF Studio",
   "description": "Enterprise-grade Material 3 PDF Studio & Annotation Workstation with real-time vector tools, KaTeX mathematical typesetting, and NTA pace simulation.",
-  "start_url": "./",
-  "scope": "./",
-  "id": "/am-pdf-studio-workstation",
+  "start_url": "/",
+  "scope": "/",
+  "id": "/",
   "display": "standalone",
   "display_override": [
     "window-controls-overlay",
@@ -24,52 +24,76 @@
   ],
   "icons": [
     {
-      "src": "./pdf-file-icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "./pdf-file-icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "maskable"
-    },
-    {
-      "src": "./pdf-file-icon-512.png",
+      "src": "/icon-512.bak.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./pdf-file-icon-512.png",
+      "src": "/icon-512.bak.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
     },
     {
-      "src": "./icon-192.png",
+      "src": "./icon-512.bak.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.bak.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icon-192.bak.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./icon-512.png",
+      "src": "/icon-192.bak.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icon-192.bak.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-192.bak.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icon-512.png",
       "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     }
   ],
   "screenshots": [
     {
-      "src": "./icon-512.png",
+      "src": "/icon-512.bak.png",
       "sizes": "512x512",
       "type": "image/png",
       "form_factor": "wide",
       "label": "AM PDF Studio Main Workspace"
     },
     {
-      "src": "./icon-512.png",
+      "src": "/icon-512.bak.png",
       "sizes": "512x512",
       "type": "image/png",
       "form_factor": "narrow",

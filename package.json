@@ -3,20 +3,32 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
+  "main": "electron/main.cjs",
   "scripts": {
     "dev": "node server.js",
-    "build": "esbuild src/pdfium-client.js --bundle --minify --format=iife --outfile=pdfium-engine.js --platform=browser && esbuild src/material-components.js --bundle --minify --format=esm --outfile=material-web.js --platform=browser && cp -f node_modules/@hyzyla/pdfium/dist/pdfium.wasm ./pdfium.wasm",
+    "build": "esbuild src/pdfium-client.js --bundle --minify --format=iife --outfile=pdfium-engine.js --platform=browser && esbuild src/material-components.js --bundle --minify --format=esm --outfile=material-web.js --platform=browser && cp -f node_modules/@hyzyla/pdfium/dist/pdfium.wasm ./pdfium.wasm && cp -f node_modules/pdf-lib/dist/pdf-lib.min.js ./pdf-lib.min.js",
     "start": "node server.js",
-    "lint": "node --check server.js"
+    "lint": "node --check server.js",
+    "electron:dev": "electron electron/main.cjs",
+    "electron:build": "npm run build && electron-builder --win",
+    "electron:build:portable": "npm run build && electron-builder --win portable",
+    "electron:build:all": "npm run build && electron-builder",
+    "tauri": "tauri",
+    "desktop:dev": "tauri dev",
+    "desktop:build": "tauri build"
   },
   "dependencies": {
     "@hyzyla/pdfium": "^2.1.13",
     "@material/web": "^2.5.0",
     "express": "^4.21.2",
+    "jspdf": "^4.2.1",
     "lit": "^3.3.3",
     "pdf-lib": "^1.17.1"
   },
   "devDependencies": {
+    "@tauri-apps/cli": "^2.12.1",
+    "electron": "^44.7.0",
+    "electron-builder": "^26.15.3",
     "esbuild": "^0.28.2"
   }
 }
