@@ -210,6 +210,8 @@ class PDFiumDocWrapper {
     this.nativeDoc = nativeDoc;
     this.numPages = doc ? doc.getPageCount() : (nativeDoc ? nativeDoc.numPages : 0);
     this.pageCache = new Map();
+    // FIX: Limit page cache to 20 entries to prevent memory crash on heavy PDFs (300+ pages)
+    this._maxCacheSize = 20;
   }
 
   async getPage(pageNumber) {
@@ -245,6 +247,11 @@ class PDFiumDocWrapper {
       return nativePage;
     }
 
+    // FIX: Evict oldest cache entries when cache is full (LRU-style)
+    if (this.pageCache.size >= this._maxCacheSize) {
+      const firstKey = this.pageCache.keys().next().value;
+      this.pageCache.delete(firstKey);
+    }
     this.pageCache.set(idx, wrappedPage);
     return wrappedPage;
   }
@@ -440,24 +447,32 @@ class PDFiumPageWrapper {
       const lines = fullText.split(/\r?\n/);
       const items = [];
       const totalLines = Math.max(1, lines.length);
+      // FIX: PDF coordinate system has y-axis flipped (0 at bottom).
+      // Use originalHeight to distribute lines from top to bottom correctly.
       const lineHeight = this.originalHeight / totalLines;
-      let currentTop = 15;
+      // FIX: Standard font size is approximately lineHeight * 0.72 for readability
+      const fontSize = Math.min(18, Math.max(8, lineHeight * 0.72));
+      const leftMargin = this.originalWidth * 0.05; // 5% margin
 
-      lines.forEach((line) => {
+      lines.forEach((line, idx) => {
         if (line.trim()) {
+          // FIX: In PDF coords y goes bottom-up, so line idx 0 = near bottom of page.
+          // We reverse so text appears top-to-bottom visually.
+          const pdfY = this.originalHeight - (idx + 1) * lineHeight + lineHeight * 0.2;
           items.push({
             str: line,
             dir: 'ltr',
-            width: this.originalWidth * 0.9,
-            height: Math.min(22, Math.max(10, lineHeight * 0.8)),
-            left: 20,
-            top: currentTop,
-            transform: [1, 0, 0, 1, 20, currentTop],
+            width: Math.min(this.originalWidth * 0.9, line.length * fontSize * 0.55),
+            height: fontSize,
+            left: leftMargin,
+            top: pdfY,
+            // FIX: transform[5] (ty) must be in PDF page coordinates (bottom-up y)
+            // The viewport transform will flip and scale it to canvas coordinates
+            transform: [fontSize, 0, 0, fontSize, leftMargin, pdfY],
             fontName: 'sans-serif',
             hasEOL: true
           });
         }
-        currentTop += lineHeight;
       });
 
       return { items };
@@ -492,16 +507,19 @@ window.pdfjsLib = {
     };
   },
   Util: {
+    // FIX: Full 2D affine matrix multiplication [a,b,c,d,e,f]
+    // Original had v1 and v2 hardcoded as 0 — this broke text selection
+    // for rotated, skewed, or multi-column PDF text spans
     transform: (viewportTransform, itemTransform) => {
       const [v0, v1, v2, v3, v4, v5] = viewportTransform || [1, 0, 0, 1, 0, 0];
       const [i0, i1, i2, i3, i4, i5] = itemTransform || [1, 0, 0, 1, 0, 0];
       return [
-        v0 * i0,
-        0,
-        0,
-        v3 * i3,
-        v0 * i4 + v4,
-        v3 * i5 + v5
+        v0 * i0 + v2 * i1,   // a
+        v1 * i0 + v3 * i1,   // b
+        v0 * i2 + v2 * i3,   // c
+        v1 * i2 + v3 * i3,   // d
+        v0 * i4 + v2 * i5 + v4, // e (tx)
+        v1 * i4 + v3 * i5 + v5  // f (ty)
       ];
     }
   }
