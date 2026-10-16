@@ -1543,22 +1543,46 @@
         body.theme-vivid .remove-box-annotation { background-color: #ffffff !important; }
         
         .text-layer { 
-            position: absolute; top: 0; left: 0; right: 0; bottom: 0; z-index: 3; overflow: hidden; outline: none; user-select: text !important; 
+            position: absolute; top: 0; left: 0; right: 0; bottom: 0; z-index: 3;
+            /* FIX: overflow:visible instead of hidden — prevents clipping wide/rotated text spans
+               which was causing text at right edge to be un-selectable */
+            overflow: visible;
+            outline: none;
+            user-select: text !important;
+            -webkit-user-select: text !important;
             line-height: 1;
             -webkit-font-smoothing: antialiased;
             -moz-osx-font-smoothing: grayscale;
             text-rendering: geometricPrecision;
             font-feature-settings: "kern" 1, "liga" 1;
+            /* FIX: Prevent touch from being eaten by scroll on mobile — allow text selection on touch */
+            touch-action: none;
         }
         .text-layer span { 
-            position: absolute; color: transparent; cursor: text; white-space: pre; line-height: 1; transform-origin: 0% 0%; 
-            font-weight: normal; user-select: text !important;
+            position: absolute;
+            /* FIX: color must be transparent so PDF canvas shows through, but ::selection needs opacity */
+            color: transparent;
+            cursor: text;
+            white-space: pre;
+            line-height: 1;
+            /* FIX: transform-origin bottom-left matches PDF.js coordinate system (origin at bottom-left) */
+            transform-origin: 0% 100%;
+            font-weight: normal;
+            user-select: text !important;
+            -webkit-user-select: text !important;
             -webkit-font-smoothing: antialiased;
             -moz-osx-font-smoothing: grayscale;
             text-rendering: geometricPrecision;
+            /* FIX: will-change hints GPU layer creation — prevents jank during scroll on heavy PDFs */
+            will-change: transform;
         }
+        /* FIX: Keep color:transparent on selection so canvas content stays visible under highlight */
         .text-layer span::selection,
-        .text-layer ::selection { background: var(--glow-primary, rgba(168, 85, 247, 0.35)); color: transparent; }
+        .text-layer ::selection {
+            background: var(--glow-primary, rgba(168, 85, 247, 0.40));
+            color: transparent;
+            -webkit-text-fill-color: transparent;
+        }
         
         .draw-canvas { position: absolute; top: 0; left: 0; z-index: 4; pointer-events: none; touch-action: none; }
         .preview-canvas { position: absolute; top: 0; left: 0; z-index: 5; pointer-events: none !important; touch-action: none; }
@@ -7559,7 +7583,14 @@
         // Dynamically compute high-performance retina scale
         function getOptimalRenderScale() {
             const dpr = window.devicePixelRatio || 1;
-            return Math.min(2.0, Math.max(1.2, dpr));
+            // FIX: Cap render scale based on available device memory to prevent GPU OOM crash
+            // on very large PDFs (poster-size pages, high-res scans).
+            // - Low-memory devices (< 4GB): cap at 1.5x
+            // - Normal devices: cap at 2.0x (matches devicePixelRatio for Retina)
+            // - Never go below 1.0 (blurry) or above 2.5 (crash risk)
+            const memGB = navigator.deviceMemory || 4;
+            const maxScale = memGB <= 2 ? 1.5 : memGB <= 4 ? 2.0 : 2.5;
+            return Math.min(maxScale, Math.max(1.0, dpr));
         }
         const HD_OUTPUT_SCALE = (typeof window !== 'undefined' && window.devicePixelRatio) ? window.devicePixelRatio : 1.5;
         
@@ -7706,18 +7737,22 @@
             window.currentRenderedScale = finalScale;
             updateZoomPercentDisplay(finalScale);
 
-            // Construct all page cards with exact aspect ratio
-            for(let i = 1; i <= pdfDoc.numPages; i++) {
-                const pViewport = firstPage.getViewport({ scale: finalScale });
-                const pageW = Math.floor(pViewport.width);
-                const pageH = Math.floor(pViewport.height);
+            // FIX: Use first page viewport as an initial placeholder for all pages.
+            // The real dimensions are updated in renderSinglePageLazy when each page is actually rendered.
+            // This correctly handles PDFs with mixed page sizes (e.g. landscape + portrait in one doc).
+            const firstPageVP = firstPage.getViewport({ scale: finalScale });
+            const defaultW = Math.floor(firstPageVP.width);
+            const defaultH = Math.floor(firstPageVP.height);
 
+            // Use a DocumentFragment for faster batch DOM insertion
+            const frag = document.createDocumentFragment();
+            for(let i = 1; i <= pdfDoc.numPages; i++) {
                 const wrapper = document.createElement('div');
                 wrapper.className = `pdf-wrapper ${i === pageNum ? 'is-current-active' : ''}`;
                 wrapper.id = `pdfWrapper-${i}`;
                 wrapper.dataset.page = i;
-                wrapper.style.width = `${pageW}px`;
-                wrapper.style.height = `${pageH}px`;
+                wrapper.style.width = `${defaultW}px`;
+                wrapper.style.height = `${defaultH}px`;
 
                 wrapper.innerHTML = `
                     <div class="page-render-skeleton" id="skeleton-${i}">
@@ -7730,24 +7765,28 @@
                     <canvas class="preview-canvas" id="previewCanvas-${i}"></canvas>
                 `;
 
-                container.appendChild(wrapper);
+                frag.appendChild(wrapper);
             }
+            container.appendChild(frag);
 
             updatePageIndicators(pageNum);
             updateMiniPreviewSelector();
 
             // 1. Lazy-Rendering Observer (Buffered for smooth scrolling without memory leaks)
+            // FIX: Increased rootMargin from 600px to 1200px so heavy-PDF pages start
+            // rendering 1200px before they enter the viewport — eliminates blank-page flash
+            // when scrolling quickly through a large document.
             pageLazyObserver = new IntersectionObserver((entries) => {
                 entries.forEach(entry => {
                     if (entry.isIntersecting) {
                         const pNum = parseInt(entry.target.dataset.page);
-                        renderSinglePageLazy(pNum);
+                        if (!isNaN(pNum)) renderSinglePageLazy(pNum);
                     }
                 });
             }, {
                 root: workspaceEl,
-                rootMargin: '600px 0px 600px 0px',
-                threshold: 0.01
+                rootMargin: '1200px 0px 1200px 0px',
+                threshold: 0.0   // FIX: 0.0 triggers as soon as any pixel enters the margin zone
             });
 
             // 2. Active Page Tracking Observer & Memory Eviction
@@ -7815,13 +7854,19 @@
         }
 
         function pruneDistantPages(currentNum) {
-            if (!pdfDoc || pdfDoc.numPages <= 5) return;
+            // FIX: Increased minimum page threshold from 5 to 8, and buffer from 3 to 5.
+            // This prevents flicker and crash when scrolling through heavy multi-hundred-page PDFs.
+            // Small buffer caused pages to be evicted and re-rendered in rapid succession.
+            if (!pdfDoc || pdfDoc.numPages <= 8) return;
+            const PRUNE_BUFFER = 5; // Keep 5 pages on each side in memory
             renderedPagesSet.forEach(p => {
-                if (Math.abs(p - currentNum) > 3) {
+                if (Math.abs(p - currentNum) > PRUNE_BUFFER) {
                     const cPDF = document.getElementById(`pdfCanvas-${p}`);
                     const wrap = document.getElementById(`pdfWrapper-${p}`);
                     if (cPDF && wrap) {
                         saveCanvasStates(p);
+                        // FIX: Check if there's an active render task before evicting
+                        if (activePageRenderTasks[p]) return;
                         cPDF.width = 1;
                         cPDF.height = 1;
                         const tLayer = document.getElementById(`textLayer-${p}`);
@@ -7835,8 +7880,12 @@
             });
         }
 
+        // FIX: Track in-progress render promises to prevent duplicate concurrent renders of same page
+        const pageRenderPromises = {};
         async function renderSinglePageLazy(num) {
             if (!pdfDoc || renderedPagesSet.has(num)) return;
+            // FIX: If already rendering this page, return the existing promise (dedup)
+            if (pageRenderPromises[num]) return pageRenderPromises[num];
             if (activePageRenderTasks[num]) {
                 try {
                     if (typeof activePageRenderTasks[num].cancel === 'function') {
@@ -7844,6 +7893,12 @@
                     }
                 } catch (e) {}
             }
+            pageRenderPromises[num] = _doRenderPage(num).finally(() => {
+                delete pageRenderPromises[num];
+            });
+            return pageRenderPromises[num];
+        }
+        async function _doRenderPage(num) {
 
             const wrapper = document.getElementById(`pdfWrapper-${num}`);
             if (!wrapper) return;
@@ -7910,14 +7965,25 @@
                 const sk = document.getElementById(`skeleton-${num}`);
                 if (sk) sk.style.display = 'none';
 
-                // Asynchronously render textLayer so UI displays immediately without locking
+                // FIX: Asynchronously render textLayer with proper sizing and pointer-events
                 setTimeout(async () => {
                     if (!renderedPagesSet.has(num)) return;
                     const tl = document.getElementById(`textLayer-${num}`);
                     if (!tl) return;
                     tl.innerHTML = "";
+
+                    // FIX: Explicitly size the text layer to match the canvas CSS dimensions
+                    // Without this, text spans are positioned relative to wrong dimensions
+                    tl.style.width = `${pageW}px`;
+                    tl.style.height = `${pageH}px`;
+
                     try {
-                        const textContent = await page.getTextContent();
+                        const textContent = await page.getTextContent({
+                            // FIX: includeMarkedContent helps with complex tagged PDFs
+                            includeMarkedContent: false,
+                            disableCombineTextItems: false
+                        });
+                        if (!renderedPagesSet.has(num)) return; // Guard: page may have been pruned
                         if (textContent && textContent.items && textContent.items.length > 0) {
                             if (typeof pdfjsLib.renderTextLayer === 'function') {
                                 try {
@@ -7932,13 +7998,20 @@
                                         await textLayerTask.promise;
                                     }
                                 } catch (nativeTLErr) {
+                                    // FIX: Fall back to our improved subpixel renderer
                                     renderSubpixelTextLayerFallback(tl, textContent, viewport);
                                 }
                             } else {
                                 renderSubpixelTextLayerFallback(tl, textContent, viewport);
                             }
+
+                            // FIX: After rendering, ensure text layer pointer-events match current mode
+                            const isSelectMode = (typeof cMode !== 'undefined' && cMode === 'select');
+                            tl.style.pointerEvents = isSelectMode ? 'auto' : 'none';
                         }
-                    } catch (textErr) {}
+                    } catch (textErr) {
+                        // Silent fail - text layer is non-critical
+                    }
                 }, 20);
             } catch (err) {
                 if (err && (err.name === 'RenderingCancelledException' || (err.message && err.message.includes('Rendering cancelled')))) {
@@ -7964,30 +8037,61 @@
 
             textContent.items.forEach(item => {
                 if (!item.str && !item.hasEOL) return;
-                const tx = (item.transform && viewport.transform) 
-                    ? pdfjsLib.Util.transform(viewport.transform, item.transform) 
-                    : [1, 0, 0, 1, item.left || 0, item.top || 0];
 
-                // Calculate sub-pixel font height and ascent for strict baseline alignment at any zoom scale
-                const fontHeight = (item.height && item.height > 2)
-                    ? (item.height * (item.transform ? Math.abs(item.transform[3] || 1) : 1))
-                    : Math.max(10, Math.sqrt((tx[2] * tx[2]) + (tx[3] * tx[3])) || (12 * vScale));
+                // FIX: Use the corrected full-matrix transform from pdfjsLib.Util.transform
+                const tx = (item.transform && viewport.transform)
+                    ? pdfjsLib.Util.transform(viewport.transform, item.transform)
+                    : [vScale, 0, 0, vScale, (item.left || 0) * vScale, (item.top || 0) * vScale];
 
-                const fontAscent = fontHeight * 0.82;
+                // FIX: Extract correct font size from matrix column vector magnitude
+                // tx = [a, b, c, d, e, f] — font height = magnitude of [b, d] (vertical column)
+                const fontHeight = Math.max(
+                    4,
+                    Math.sqrt(tx[1] * tx[1] + tx[3] * tx[3]) || Math.abs(tx[3]) || 12
+                );
+
+                // FIX: Calculate horizontal scale factor for scaleX so spans cover exact glyph width
+                // This is what makes text selection highlight accurately cover each word
+                const scaleX = (item.width && item.width > 0 && fontHeight > 0)
+                    ? (item.width * vScale) / (item.str.length * fontHeight * 0.55 || 1)
+                    : 1.0;
+
                 const span = document.createElement("span");
                 span.textContent = item.str + (item.hasEOL ? '\n' : '');
 
-                const e = tx[4] || item.left || 0;
-                const f = (tx[5] || item.top || 0) - fontAscent;
+                // FIX: With transform-origin: 0% 100% (bottom-left), the span's bottom-left
+                // corner is at (posX, posY). PDF tx[5] is already the baseline Y in screen coords.
+                // So we place the span so its bottom sits at the baseline: top = tx[5] - fontHeight
+                const posX = tx[4];
+                const posY = tx[5] - fontHeight;  // top of the span = baseline - full height
 
-                span.style.left = `${e.toFixed(3)}px`;
-                span.style.top = `${f.toFixed(3)}px`;
+                span.style.left = `${posX.toFixed(3)}px`;
+                span.style.top = `${posY.toFixed(3)}px`;
                 span.style.fontSize = `${fontHeight.toFixed(3)}px`;
                 span.style.fontFamily = item.fontName ? `"${item.fontName}", sans-serif` : 'sans-serif';
-                if (item.width && item.width > 0) {
-                    const computedW = item.width * vScale;
-                    span.style.width = `${computedW.toFixed(3)}px`;
+
+                // FIX: Build the CSS transform string:
+                // 1) Rotation matrix from angle encoded in tx[0],tx[1]
+                // 2) scaleX to stretch span width to match actual PDF glyph advance width
+                const angle = Math.atan2(tx[1], tx[0]);
+                const transforms = [];
+                if (Math.abs(angle) > 0.001) {
+                    const cos = Math.cos(angle).toFixed(6);
+                    const sin = Math.sin(angle).toFixed(6);
+                    transforms.push(`matrix(${cos},${sin},${-sin},${cos},0,0)`);
                 }
+                if (Math.abs(scaleX - 1.0) > 0.01) {
+                    transforms.push(`scaleX(${scaleX.toFixed(4)})`);
+                }
+                if (transforms.length > 0) {
+                    span.style.transform = transforms.join(' ');
+                }
+
+                // FIX: Set explicit width so selection highlight covers full word width accurately
+                if (item.width && item.width > 0) {
+                    span.style.width = `${(item.width * vScale).toFixed(3)}px`;
+                }
+
                 fragment.appendChild(span);
             });
             container.appendChild(fragment);
@@ -8053,8 +8157,30 @@
                         data: uint8,
                         cMapUrl: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/cmaps/',
                         cMapPacked: true,
-                        enableXfa: true
+                        enableXfa: true,
+                        disableStream: true,         // FIX: data: (ArrayBuffer) mode — streaming is N/A
+                        disableAutoFetch: true,      // FIX: data already loaded, no fetch needed
+                        rangeChunkSize: 131072,      // FIX: 128KB chunks for better throughput
+                        isEvalSupported: false,
+                        useSystemFonts: true,
+                        stopAtErrors: false,
+                        ignoreErrors: true,          // FIX: tolerate minor spec violations
                     });
+                    // FIX: Handle password-protected PDFs
+                    loadingTask.onPassword = function(updatePassword, reason) {
+                        document.getElementById('loadingOverlay').style.display = 'none';
+                        const pwd = window.prompt(
+                            reason === 2
+                                ? '🔐 Wrong password. Try again:'
+                                : '🔐 This PDF needs a password:'
+                        );
+                        if (pwd !== null) {
+                            document.getElementById('loadingOverlay').style.display = 'flex';
+                            updatePassword(pwd);
+                        } else {
+                            showToast('❌ PDF loading cancelled.');
+                        }
+                    };
 
                     const pdfDoc_ = await loadingTask.promise;
                     pdfDoc = pdfDoc_; 
@@ -8461,10 +8587,14 @@
 
         /* --- 6. LIVE ZOOM SCALER & NAVIGATION --- */
         function liveZoomPreview(val) {
+            // FIX: Removed CSS scale(ratio) transform on pdfContainer.
+            // Applying CSS transform:scale to the container shifts text layer bounding rects
+            // relative to viewport, which causes text selection highlights to appear at wrong positions.
+            // Now we just update the zoom display badge while the user drags the slider,
+            // and the actual re-render happens on mouseup/change via updateZoom().
             if(!pdfDoc) return;
             updateZoomPercentDisplay(val);
-            let ratio = parseFloat(val) / window.currentRenderedScale;
-            document.getElementById('pdfContainer').style.transform = `scale(${ratio})`;
+            // No CSS transform — just badge update while scrubbing
         }
 
         function updateZoom(val) {
@@ -8472,7 +8602,7 @@
         }
 
         function updateZoomScaler(val) {
-            document.getElementById('pdfContainer').style.transform = `none`;
+            // FIX: No CSS transform to reset — liveZoomPreview no longer uses it
             customScale = parseFloat(val); 
             updateZoomPercentDisplay(customScale);
             saveAllActiveCanvasStates();
@@ -11112,12 +11242,24 @@
         }
 
         document.addEventListener('mouseup', handleTextSelectionEvent);
-        document.addEventListener('touchend', handleTextSelectionEvent);
+        // FIX: Use 'touchend' with a small delay to allow browser to build the selection range
+        document.addEventListener('touchend', (e) => setTimeout(() => handleTextSelectionEvent(e), 80));
+
+        // FIX: Debounce timer so rapid mouseup events (e.g. double-click) don't fire twice
+        let _selectionDebounceTimer = null;
 
         function handleTextSelectionEvent(e) {
-            if (e && e.target && (e.target.closest('#textSelectToolbar') || e.target.closest('.highlight-toolbar') || e.target.closest('#mainHeader') || e.target.closest('#bottomNav'))) return;
-            
-            setTimeout(() => {
+            if (e && e.target && (
+                e.target.closest('#textSelectToolbar') ||
+                e.target.closest('.highlight-toolbar') ||
+                e.target.closest('#mainHeader') ||
+                e.target.closest('#bottomNav')
+            )) return;
+
+            // FIX: Cancel any pending debounce so we only run once per gesture
+            if (_selectionDebounceTimer) clearTimeout(_selectionDebounceTimer);
+            _selectionDebounceTimer = setTimeout(() => {
+                _selectionDebounceTimer = null;
                 const selection = window.getSelection();
                 const toolbar = document.getElementById('textSelectToolbar');
                 if (!selection || selection.isCollapsed || !selection.toString().trim()) {
@@ -11125,11 +11267,24 @@
                     return;
                 }
 
+                // FIX: Guard against empty rangeCount (can happen on rapid touch events)
+                if (selection.rangeCount === 0) {
+                    if (toolbar) toolbar.style.display = 'none';
+                    return;
+                }
+
                 const range = selection.getRangeAt(0);
                 const text = selection.toString().trim();
+                if (!text) {
+                    if (toolbar) toolbar.style.display = 'none';
+                    return;
+                }
+
                 const container = range.commonAncestorContainer;
                 const textLayer = (container.nodeType === 1 ? container : container.parentElement).closest('.text-layer');
-                const wrapper = textLayer ? textLayer.closest('.pdf-wrapper') : (document.querySelector('.pdf-wrapper.is-current-active') || document.querySelector('.pdf-wrapper'));
+                const wrapper = textLayer
+                    ? textLayer.closest('.pdf-wrapper')
+                    : (document.querySelector('.pdf-wrapper.is-current-active') || document.querySelector('.pdf-wrapper'));
 
                 if (!wrapper) {
                     if (toolbar) toolbar.style.display = 'none';
@@ -11140,13 +11295,16 @@
                 selectedTextContent = text;
                 selectedTargetWrapper = wrapper;
 
-                const rects = range.getClientRects();
-                if (!rects || rects.length === 0) {
+                // FIX: Filter out zero-area rects (common in PDF text layers for space characters)
+                const allRects = Array.from(range.getClientRects()).filter(r => r.width > 0.5 && r.height > 0.5);
+                if (allRects.length === 0) {
                     if (toolbar) toolbar.style.display = 'none';
                     return;
                 }
 
-                selectedClientBoxes = Array.from(rects).map(r => ({
+                // FIX: Store viewport-relative coords (getClientRects returns viewport coords)
+                // These are correct for position:fixed toolbar — no scroll offset needed
+                selectedClientBoxes = allRects.map(r => ({
                     left: r.left,
                     top: r.top,
                     right: r.right,
@@ -11155,17 +11313,34 @@
                     height: r.height
                 }));
 
-                const firstRect = rects[0];
-                const lastRect = rects[rects.length - 1];
-                const top = Math.max(12, firstRect.top - 46);
-                const left = Math.max(12, Math.min(window.innerWidth - 300, (firstRect.left + lastRect.right) / 2 - 140));
+                const firstRect = allRects[0];
+                const lastRect = allRects[allRects.length - 1];
+
+                // FIX: Toolbar is position:fixed — use viewport-relative coords directly
+                // Center toolbar horizontally over the selection, flip below if near top
+                const toolbarH = 44;
+                const toolbarW = 320;
+                const vw = window.innerWidth;
+                const vh = window.innerHeight;
+
+                // Use widest horizontal span of the selection for centering
+                const minLeft = Math.min(...allRects.map(r => r.left));
+                const maxRight = Math.max(...allRects.map(r => r.right));
+                const centerX = (minLeft + maxRight) / 2;
+                const topY = firstRect.top - toolbarH - 8;
+
+                // Flip below selection if it would go off-screen at top, or off bottom
+                const finalTop = topY < 8
+                    ? Math.min(vh - toolbarH - 8, lastRect.bottom + 8)
+                    : topY;
+                const finalLeft = Math.max(8, Math.min(vw - toolbarW - 8, centerX - toolbarW / 2));
 
                 if (toolbar) {
-                    toolbar.style.top = `${top}px`;
-                    toolbar.style.left = `${left}px`;
+                    toolbar.style.top = `${Math.round(finalTop)}px`;
+                    toolbar.style.left = `${Math.round(finalLeft)}px`;
                     toolbar.style.display = 'flex';
                 }
-            }, 60);
+            }, 120); // FIX: 120ms — enough for browser to finalize selection rects on slow/mobile devices
         }
 
         function highlightSelectedText(bgColor, borderColor) {
@@ -11390,12 +11565,45 @@
         }
 
         function copySelectedText() {
-            if (!selectedTextContent) return;
-            navigator.clipboard.writeText(selectedTextContent).then(() => {
-                showToast("📋 Copied to clipboard!");
-            }).catch(() => {
-                showToast("Copied text!");
-            });
+            // FIX: Prefer stored selection; fallback to live selection if stale
+            const rawText = selectedTextContent || (window.getSelection() ? window.getSelection().toString() : '');
+            if (!rawText || !rawText.trim()) { showToast("No text selected."); return; }
+
+            // FIX: Normalize PDF text — collapse multiple spaces/newlines that come from
+            // how PDF.js joins text spans (each span has trailing space, so we get double-spaces)
+            const textToCopy = rawText
+                .replace(/[ \t]+/g, ' ')          // collapse multiple spaces/tabs to one
+                .replace(/\n{3,}/g, '\n\n')        // collapse 3+ newlines to paragraph break
+                .trim();
+
+            const _doCopyFallback = (text) => {
+                try {
+                    const ta = document.createElement('textarea');
+                    ta.value = text;
+                    ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;';
+                    document.body.appendChild(ta);
+                    ta.focus();
+                    ta.select();
+                    const ok = document.execCommand('copy');
+                    document.body.removeChild(ta);
+                    showToast(ok ? "📋 Copied!" : "Could not copy text.");
+                } catch (err) {
+                    showToast("Could not copy text.");
+                }
+            };
+
+            // FIX: Wrap in try-catch so a SecurityError (e.g. in iframe) doesn't crash the app
+            try {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(textToCopy)
+                        .then(() => showToast("📋 Copied to clipboard!"))
+                        .catch(() => _doCopyFallback(textToCopy));
+                } else {
+                    _doCopyFallback(textToCopy);
+                }
+            } catch (e) {
+                _doCopyFallback(textToCopy);
+            }
             const tb = document.getElementById('textSelectToolbar');
             if (tb) tb.style.display = 'none';
         }
@@ -11469,14 +11677,15 @@
         let neetBoxType = '', neetDefColor = '#e84118';
 
         function setMode(mode, btn) {
-            cMode = mode; 
-            document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active')); 
+            cMode = mode;
+            document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
             if (!btn && mode === 'select') {
                 btn = document.getElementById('btnSelectMode');
             }
-            if(btn) btn.classList.add('active');
-            
+            if (btn) btn.classList.add('active');
+
             const isSelect = (mode === 'select');
+
             document.querySelectorAll('.draw-canvas').forEach(dc => {
                 dc.style.pointerEvents = isSelect ? 'none' : 'auto';
                 dc.style.cursor = isSelect ? 'default' : 'crosshair';
@@ -11486,10 +11695,24 @@
             });
             document.querySelectorAll('.text-layer').forEach(tl => {
                 tl.style.pointerEvents = isSelect ? 'auto' : 'none';
+                // FIX: When leaving select mode, explicitly set cursor back to default
+                // so the hand/crosshair tool cursor isn't blocked by text-layer's 'text' cursor
+                tl.style.cursor = isSelect ? 'text' : 'inherit';
             });
             document.querySelectorAll('.page-linked').forEach(el => {
                 el.style.pointerEvents = isSelect ? 'auto' : 'none';
             });
+
+            // FIX: When switching away from select mode, clear any lingering text selection
+            // and hide the floating toolbar so it doesn't stay visible during draw/pen modes
+            if (!isSelect) {
+                try { window.getSelection()?.removeAllRanges(); } catch (e) {}
+                selectedTextContent = '';
+                selectedClientBoxes = [];
+                selectedTextRange = null;
+                const tb = document.getElementById('textSelectToolbar');
+                if (tb) tb.style.display = 'none';
+            }
         }
         
         function setNeetBoxMode(type, btn) { 
@@ -12696,6 +12919,15 @@
             }
           }
 
+          // FIX: Show byte-size in loading message for large files
+          const fileSizeMB = (file.size / (1024 * 1024)).toFixed(1);
+          const loadingMsgEl = document.getElementById('loadingMsg');
+          if (loadingMsgEl) {
+            loadingMsgEl.innerText = file.size > 5 * 1024 * 1024
+              ? `Loading ${file.name} (${fileSizeMB} MB)...`
+              : `Loading ${file.name}...`;
+          }
+
           const arrayBuffer = await file.arrayBuffer();
           if (window.AMPdfStorage && typeof window.AMPdfStorage.constructor.computeBufferHash === 'function') {
             try {
@@ -12711,12 +12943,47 @@
           const uint8Array = new Uint8Array(arrayBuffer);
           window.currentLoadedPdfBytes = uint8Array;
 
+          // FIX: For large PDFs (>10MB), show progress during PDF.js parsing
           const loadingTask = pdfjsLib.getDocument({
             data: uint8Array,
             cMapUrl: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/cmaps/',
             cMapPacked: true,
-            enableXfa: true
+            enableXfa: true,
+            // FIX: Disable streaming when using data: (ArrayBuffer) — streaming only helps URL loads
+            disableStream: true,
+            disableAutoFetch: true,
+            rangeChunkSize: 131072, // FIX: 128KB chunks — better throughput for heavy PDFs
+            isEvalSupported: false,
+            useSystemFonts: true,
+            stopAtErrors: false,  // Don't crash on malformed objects in complex PDFs
+            ignoreErrors: true,   // FIX: tolerate minor spec violations in real-world PDFs
           });
+
+          // FIX: Wire up onProgress so the loading overlay shows meaningful progress for big PDFs
+          if (loadingTask.onProgress !== undefined) {
+            loadingTask.onProgress = function(progressData) {
+              if (progressData && progressData.total && progressData.total > 0 && loadingMsgEl) {
+                const pct = Math.min(100, Math.round((progressData.loaded / progressData.total) * 100));
+                loadingMsgEl.innerText = `Loading ${file.name}... ${pct}%`;
+              }
+            };
+          }
+
+          // FIX: Handle password-protected PDFs gracefully instead of crashing
+          loadingTask.onPassword = function(updatePassword, reason) {
+            document.getElementById('loadingOverlay').style.display = 'none';
+            const pwd = window.prompt(
+              reason === 2
+                ? '🔐 Incorrect password. Enter password for this PDF:'
+                : '🔐 This PDF is password-protected. Enter password:'
+            );
+            if (pwd !== null) {
+              document.getElementById('loadingOverlay').style.display = 'flex';
+              updatePassword(pwd);
+            } else {
+              showToast('❌ PDF loading cancelled (password required).');
+            }
+          };
 
           pdfDoc = await loadingTask.promise;
           pageNum = 1;
