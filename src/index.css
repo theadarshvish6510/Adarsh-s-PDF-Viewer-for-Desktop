@@ -1,0 +1,158 @@
+@import "tailwindcss";
+
+@font-face {
+    font-family: 'Material Symbols Rounded';
+    font-style: normal;
+    font-weight: 100 700;
+    font-display: swap;
+    src: url('/fonts/material-symbols-rounded.woff2') format('woff2');
+}
+
+.material-symbols-rounded {
+    font-family: 'Material Symbols Rounded' !important;
+    font-weight: normal;
+    font-style: normal;
+    font-size: 20px;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    user-select: none;
+    vertical-align: middle;
+}
+
+:root {
+    --md-sys-font-family: 'Google Sans Flex', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --md-sys-shape-corner-small: 8px;
+    --md-sys-shape-corner-medium: 12px;
+    --md-sys-shape-corner-large: 16px;
+    --md-sys-shape-corner-full: 9999px;
+    --border-radius-pill: 9999px;
+
+    /* Theme colors */
+    --md-sys-color-primary: #F500FF;
+    --md-sys-color-primary-container: rgba(245, 0, 255, 0.22);
+    --md-sys-color-on-primary: #FFFFFF;
+    --md-sys-color-secondary: #FF66FF;
+    --md-sys-color-secondary-container: rgba(255, 102, 255, 0.22);
+    --md-sys-color-on-secondary: #FFFFFF;
+    --md-sys-color-tertiary: #FFB0C9;
+    --md-sys-color-tertiary-container: #7A3B52;
+    --md-sys-color-background: #09030B;
+    --md-sys-color-on-background: #F8E6FA;
+    --md-sys-color-surface: rgba(18, 10, 22, 0.94);
+    --md-sys-color-on-surface: #F8E6FA;
+    --md-sys-color-surface-container: rgba(26, 14, 32, 0.94);
+    --md-sys-color-surface-container-high: rgba(38, 20, 46, 0.96);
+    --md-sys-color-outline: rgba(245, 0, 255, 0.35);
+    --md-sys-color-outline-variant: rgba(255, 255, 255, 0.12);
+    --glass-border-glow: rgba(245, 0, 255, 0.35);
+    --m3-blur-intensity: 24px;
+}
+
+[data-mode="light"] {
+    --md-sys-color-background: #FDF7FD;
+    --md-sys-color-on-background: #1E1A1E;
+    --md-sys-color-surface: rgba(255, 255, 255, 0.94);
+    --md-sys-color-on-surface: #1E1A1E;
+    --md-sys-color-surface-container: rgba(245, 240, 246, 0.95);
+    --md-sys-color-surface-container-high: rgba(235, 230, 238, 0.98);
+    --md-sys-color-outline-variant: rgba(0, 0, 0, 0.10);
+    --glass-border-glow: rgba(245, 0, 255, 0.20);
+}
+
+[data-puredark="true"] {
+    --md-sys-color-background: #000000 !important;
+    --md-sys-color-surface: rgba(8, 8, 8, 0.96) !important;
+    --md-sys-color-surface-container: rgba(14, 14, 14, 0.96) !important;
+    --md-sys-color-surface-container-high: rgba(22, 22, 22, 0.98) !important;
+    --md-sys-color-outline-variant: rgba(255, 255, 255, 0.14) !important;
+}
+
+/* Eye-care paper themes */
+.theme-warm {
+    --paper-bg: #FAF4E8;
+    --paper-filter: sepia(0.25) contrast(0.96) brightness(0.98);
+}
+.theme-parchment {
+    --paper-bg: #F4ECD8;
+    --paper-filter: sepia(0.35) brightness(0.95);
+}
+.theme-sage {
+    --paper-bg: #EAEFE9;
+    --paper-filter: hue-rotate(60deg) sepia(0.12);
+}
+.theme-vivid {
+    --paper-bg: #141416;
+    --paper-filter: invert(0.9) hue-rotate(180deg) contrast(1.1);
+}
+.theme-oled {
+    --paper-bg: #000000;
+    --paper-filter: invert(1) hue-rotate(180deg) brightness(0.95) contrast(1.15);
+}
+
+/* Custom Scrollbars */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: var(--md-sys-color-primary);
+}
+
+/* Ambient subtle background glow */
+.ambient-mesh {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background: radial-gradient(circle at 15% 15%, rgba(245, 0, 255, 0.08), transparent 45%),
+                radial-gradient(circle at 85% 85%, rgba(0, 230, 118, 0.05), transparent 45%);
+}
+
+/* Text Layer Selection Fixes */
+.pdf-text-layer {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    overflow: hidden;
+    opacity: 0.25;
+    line-height: 1.0;
+    user-select: text;
+}
+.pdf-text-layer span {
+    color: transparent;
+    position: absolute;
+    white-space: pre;
+    cursor: text;
+    transform-origin: 0% 0%;
+}
+.pdf-text-layer ::selection {
+    background: rgba(245, 0, 255, 0.45);
+    color: transparent;
+}
+
+/* Floating animation */
+@keyframes fadeInScale {
+    from {
+        opacity: 0;
+        transform: scale(0.96) translateY(-4px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+.animate-popover {
+    animation: fadeInScale 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}

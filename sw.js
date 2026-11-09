@@ -18,19 +18,13 @@ const STATIC_APP_SHELL_ASSETS = [
   '/manifest.json',
   './favicon.ico',
   '/favicon.ico',
-  './icon-512.bak.png',
-  '/icon-512.bak.png',
-  './icon-192.bak.png',
-  '/icon-192.bak.png',
   './apple-touch-icon.png',
   '/apple-touch-icon.png',
   './icon-512.png',
   '/icon-512.png',
   './icon-192.png',
   '/icon-192.png',
-  './AP Viewer pdf icon.webp',
   './pdf-file-icon.png',
-  './pdf-file-icon.webp',
   './pdf-file-icon-16.png',
   './pdf-file-icon-24.png',
   './pdf-file-icon-32.png',
@@ -50,8 +44,6 @@ const STATIC_APP_SHELL_ASSETS = [
   './am-loading-video.webm',
   './am-loading-video.mp4',
   './am-loading-animation.webp',
-  './loading-animation.mp4',
-  './loading-animation.webm',
   'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js',
   'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js',
   'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',
@@ -186,7 +178,17 @@ async function safelyCache(cacheName, request, response) {
 
 self.addEventListener('fetch', (event) => {
   const request = event.request;
-  const url = new URL(request.url);
+  let url;
+  try {
+    url = new URL(request.url);
+  } catch (e) {
+    return;
+  }
+
+  // STRICT RULE: Never intercept file://, app://, chrome://, or any non-HTTP local protocols
+  if (!url.protocol.startsWith('http')) {
+    return;
+  }
 
   // Ignore non-GET requests (e.g., Share Target POSTs handled by DOM)
   if (request.method !== 'GET') {
@@ -218,7 +220,7 @@ self.addEventListener('fetch', (event) => {
       (async () => {
         try {
           const networkResponse = await fetch(request);
-          if (networkResponse.ok) {
+          if (networkResponse && networkResponse.ok) {
             safelyCache(CACHE_NAMES.APP_SHELL, request, networkResponse.clone());
             return networkResponse;
           }
@@ -231,9 +233,13 @@ self.addEventListener('fetch', (event) => {
           return cachedHtml;
         }
 
-        return new Response('<!DOCTYPE html><html><body><h1 style="color:#00FF66;text-align:center;margin-top:20vh;font-family:sans-serif;">AM PDF Studio Offline</h1><p style="text-align:center;color:#eee;">Workspace asset not found in storage cache.</p></body></html>', {
-          headers: { 'Content-Type': 'text/html' }
-        });
+        try {
+          return await fetch(request);
+        } catch (e) {
+          return new Response('<!DOCTYPE html><html><head><meta charset="utf-8"><title>Offline</title></head><body style="background:#09030B;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;font-family:sans-serif;margin:0;"><h2 style="color:#00FF66;">AM PDF Studio</h2><p style="opacity:0.8;">Please connect to internet or open via Desktop App.</p></body></html>', {
+            headers: { 'Content-Type': 'text/html' }
+          });
+        }
       })()
     );
     return;

@@ -1,66 +1,48 @@
-# Adarsh's PDF Viewer — High-Performance Electron Desktop Architecture
+# Electron Desktop Application Guide — Adarsh's PDF Studio
 
-Yeh app ab **Electron** desktop architecture me ban chuka hai, jisme **Rust jitni speed, power aur lightweight performance** achieve karne ke liye deep optimizations ki gayi hain:
-
----
-
-## ⚡ Rust Jitna Powerful, Fast & Lightweight Kaise Banaya Gaya Hai?
-
-Standard Electron apps heavy hoti hain kyunki unme generic settings hoti hain. Is app me humne following low-level engineering optimizations ki hain:
-
-### 1. 🚀 Hardware-Accelerated GPU Engine (Near-Native Render Speed)
-Electron main process (`electron/main.cjs`) me Chromium ke low-level switches enable kiye gaye hain:
-- `--enable-gpu-rasterization` & `--enable-zero-copy`: PDF pages aur canvas annotations seedhe GPU memory me render hote hain (CPU bottleneck khatam).
-- `--enable-accelerated-2d-canvas` & `CanvasOopRasterization`: Out-of-process rasterization jisse 120 FPS buttery smooth scrolling milti hai.
-- `--disable-renderer-backgrounding` & `--disable-background-timer-throttling`: Background me tab freeze nahi hoti.
-- WebAssembly C++/Rust-compiled **PDFium Engine** (`pdfium.wasm`) direct browser V8 engine me run hota hai.
-
-### 2. 🗜️ Ultra-Lightweight Memory & Resource Footprint
-- **Disabled Spellcheck & Bloat**: Chromium ka background spellchecker aur unused services completely off hain, jisse RAM usage 40–50% tak kam ho jati hai.
-- **ASAR Compression & Pruning**: `electron-builder.json` me `compression: "maximum"` (LZMA compression) configure hai jisse installer aur application bundle ka size minimal aur lightweight rehta hai.
-- **Direct Disk Streaming (Zero-Copy Buffer)**: Base64 string conversions ke bajaye direct Node.js `fs.promises.readFile` aur `ArrayBuffer` transfer hota hai.
-
-### 3. 🔒 Single-Instance Lock & Zero-Duplicate RAM Protection
-- Agar app already open hai aur aap File Explorer me kisi doosri PDF par double-click karte hain:
-  - Nayi heavy window khulne ke bajaye active window focus ho jati hai.
-  - File path direct running instance me send hota hai aur naya document tab instantly open ho jata hai.
-
-### 4. 📁 Native Windows File Explorer Association & Custom Icon
-- Installer chalaane par `.pdf` files automatic **Adarsh's PDF Viewer** ke custom multi-resolution icon (`pdf-file-icon.ico`) ke sath associate ho jaati hain.
-- Double-click karte hi file direct open ho jaati hai.
-- Native Save: `Ctrl+S` dabane par bina browser download prompt ke seedhe file update ho jaati hai.
+This project is now fully configured as a standalone, production-ready **Electron Desktop Application**.
 
 ---
 
-## 🛠️ Kaise Run Aur Build Karein (Step-by-Step)
+## 🚀 Quick Start Commands
 
-### 1. Development Mode me Chalana:
+### 1. Development Mode (ऐप को टेस्ट / रन करने के लिए)
 ```bash
 npm run electron:dev
 ```
-Yeh application ko local Electron window me start karega.
-
-### 2. Windows Installer (.exe) Build Karna:
-```bash
-npm run electron:build
-```
-Build complete hone ke baad installer `dist-electron/` folder me generate hoga:
-```
-dist-electron/Adarsh's PDF Viewer Setup 1.0.0.exe
-```
-
-### 3. Portable Single-Executable (.exe) Build Karna (No Install Needed):
-```bash
-npm run electron:build:portable
-```
-Yeh ek lightweight standalone `.exe` banayega jise aap direct pendrive ya bina install kiye kisi bhi PC par chala sakte hain:
-```
-dist-electron/Adarsh's PDF Viewer 1.0.0.exe
-```
+यह Electron की नेटिव डेस्कटॉप विंडो में ऐप को तुरंत लॉन्च कर देगा।
 
 ---
 
-## 🎯 Default PDF Viewer Set Karna
-1. Kisi bhi `.pdf` file par right-click karein → **Open with** → **Choose another app**.
-2. **Adarsh's PDF Viewer** select karein aur **Always** par click karein.
-3. Windows Explorer me sabhi PDF files par aapka custom icon show hoga aur double-click karte hi instant render hoga.
+### 2. Standalone Portable `.exe` (सिंगल पोर्टेबल फाइल)
+अगर आपको एक ऐसी `.exe` फाइल चाहिए जिसे बिना किसी इंस्टॉलेशन के सीधे डबल-क्लिक करके किसी भी Windows कंप्यूटर पर चलाया जा सके:
+
+```bash
+npm run electron:build:portable
+```
+बिल्ड पूरा होने के बाद आपकी पोर्टेबल ऐप फाइल यहां मिलेगी:
+👉 `dist/Adarsh's PDF Studio.exe`
+
+---
+
+### 3. Windows Setup Installer (`.exe` इंस्टॉलर)
+अगर आपको प्रॉपर Windows Setup Installer बनाना है जो Desktop Shortcut और Start Menu एंट्री बनाए:
+
+```bash
+npm run electron:build
+```
+इंस्टॉलर फाइल:
+👉 `dist/Adarsh's PDF Studio Setup 1.0.0.exe`
+
+---
+
+## ⚡ मुख्य Electron आर्किटेक्चर फीचर्स
+
+1. **Zero-White Flash Boot**:
+   - विंडो का बैकग्राउंड कलर सीधे `#09030B` पर सेट है, जिससे ऐप खुलते समय कोई भी सफेद फ्लैश नहीं आता।
+2. **Instant Native Save (`Ctrl+S`)**:
+   - वेब ब्राउज़र की तरह कोई बार-बार "Save As" पॉपअप नहीं आता। Electron सीधे फाइल सिस्टम (`fs.promises.writeFile`) में उसी फाइल पर नया डेटा ओवरराइट कर देता है।
+3. **Single-Instance Lock & File Association**:
+   - यदि आप Windows Explorer में किसी भी PDF फाइल पर डबल-क्लिक करेंगे, तो वह सीधे खुले हुए ऐप के अंदर खुल जाएगी और दूसरी डुप्लीकेट विंडो नहीं बनेगी।
+4. **Offline & High-Speed WASM**:
+   - Google PDFium WebAssembly (`pdfium.wasm`) और Material Design 3 कंपोनेंट्स बिना इंटरनेट के 100% ऑफलाइन काम करते हैं।

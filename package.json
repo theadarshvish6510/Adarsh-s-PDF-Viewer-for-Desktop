@@ -6,29 +6,80 @@
   "main": "electron/main.cjs",
   "scripts": {
     "dev": "node server.js",
-    "build": "esbuild src/pdfium-client.js --bundle --minify --format=iife --outfile=pdfium-engine.js --platform=browser && esbuild src/material-components.js --bundle --minify --format=esm --outfile=material-web.js --platform=browser && cp -f node_modules/@hyzyla/pdfium/dist/pdfium.wasm ./pdfium.wasm && cp -f node_modules/pdf-lib/dist/pdf-lib.min.js ./pdf-lib.min.js",
+    "build": "esbuild src/pdfium-client.js --bundle --minify --format=iife --outfile=pdfium-engine.js --platform=browser && esbuild src/material-components.js --bundle --minify --format=esm --outfile=material-web.js --platform=browser && node scripts/copy-assets.cjs",
     "start": "node server.js",
     "lint": "node --check server.js",
     "electron:dev": "electron electron/main.cjs",
     "electron:build": "npm run build && electron-builder --win",
     "electron:build:portable": "npm run build && electron-builder --win portable",
-    "electron:build:all": "npm run build && electron-builder",
-    "tauri": "tauri",
-    "desktop:dev": "tauri dev",
-    "desktop:build": "tauri build"
+    "electron:build:all": "npm run build && electron-builder"
   },
   "dependencies": {
     "@hyzyla/pdfium": "^2.1.13",
     "@material/web": "^2.5.0",
+    "canvas-confetti": "^1.9.4",
     "express": "^4.21.2",
-    "jspdf": "^4.2.1",
+    "html2canvas": "^1.4.1",
+    "jspdf": "^2.5.1",
+    "jszip": "^3.10.1",
+    "katex": "^0.16.8",
     "lit": "^3.3.3",
-    "pdf-lib": "^1.17.1"
+    "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "^2.16.105",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
   },
   "devDependencies": {
-    "@tauri-apps/cli": "^2.12.1",
+    "@tailwindcss/vite": "^4.0.0",
+    "@types/canvas-confetti": "^1.9.0",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^4.3.0",
     "electron": "^44.7.0",
     "electron-builder": "^26.15.3",
-    "esbuild": "^0.28.2"
+    "esbuild": "^0.28.2",
+    "tailwindcss": "^4.0.0",
+    "typescript": "^5.7.0",
+    "vite": "^6.0.0"
+  },
+  "build": {
+    "appId": "com.adarsh.pdfviewer",
+    "productName": "Adarsh's PDF Studio",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "index.html",
+      "server.js",
+      "electron/**/*",
+      "fonts/**/*",
+      "pdfium.wasm",
+      "pdfium-engine.js",
+      "pdf-lib.min.js",
+      "material-web.js",
+      "idb-storage.js",
+      "cef-bridge.js",
+      "am-loading-animation.webp",
+      "am-loading-video.webm",
+      "am-loading-video.mp4",
+      "pdf-file-icon*.png",
+      "icon-*.png",
+      "github-avatar.png",
+      "favicon.ico"
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "icon": "pdf-file-icon-256.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
   }
 }
