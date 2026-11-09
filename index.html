@@ -8307,6 +8307,7 @@
                 canvasPDF.height = Math.max(1, Math.floor(pageH * hdScale));
                 canvasPDF.style.width = `${pageW}px`;
                 canvasPDF.style.height = `${pageH}px`;
+                canvasPDF.style.transform = (window.currentPdfRotation && window.currentPdfRotation % 360 !== 0) ? `rotate(${window.currentPdfRotation}deg)` : '';
 
                 const ctxPDF = canvasPDF.getContext('2d', { alpha: false });
                 ctxPDF.fillStyle = '#ffffff';
@@ -9225,8 +9226,31 @@
             }
         }
 
+        window.currentPdfRotation = window.currentPdfRotation || 0;
+
+        function applyPdfRotationState(deg) {
+            const normalized = ((deg % 360) + 360) % 360;
+            window.currentPdfRotation = normalized;
+            document.querySelectorAll('.pdf-canvas').forEach(cvs => {
+                cvs.style.transform = normalized === 0 ? '' : `rotate(${normalized}deg)`;
+            });
+        }
+
         function rotatePage() { 
-            document.querySelectorAll('.pdf-canvas').forEach(cvs => cvs.style.transform = `rotate(90deg)`); 
+            const prevRot = window.currentPdfRotation || 0;
+            const nextRot = (prevRot + 90) % 360;
+            applyPdfRotationState(nextRot);
+            if (typeof UndoRedoManager !== 'undefined' && UndoRedoManager && typeof UndoRedoManager.push === 'function') {
+                UndoRedoManager.push({
+                    undo: () => {
+                        applyPdfRotationState(prevRot);
+                    },
+                    redo: () => {
+                        applyPdfRotationState(nextRot);
+                    }
+                });
+            }
+            showToast(`🔄 Page Rotated: ${nextRot}°`);
         }
 
         function prevPage() { 
@@ -14005,6 +14029,9 @@
           pageNum = 1;
           currentMiniPreviewPage = 1;
           customScale = null;
+          if (!isRehydration) {
+            window.currentPdfRotation = 0;
+          }
 
           // Rehydrate annotations ONLY if this is a session reload (isRehydration === true)
           if (isRehydration) {

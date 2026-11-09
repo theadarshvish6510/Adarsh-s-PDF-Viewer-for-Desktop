@@ -75,8 +75,8 @@ export const App: React.FC = () => {
   const [selectedAnnotationId, setSelectedAnnotationId] = useState<string | null>(null);
 
   // History stack for Undo / Redo
-  const [historyStack, setHistoryStack] = useState<Record<number, PageAnnotationState>[]>([]);
-  const [redoStack, setRedoStack] = useState<Record<number, PageAnnotationState>[]>([]);
+  const [historyStack, setHistoryStack] = useState<Array<{ pageStates: Record<number, PageAnnotationState>; rotation: number }>>([]);
+  const [redoStack, setRedoStack] = useState<Array<{ pageStates: Record<number, PageAnnotationState>; rotation: number }>>([]);
 
   // Studio Settings
   const [settings, setSettings] = useState<AppSettings>(() => ({
@@ -209,7 +209,7 @@ export const App: React.FC = () => {
   // Update annotations on a specific page
   const handleUpdatePageState = (pageNum: number, newState: PageAnnotationState) => {
     // Record history for undo
-    setHistoryStack((prev) => [...prev.slice(-20), pageStates]);
+    setHistoryStack((prev) => [...prev.slice(-20), { pageStates, rotation }]);
     setRedoStack([]);
 
     const updated = {
@@ -228,18 +228,20 @@ export const App: React.FC = () => {
   const handleUndo = () => {
     if (historyStack.length === 0) return;
     const previous = historyStack[historyStack.length - 1];
-    setRedoStack((prev) => [...prev, pageStates]);
+    setRedoStack((prev) => [...prev, { pageStates, rotation }]);
     setHistoryStack((prev) => prev.slice(0, -1));
-    setPageStates(previous);
+    setPageStates(previous.pageStates);
+    setRotation(previous.rotation);
     showToast('Undo performed');
   };
 
   const handleRedo = () => {
     if (redoStack.length === 0) return;
     const next = redoStack[redoStack.length - 1];
-    setHistoryStack((prev) => [...prev, pageStates]);
+    setHistoryStack((prev) => [...prev, { pageStates, rotation }]);
     setRedoStack((prev) => prev.slice(0, -1));
-    setPageStates(next);
+    setPageStates(next.pageStates);
+    setRotation(next.rotation);
     showToast('Redo performed');
   };
 
@@ -261,6 +263,8 @@ export const App: React.FC = () => {
   };
 
   const handleRotate = () => {
+    setHistoryStack((prev) => [...prev.slice(-20), { pageStates, rotation }]);
+    setRedoStack([]);
     const newRot = (rotation + 90) % 360;
     setRotation(newRot);
     showToast(`Rotated page to ${newRot}°`);
