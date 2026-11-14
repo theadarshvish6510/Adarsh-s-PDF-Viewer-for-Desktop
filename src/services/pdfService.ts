@@ -4,7 +4,7 @@ import { PageAnnotationState } from '../types';
 
 // Set up worker source
 if (typeof window !== 'undefined') {
-  pdfjsLib.GlobalWorkerOptions.workerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjsLib.version || '4.0.379'}/pdf.worker.min.mjs`;
+  pdfjsLib.GlobalWorkerOptions.workerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjsLib.version || '2.16.105'}/pdf.worker.min.js`;
 }
 
 export class PdfService {
@@ -23,7 +23,8 @@ export class PdfService {
     scale: number,
     rotation: number = 0
   ): Promise<{ width: number; height: number }> {
-    const viewport = page.getViewport({ scale, rotation });
+    const totalRotation = ((page.rotate || 0) + rotation) % 360;
+    const viewport = page.getViewport({ scale, rotation: totalRotation });
     const dpr = window.devicePixelRatio || 1;
 
     canvas.width = Math.floor(viewport.width * dpr);
@@ -74,8 +75,8 @@ export class PdfService {
       const page = pages[i];
       const { width: pageWidth, height: pageHeight } = page.getSize();
       const dims = pageDimensions[pageNum] || { width: pageWidth, height: pageHeight };
-      const scaleX = pageWidth / dims.width;
-      const scaleY = pageHeight / dims.height;
+      const scaleX = pageWidth / (dims.width || pageWidth);
+      const scaleY = pageHeight / (dims.height || pageHeight);
 
       // Draw vector strokes
       if (state.strokes && state.strokes.length > 0) {
@@ -105,7 +106,7 @@ export class PdfService {
         }
       }
 
-      // Draw Annotations (text, shapes, callouts, notes)
+      // Draw Annotations (text, shapes, callouts, notes, highlights, tables, neet_box, whiteout, images)
       if (state.annotations && state.annotations.length > 0) {
         for (const anno of state.annotations) {
           const x = anno.x * scaleX;
@@ -117,13 +118,13 @@ export class PdfService {
             const textColor = this.hexToRgb(anno.color || '#000000');
             page.drawText(anno.text || '', {
               x: x + 4,
-              y: y + 4,
+              y: y + Math.max(4, h - (anno.fontSize || 14) * scaleY - 4),
               size: (anno.fontSize || 14) * scaleY,
               color: rgb(textColor.r, textColor.g, textColor.b)
             });
           } else if (anno.type === 'shape') {
             const stroke = this.hexToRgb(anno.strokeColor || '#ff0000');
-            if (anno.shape === 'rectangle') {
+            if (anno.shape === 'rectangle' || anno.shape === 'star') {
               page.drawRectangle({
                 x,
                 y,
@@ -150,7 +151,6 @@ export class PdfService {
               });
             }
           } else if (anno.type === 'note' || anno.type === 'callout') {
-            // Draw background rectangle for sticky note / callout
             page.drawRectangle({
               x,
               y,
@@ -162,10 +162,100 @@ export class PdfService {
             });
             page.drawText(anno.text || '', {
               x: x + 6,
-              y: y + h - 16,
+              y: y + h - 16 * scaleY,
               size: 10 * scaleY,
               color: rgb(0.1, 0.1, 0.1)
             });
+          } else if (anno.type === 'highlight_area' || anno.type === 'text_highlight') {
+            const hlRgb = this.hexToRgb(anno.color || '#ffeb3b');
+            page.drawRectangle({
+              x,
+              y,
+              width: w,
+              height: h,
+              color: rgb(hlRgb.r, hlRgb.g, hlRgb.b),
+              opacity: 0.38
+            });
+          } else if (anno.type === 'whiteout') {
+            page.drawRectangle({
+              x,
+              y,
+              width: w,
+              height: h,
+              color: rgb(1, 1, 1)
+            });
+          } else if (anno.type === 'neet_box') {
+            const hdr = this.hexToRgb(anno.headerColor || '#ef4444');
+            page.drawRectangle({
+              x,
+              y,
+              width: w,
+              height: h,
+              color: rgb(1, 1, 1),
+              borderColor: rgb(hdr.r, hdr.g, hdr.b),
+              borderWidth: 1.5
+            });
+            page.drawText(`${anno.boxType}: ${anno.title || ''}`, {
+              x: x + 6,
+              y: y + h - 14 * scaleY,
+              size: 10 * scaleY,
+              color: rgb(hdr.r, hdr.g, hdr.b)
+            });
+            page.drawText(anno.content || '', {
+              x: x + 6,
+              y: y + h - 30 * scaleY,
+              size: 9 * scaleY,
+              color: rgb(0.15, 0.15, 0.15)
+            });
+          } else if (anno.type === 'table') {
+            page.drawRectangle({
+              x,
+              y,
+              width: w,
+              height: h,
+              color: rgb(0.98, 0.98, 0.99),
+              borderColor: rgb(0.5, 0.2, 0.8),
+              borderWidth: 1
+            });
+            const rows = Math.max(1, anno.rows || anno.data.length || 1);
+            const cols = Math.max(1, anno.cols || (anno.data[0]?.length ?? 1));
+            const cellW = w / cols;
+            const cellH = h / rows;
+            for (let r = 0; r < rows; r++) {
+              for (let c = 0; c < cols; c++) {
+                const cellText = anno.data[r]?.[c] || '';
+                const cx = x + c * cellW;
+                const cy = y + h - (r + 1) * cellH;
+                page.drawRectangle({
+                  x: cx,
+                  y: cy,
+                  width: cellW,
+                  height: cellH,
+                  borderColor: rgb(0.8, 0.8, 0.85),
+                  borderWidth: 0.5
+                });
+                if (cellText) {
+                  page.drawText(cellText.slice(0, 24), {
+                    x: cx + 4,
+                    y: cy + Math.max(4, cellH / 2 - 4),
+                    size: 8 * scaleY,
+                    color: rgb(0.1, 0.1, 0.1)
+                  });
+                }
+              }
+            }
+          } else if (anno.type === 'image' && anno.src) {
+            try {
+              if (anno.src.startsWith('data:image/png')) {
+                const embedded = await pdfDoc.embedPng(anno.src);
+                page.drawImage(embedded, { x, y, width: w, height: h });
+              } else if (anno.src.startsWith('data:image/jpeg') || anno.src.startsWith('data:image/jpg')) {
+                const embedded = await pdfDoc.embedJpg(anno.src);
+                page.drawImage(embedded, { x, y, width: w, height: h });
+              }
+            } catch (imgErr) {
+              console.warn('Could not embed image annotation in export:', imgErr);
+            }
           }
         }
       }

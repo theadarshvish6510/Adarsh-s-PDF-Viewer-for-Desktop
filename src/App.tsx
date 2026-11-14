@@ -270,15 +270,32 @@ export const App: React.FC = () => {
     showToast(`Rotated page to ${newRot}°`);
   };
 
+  // Navigate and scroll smoothly to target page
+  const handleJumpToPage = useCallback((pageNum: number) => {
+    const clamped = Math.max(1, Math.min(totalPages, pageNum));
+    setCurrentPage(clamped);
+    const pageEl = document.querySelector(`[data-page-number="${clamped}"]`) as HTMLElement | null;
+    if (pageEl) {
+      pageEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, [totalPages]);
+
   // Direct Save / Export PDF
   const handleSavePdf = async () => {
     if (!activeDocBytes) return;
     showToast('Exporting & saving flattened PDF...');
     try {
+      const pageDims: Record<number, { width: number; height: number }> = {};
+      for (let p = 1; p <= totalPages; p++) {
+        const el = document.querySelector(`[data-page-number="${p}"]`) as HTMLElement | null;
+        if (el) {
+          pageDims[p] = { width: el.clientWidth || 600, height: el.clientHeight || 800 };
+        }
+      }
       const exportedBytes = await pdfService.exportAnnotatedPdf(
         activeDocBytes,
         pageStates,
-        {}
+        pageDims
       );
       const blob = new Blob([exportedBytes as BlobPart], { type: 'application/pdf' });
       const url = URL.createObjectURL(blob);
@@ -588,22 +605,46 @@ export const App: React.FC = () => {
     }
   };
 
-  // Snip selection capture
+  // Snip selection capture (crops actual rendered PDF & drawing canvases)
   const handleSnipComplete = (rect: { x: number; y: number; width: number; height: number }) => {
-    // Generate an image representation of the snipped area
     const canvas = document.createElement('canvas');
-    canvas.width = rect.width;
-    canvas.height = rect.height;
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+    canvas.height = Math.max(1, Math.floor(rect.height * dpr));
     const ctx = canvas.getContext('2d');
     if (ctx) {
       ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, rect.width, rect.height);
-      ctx.fillStyle = settings.primaryColor;
-      ctx.font = 'bold 14px sans-serif';
-      ctx.fillText('Snipped Study Area', 14, 28);
-      ctx.fillStyle = '#666666';
-      ctx.font = '11px sans-serif';
-      ctx.fillText(`Page ${currentPage} • ${Math.round(rect.width)}x${Math.round(rect.height)} px`, 14, 48);
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      const mainEl = document.querySelector('main');
+      const pageEl = document.querySelector(`[data-page-number="${currentPage}"]`) as HTMLElement | null;
+      if (mainEl && pageEl) {
+        const mainRect = mainEl.getBoundingClientRect();
+        const pageRect = pageEl.getBoundingClientRect();
+        const cropX = (mainRect.left + rect.x) - pageRect.left;
+        const cropY = (mainRect.top + rect.y) - pageRect.top;
+
+        const canvases = pageEl.querySelectorAll('canvas');
+        canvases.forEach((srcCanvas) => {
+          const scaleX = srcCanvas.width / (pageRect.width || 1);
+          const scaleY = srcCanvas.height / (pageRect.height || 1);
+          try {
+            ctx.drawImage(
+              srcCanvas,
+              cropX * scaleX,
+              cropY * scaleY,
+              rect.width * scaleX,
+              rect.height * scaleY,
+              0,
+              0,
+              canvas.width,
+              canvas.height
+            );
+          } catch (err) {
+            console.warn('Snip canvas draw error:', err);
+          }
+        });
+      }
     }
     const dataUrl = canvas.toDataURL('image/png');
     setSnippedImage(dataUrl);
@@ -692,7 +733,7 @@ export const App: React.FC = () => {
       <BottomNav
         currentPage={currentPage}
         totalPages={totalPages}
-        onPageChange={(p) => setCurrentPage(p)}
+        onPageChange={handleJumpToPage}
         scale={scale}
         onScaleChange={(s) => setScale(s)}
         onFitWidth={handleFitWidth}
@@ -751,7 +792,7 @@ export const App: React.FC = () => {
         onClose={() => setIsMiniPreviewOpen(false)}
         pdfDoc={pdfDoc}
         currentPage={currentPage}
-        onPageSelect={(p) => setCurrentPage(p)}
+        onPageSelect={handleJumpToPage}
       />
 
       <SnipModal

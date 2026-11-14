@@ -151,6 +151,20 @@ export const PageItem: React.FC<PageItemProps> = ({
     });
   };
 
+  // Helper to erase strokes near (x, y)
+  const eraseStrokeAt = (x: number, y: number) => {
+    const threshold = 16;
+    const remaining = pageState.strokes.filter((stroke) => {
+      return !stroke.points.some((pt) => Math.hypot(pt.x - x, pt.y - y) <= threshold);
+    });
+    if (remaining.length !== pageState.strokes.length) {
+      onUpdatePageState(pageNumber, {
+        ...pageState,
+        strokes: remaining
+      });
+    }
+  };
+
   // Pointer events on the drawing canvas
   const handlePointerDown = (e: React.PointerEvent) => {
     const rect = drawCanvasRef.current?.getBoundingClientRect();
@@ -171,7 +185,11 @@ export const PageItem: React.FC<PageItemProps> = ({
       };
       setCurrentStroke(newStroke);
       (e.target as HTMLElement).setPointerCapture(e.pointerId);
-    } else if (toolMode === 'highlight_area') {
+    } else if (toolMode === 'eraser') {
+      setIsDrawing(true);
+      eraseStrokeAt(x, y);
+      (e.target as HTMLElement).setPointerCapture(e.pointerId);
+    } else if (toolMode === 'highlight_area' || toolMode === 'whiteout') {
       setDragStartPos({ x, y });
       (e.target as HTMLElement).setPointerCapture(e.pointerId);
     } else {
@@ -184,6 +202,11 @@ export const PageItem: React.FC<PageItemProps> = ({
     if (!rect) return;
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
+
+    if (isDrawing && toolMode === 'eraser') {
+      eraseStrokeAt(x, y);
+      return;
+    }
 
     if (isDrawing && currentStroke) {
       const updatedStroke = {
@@ -212,6 +235,14 @@ export const PageItem: React.FC<PageItemProps> = ({
   };
 
   const handlePointerUp = (e: React.PointerEvent) => {
+    if (isDrawing && toolMode === 'eraser') {
+      setIsDrawing(false);
+      try {
+        (e.target as HTMLElement).releasePointerCapture(e.pointerId);
+      } catch {}
+      return;
+    }
+
     if (isDrawing && currentStroke) {
       setIsDrawing(false);
       try {
@@ -237,15 +268,16 @@ export const PageItem: React.FC<PageItemProps> = ({
         const height = Math.abs(curY - dragStartPos.y);
 
         if (width > 10 && height > 10) {
+          const isWhiteout = toolMode === 'whiteout';
           const newArea: AnyAnnotation = {
-            id: `area_${Date.now()}`,
+            id: `${isWhiteout ? 'whiteout' : 'area'}_${Date.now()}`,
             pageNumber,
-            type: 'highlight_area',
+            type: isWhiteout ? 'whiteout' : 'highlight_area',
             x,
             y,
             width,
             height,
-            color: 'rgba(255, 235, 59, 0.40)'
+            color: isWhiteout ? '#ffffff' : 'rgba(255, 235, 59, 0.40)'
           };
           onUpdatePageState(pageNumber, {
             ...pageState,
@@ -375,6 +407,7 @@ export const PageItem: React.FC<PageItemProps> = ({
   return (
     <div
       ref={containerRef}
+      data-page-number={pageNumber}
       onMouseUp={handleMouseUp}
       className={`relative my-6 mx-auto rounded shadow-2xl transition-all ${getThemeClass()}`}
       style={{
@@ -393,7 +426,7 @@ export const PageItem: React.FC<PageItemProps> = ({
         }}
       />
 
-      {/* 2. Freehand Drawing Canvas (Pen / Highlighter) */}
+      {/* 2. Freehand Drawing Canvas (Pen / Highlighter / Eraser / Area / Whiteout) */}
       <canvas
         ref={drawCanvasRef}
         onPointerDown={handlePointerDown}
@@ -401,8 +434,22 @@ export const PageItem: React.FC<PageItemProps> = ({
         onPointerUp={handlePointerUp}
         className="absolute inset-0 z-10"
         style={{
-          cursor: toolMode === 'pen' || toolMode === 'free_highlighter' ? 'crosshair' : (toolMode === 'highlight_area' ? 'cell' : 'default'),
-          pointerEvents: toolMode === 'pen' || toolMode === 'free_highlighter' || toolMode === 'highlight_area' ? 'auto' : 'none'
+          cursor:
+            toolMode === 'pen' || toolMode === 'free_highlighter'
+              ? 'crosshair'
+              : toolMode === 'highlight_area' || toolMode === 'whiteout'
+              ? 'cell'
+              : toolMode === 'eraser'
+              ? 'not-allowed'
+              : 'default',
+          pointerEvents:
+            toolMode === 'pen' ||
+            toolMode === 'free_highlighter' ||
+            toolMode === 'highlight_area' ||
+            toolMode === 'whiteout' ||
+            toolMode === 'eraser'
+              ? 'auto'
+              : 'none'
         }}
       />
 

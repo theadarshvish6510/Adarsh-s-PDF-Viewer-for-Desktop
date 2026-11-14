@@ -118,7 +118,8 @@
     <!-- 15 Google Fonts + Material Symbols Rounded -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Cinzel:wght@600&family=Comic+Neue:wght@400;700&family=Fira+Code:wght@500&family=Fredoka:wght@500;600&family=Google+Sans+Flex:opsz,wght@8..144,100..1000&family=Inter:wght@400;500;700&family=Kalam:wght@400;700&family=Montserrat:wght@500;700&family=Outfit:wght@400;600;700&family=Playfair+Display:ital,wght@0,600;1,600&family=Plus+Jakarta+Sans:wght@400;600;700&family=Poppins:wght@400;600&family=Roboto+Flex:wght@400;600;800&family=Space+Grotesk:wght@500;700&family=Syne:wght@600;800&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght,ROND@6..144,1..1000,100&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Cinzel:wght@600&family=Comic+Neue:wght@400;700&family=Fira+Code:wght@500&family=Fredoka:wght@500;600&family=Google+Sans+Flex:opsz,wght,ROND@6..144,1..1000,0..100&family=Inter:wght@400;500;700&family=Kalam:wght@400;700&family=Montserrat:wght@500;700&family=Outfit:wght@400;600;700&family=Playfair+Display:ital,wght@0,600;1,600&family=Plus+Jakarta+Sans:wght@400;600;700&family=Poppins:wght@400;600&family=Roboto+Flex:wght@400;600;800&family=Space+Grotesk:wght@500;700&family=Syne:wght@600;800&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet" />
 
     <style>
         /* --- OFFLINE-FIRST LOCAL MATERIAL SYMBOLS FONT (ZERO-DELAY & NO RAW TEXT FOUT) --- */
@@ -168,7 +169,7 @@
            1. MATERIAL DESIGN 3 (M3) DESIGN TOKENS & SYSTEM ARCHITECTURE
            ========================================================================== */
         :root {
-            --md-sys-font-family: 'Google Sans Flex', system-ui, sans-serif;
+            --md-sys-font-family: 'Google Sans Flex', system-ui, -apple-system, sans-serif;
             
             /* --- MATERIAL 3 SHAPE TOKENS --- */
             --md-sys-shape-corner-none: 0px;
@@ -613,8 +614,27 @@
             --md-sys-color-surface-container-high: rgba(236, 224, 240, 0.85) !important;
         }
 
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: var(--md-sys-font-family); user-select: none; }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: var(--md-sys-font-family);
+            font-optical-sizing: auto;
+            user-select: none;
+        }
+        html, body, *:not(.material-symbols-rounded):not(md-icon):not(.katex):not(.katex *) {
+            font-variation-settings: 'ROND' 100;
+            font-optical-sizing: auto;
+        }
+        b, strong {
+            font-weight: 700;
+        }
+        p, span, div, li, td, input, textarea, select, button {
+            font-synthesis: weight style;
+        }
         html, body {
+            font-family: var(--md-sys-font-family);
+            font-weight: 400;
             scrollbar-width: none !important;
             -ms-overflow-style: none !important;
         }
@@ -629,6 +649,16 @@
             height: 100vh; overflow: hidden; display: flex; flex-direction: column; 
             transition: background-color 0.2s ease, color 0.2s ease; 
             position: relative;
+        }
+        .pdf-search-match {
+            background-color: rgba(255, 230, 0, 0.55) !important;
+            border-radius: 3px;
+            box-shadow: 0 0 0 1px rgba(255, 160, 0, 0.8);
+        }
+        .pdf-search-match-active {
+            background-color: rgba(245, 0, 255, 0.65) !important;
+            box-shadow: 0 0 0 2px #F500FF, 0 0 8px rgba(245, 0, 255, 0.8) !important;
+            border-radius: 3px;
         }
 
         .ambient-mesh {
@@ -2908,7 +2938,7 @@
             border: 1px solid var(--md-sys-color-outline-variant, rgba(255,255,255,0.2));
             border-bottom: 2px solid rgba(0,0,0,0.5);
             border-radius: 6px;
-            font-family: 'Fira Code', monospace;
+            font-family: var(--md-sys-font-family);
             font-size: 11.5px;
             font-weight: 700;
             color: var(--md-sys-color-primary, #dbb9f9);
@@ -4470,7 +4500,28 @@
                     <span class="material-symbols-rounded" style="color:#00E676;">save</span>
                     <span class="label">Save</span>
                 </button>
+                <!-- 4. Fourth: Find in PDF Search Button -->
+                <button class="tool-btn" id="btnSearchPdf" onclick="toggleSearch()" title="Find in PDF (Ctrl+F)">
+                    <span class="material-symbols-rounded" style="color:#00E5FF;">search</span>
+                    <span class="label">Find</span>
+                </button>
             </div>
+        </div>
+
+        <!-- FLOATING FIND-IN-PDF SEARCH BAR -->
+        <div id="searchBar" style="display:none; position:fixed; top:76px; right:24px; z-index:10050; background:var(--md-sys-color-surface-container-high); backdrop-filter:blur(24px); -webkit-backdrop-filter:blur(24px); border:1.5px solid var(--md-sys-color-primary); border-radius:9999px; padding:6px 12px; align-items:center; gap:8px; box-shadow:0 8px 30px rgba(0,0,0,0.35), 0 0 15px var(--glass-border-glow); pointer-events:auto;">
+            <span class="material-symbols-rounded" style="font-size:18px; color:var(--md-sys-color-primary);">search</span>
+            <input type="text" id="searchInput" placeholder="Find text in PDF..." oninput="executePdfSearch(this.value)" onkeydown="if(event.key==='Enter'){ event.preventDefault(); if(event.shiftKey) findPrevMatch(); else findNextMatch(); } else if(event.key==='Escape'){ toggleSearch(false); }" style="background:transparent; border:none; outline:none; color:var(--md-sys-color-on-surface); font-size:13px; font-weight:500; width:175px;">
+            <span id="searchMatchCount" style="font-size:11px; font-weight:700; color:var(--md-sys-color-secondary); min-width:46px; text-align:center;">0/0</span>
+            <button type="button" class="tool-btn" style="width:28px; height:28px; padding:0;" onclick="findPrevMatch()" title="Previous Match (Shift+Enter)">
+                <span class="material-symbols-rounded" style="font-size:18px;">keyboard_arrow_up</span>
+            </button>
+            <button type="button" class="tool-btn" style="width:28px; height:28px; padding:0;" onclick="findNextMatch()" title="Next Match (Enter)">
+                <span class="material-symbols-rounded" style="font-size:18px;">keyboard_arrow_down</span>
+            </button>
+            <button type="button" class="tool-btn" style="width:28px; height:28px; padding:0;" onclick="toggleSearch(false)" title="Close Search (Esc)">
+                <span class="material-symbols-rounded" style="font-size:16px; color:#ff5252;">close</span>
+            </button>
         </div>
 
         <div class="toolbar-panel show" id="toolbarPanel" onmouseenter="if(window.cancelHide)window.cancelHide()" onmouseleave="if(window.startHide)window.startHide()">
@@ -5383,7 +5434,7 @@
                     <div style="font-size:17px; font-weight:900; color:var(--md-sys-color-on-surface); line-height:1.2;">Adarsh's PDF Viewer</div>
                     <div style="font-size:12.5px; font-weight:700; color:var(--md-sys-color-primary);">AM PDF Studio • Official App</div>
                     <div style="font-size:11.5px; color:var(--md-sys-color-secondary); opacity:0.9;">
-                        आधिकारिक ऐप आइकॉन: <code style="font-family:monospace; background:rgba(255,255,255,0.1); padding:2px 6px; border-radius:4px; color:#00E676;">icon-512.png</code> (512×512 HD)
+                        आधिकारिक ऐप आइकॉन: <code style="font-family:var(--md-sys-font-family); font-weight:700; background:rgba(255,255,255,0.1); padding:2px 6px; border-radius:4px; color:#00E676;">icon-512.png</code> (512×512 HD)
                     </div>
                 </div>
             </div>
@@ -6305,7 +6356,7 @@
                                 <span>Primary Role Color</span>
                             </span>
                             <div style="display:flex; align-items:center; gap:6px;">
-                                <span id="primary-hex-label" style="font-family:'Fira Code', monospace; font-size:11px; opacity:0.85;">#8A2BE2</span>
+                                <span id="primary-hex-label" style="font-family:var(--md-sys-font-family); font-weight:700; font-size:11px; opacity:0.85;">#8A2BE2</span>
                                 <input type="color" id="primary-role-picker" value="#8A2BE2" style="width:24px; height:24px; border:none; border-radius:50%; cursor:pointer;" onchange="setCustomRoleColor('primary', this.value)">
                             </div>
                         </div>
@@ -6326,7 +6377,7 @@
                                 <span>Secondary Role Color</span>
                             </span>
                             <div style="display:flex; align-items:center; gap:6px;">
-                                <span id="secondary-hex-label" style="font-family:'Fira Code', monospace; font-size:11px; opacity:0.85;">#364468</span>
+                                <span id="secondary-hex-label" style="font-family:var(--md-sys-font-family); font-weight:700; font-size:11px; opacity:0.85;">#364468</span>
                                 <input type="color" id="secondary-role-picker" value="#364468" style="width:24px; height:24px; border:none; border-radius:50%; cursor:pointer;" onchange="setCustomRoleColor('secondary', this.value)">
                             </div>
                         </div>
@@ -6346,7 +6397,7 @@
                                 <span>Tertiary Role Color</span>
                             </span>
                             <div style="display:flex; align-items:center; gap:6px;">
-                                <span id="tertiary-hex-label" style="font-family:'Fira Code', monospace; font-size:11px; opacity:0.85;">#00F5FF</span>
+                                <span id="tertiary-hex-label" style="font-family:var(--md-sys-font-family); font-weight:700; font-size:11px; opacity:0.85;">#00F5FF</span>
                                 <input type="color" id="tertiary-role-picker" value="#00F5FF" style="width:24px; height:24px; border:none; border-radius:50%; cursor:pointer;" onchange="setCustomRoleColor('tertiary', this.value)">
                             </div>
                         </div>
@@ -6395,7 +6446,7 @@
                 <div class="settings-row" style="flex-direction: column; align-items: stretch; gap: 8px;">
                     <div class="settings-label">
                         <span>Studio Typography Font</span>
-                        <span>Select interface and annotation font family</span>
+                        <span>Select interface and annotation font family (Default: 100% Rounded Google Sans Flex)</span>
                     </div>
                     <div class="m3-dropdown-trigger" id="fontDropdownTrigger" onclick="toggleFontDropdownMenu(event)">
                         <span id="currentFontLabel" style="font-family: var(--md-sys-font-family, 'Google Sans Flex');">Google Sans Flex</span>
@@ -6421,6 +6472,54 @@
                         <option value="'Cinzel', serif">Cinzel</option>
                         <option value="'Fira Code', monospace">Fira Code</option>
                         <option value="'Caveat', cursive">Caveat</option>
+                    </select>
+                </div>
+
+                <!-- Corner Shape Density Selector -->
+                <div class="settings-row" style="flex-direction: column; align-items: stretch; gap: 8px; margin-top: 8px;">
+                    <div class="settings-label">
+                        <span>Corner Shape Density & Border Radius</span>
+                        <span>Adjust Material 3 corner roundness across buttons, cards & dialogs</span>
+                    </div>
+                    <div class="m3-dropdown-trigger" id="shapeDensityDropdownTrigger" onclick="toggleShapeDensityDropdownMenu(event)">
+                        <span id="currentShapeDensityLabel">Full Pill & Dynamic Morph (9999px)</span>
+                        <span class="material-symbols-rounded m3-dropdown-chevron" id="shapeDensityDropdownChevron">expand_more</span>
+                    </div>
+                    <div class="m3-dropdown-menu-card" id="shapeDensityDropdownMenuCard" style="display: none;">
+                        <div class="m3-dropdown-item active" id="shape-item-full" onclick="applyShapeDensity('full', 'Full Pill & Dynamic Morph (9999px)', 'Default')">
+                            <div class="item-left">
+                                <span class="item-check" id="check-shape-full">✓</span>
+                                <span class="item-text">Full Pill & Dynamic Morph (9999px)</span>
+                            </div>
+                            <span class="m3-dropdown-badge">Default</span>
+                        </div>
+                        <div class="m3-dropdown-item" id="shape-item-large" onclick="applyShapeDensity('large', 'M3 Large Rounded (16px)', '16px')">
+                            <div class="item-left">
+                                <span class="item-check" id="check-shape-large"></span>
+                                <span class="item-text">M3 Large Rounded (16px)</span>
+                            </div>
+                            <span class="m3-dropdown-badge">16px</span>
+                        </div>
+                        <div class="m3-dropdown-item" id="shape-item-medium" onclick="applyShapeDensity('medium', 'M3 Medium Rounded (12px)', '12px')">
+                            <div class="item-left">
+                                <span class="item-check" id="check-shape-medium"></span>
+                                <span class="item-text">M3 Medium Rounded (12px)</span>
+                            </div>
+                            <span class="m3-dropdown-badge">12px</span>
+                        </div>
+                        <div class="m3-dropdown-item" id="shape-item-small" onclick="applyShapeDensity('small', 'M3 Compact Minimal (8px)', '8px')">
+                            <div class="item-left">
+                                <span class="item-check" id="check-shape-small"></span>
+                                <span class="item-text">M3 Compact Minimal (8px)</span>
+                            </div>
+                            <span class="m3-dropdown-badge">8px</span>
+                        </div>
+                    </div>
+                    <select class="m3-select" id="shape-density-select" style="display:none;" onchange="applyShapeDensity(this.value, window.shapeDensityMap[this.value] || this.value)">
+                        <option value="full">Full Pill & Dynamic Morph (9999px)</option>
+                        <option value="large">M3 Large Rounded (16px)</option>
+                        <option value="medium">M3 Medium Rounded (12px)</option>
+                        <option value="small">M3 Compact Minimal (8px)</option>
                     </select>
                 </div>
             </div>
@@ -6465,7 +6564,7 @@
                                 <span>Customize text & icon colors for Home, Comment, and Tools tabs</span>
                             </div>
                             <div style="display:flex; align-items:center; gap:6px;">
-                                <span id="tab-color-hex-label" style="font-family:'Fira Code', monospace; font-size:11px; opacity:0.85;">#FFFFFF</span>
+                                <span id="tab-color-hex-label" style="font-family:var(--md-sys-font-family); font-weight:700; font-size:11px; opacity:0.85;">#FFFFFF</span>
                                 <input type="color" id="tab-color-picker" value="#FFFFFF" style="width:24px; height:24px; border:none; border-radius:50%; cursor:pointer; background:transparent;" onchange="setCustomTabColor(this.value)">
                             </div>
                         </div>
@@ -6562,7 +6661,7 @@
                         <div>
                             <div style="display:flex; align-items:center; gap:8px;">
                                 <div style="display:flex; flex-direction:column;"><span style="font-size:16px; font-weight:900; color:var(--md-sys-color-on-surface);">Tillu Sarkar</span><span style="font-size:12px; font-weight:700; color:var(--md-sys-color-primary);" id="github-profile-display">@theadarshvish6510</span></div>
-                                <span style="font-size:10px; padding:1px 6px; border-radius:6px; background:rgba(255,255,255,0.1); color:#E0E0E0; font-family:'Fira Code', monospace;">Verified</span>
+                                <span style="font-size:10px; padding:1px 6px; border-radius:6px; background:rgba(255,255,255,0.1); color:#E0E0E0; font-family:var(--md-sys-font-family); font-weight:700;">Verified</span>
                             </div>
                             <div style="font-size:12px; color:var(--md-sys-color-secondary); margin-top:2px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                                 <span>📧 thetilludoggy6510@gmail.com</span>
@@ -6576,8 +6675,8 @@
 
                     <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                         <div style="display:flex; align-items:center; background:rgba(255,255,255,0.06); border:1px solid var(--md-sys-color-outline-variant); border-radius:12px; padding:2px 8px;">
-                            <span style="font-size:12px; opacity:0.6; font-family:'Fira Code', monospace; margin-right:4px;">@</span>
-                            <input type="text" id="github-username-input" value="theadarshvish6510" placeholder="GitHub username" style="background:transparent; border:none; outline:none; color:var(--md-sys-color-on-surface); font-size:12px; font-family:'Fira Code', monospace; width:140px; padding:6px 0;" onkeydown="if(event.key==='Enter') saveGitHubUsername()">
+                            <span style="font-size:12px; opacity:0.6; font-family:var(--md-sys-font-family); font-weight:700; margin-right:4px;">@</span>
+                            <input type="text" id="github-username-input" value="theadarshvish6510" placeholder="GitHub username" style="background:transparent; border:none; outline:none; color:var(--md-sys-color-on-surface); font-size:12px; font-family:var(--md-sys-font-family); font-weight:600; width:140px; padding:6px 0;" onkeydown="if(event.key==='Enter') saveGitHubUsername()">
                             <button onclick="saveGitHubUsername()" style="background:transparent; border:none; cursor:pointer; color:var(--md-sys-color-primary); font-size:11px; font-weight:700; padding:4px 6px;" title="Save Handle">Save</button>
                         </div>
                         <a href="https://github.com/theadarshvish6510" target="_blank" rel="noopener noreferrer" class="export-btn-m3" style="background:var(--md-sys-color-primary); color:var(--md-sys-color-on-primary); font-weight:700; border:none; padding:8px 16px; border-radius:12px; display:inline-flex; align-items:center; gap:6px; text-decoration:none;">
@@ -6610,7 +6709,7 @@
 
             <div class="shortcut-record-box recording" id="shortcutRecordDisplay" tabindex="0">
                 <span class="material-symbols-rounded" style="font-size:32px; color:var(--md-sys-color-primary); animation:pulse 1.5s infinite;">radio_button_checked</span>
-                <div style="font-size:16px; font-weight:800; font-family:'Fira Code', monospace; letter-spacing:0.5px;" id="recordedKeyDisplay">
+                <div style="font-size:16px; font-weight:800; font-family:var(--md-sys-font-family); letter-spacing:0.5px;" id="recordedKeyDisplay">
                     [ Press keys on your keyboard... ]
                 </div>
                 <div style="font-size:11.5px; opacity:0.75;" id="recordedKeyHelp">
@@ -6870,7 +6969,7 @@
             primaryColor: safeGetStorage('pdf_primary_color', '#8A2BE2'),
             secondaryColor: safeGetStorage('pdf_secondary_color', '#364468'),
             tertiaryColor: safeGetStorage('pdf_tertiary_color', '#00F5FF'),
-            font: safeGetStorage('pdf_font', "'Google Sans Flex', sans-serif")
+            font: safeGetStorage('pdf_font_v2', "'Google Sans Flex', sans-serif")
         };
 
         const toast = document.getElementById('toast');
@@ -7270,6 +7369,7 @@
             safeSetStorage('pdf_secondary_color', effectiveSecondary);
             safeSetStorage('pdf_tertiary_color', effectiveTertiary);
             safeSetStorage('pdf_font', AppState.font);
+            safeSetStorage('pdf_font_v2', AppState.font);
 
             document.querySelectorAll('#mode-segmented .segmented-btn').forEach(btn => {
                 btn.classList.toggle('active', btn.dataset.mode === AppState.mode);
@@ -7984,7 +8084,11 @@
         function saveCanvasStates(num) { 
             const dCanvas = document.getElementById(`drawCanvas-${num}`);
             if (dCanvas && dCanvas.width > 0) {
-                pageCanvasStates[num] = dCanvas.toDataURL(); 
+                if (dCanvas._hasDrawn || dCanvas.dataset.hasStrokes === 'true') {
+                    pageCanvasStates[num] = dCanvas.toDataURL();
+                } else if (!pageCanvasStates[num]) {
+                    delete pageCanvasStates[num];
+                }
             }
             const wrapper = document.getElementById(`pdfWrapper-${num}`);
             if (wrapper) {
@@ -8009,9 +8113,18 @@
             ctx.clearRect(0, 0, canvas.width, canvas.height);
             
             if (pageCanvasStates[num]) {
+                canvas._hasDrawn = true;
+                canvas.dataset.hasStrokes = 'true';
                 let img1 = new Image(); 
-                img1.onload = () => ctx.drawImage(img1, 0, 0); 
+                img1.onload = () => {
+                    ctx.imageSmoothingEnabled = true;
+                    ctx.imageSmoothingQuality = 'high';
+                    ctx.drawImage(img1, 0, 0, canvas.width, canvas.height);
+                }; 
                 img1.src = pageCanvasStates[num];
+            } else {
+                canvas._hasDrawn = false;
+                canvas.dataset.hasStrokes = 'false';
             }
             
             if (pageAnnotationsStore[num]) {
@@ -8020,7 +8133,7 @@
                         wrapper.appendChild(el);
                     }
                     el.style.display = '';
-                    if (el.classList.contains('custom-widget') || el.classList.contains('callout-widget') || el.classList.contains('sticky-note') || el.classList.contains('highlight-area-annotation') || el.classList.contains('remove-box-annotation')) {
+                    if (el.classList.contains('custom-widget') || el.classList.contains('callout-widget') || el.classList.contains('sticky-note') || el.classList.contains('highlight-area-annotation') || el.classList.contains('remove-box-annotation') || el.classList.contains('underline-annotation') || el.classList.contains('strikethrough-annotation')) {
                         applyGenericResizer(el);
                     }
                 });
@@ -8082,7 +8195,8 @@
 
             // Calculate auto-fit scale (+15px larger on top/bottom/left/right)
             const firstPage = await pdfDoc.getPage(1);
-            const unscaledViewport = firstPage.getViewport({ scale: 1.0 });
+            const firstPageRot = ((firstPage.rotate || 0) + (window.currentPdfRotation || 0)) % 360;
+            const unscaledViewport = firstPage.getViewport({ scale: 1.0, rotation: firstPageRot });
             const workspaceEl = document.getElementById('workspace');
             const availWidth = (workspaceEl.clientWidth || window.innerWidth) - 10;
             const availHeight = (workspaceEl.clientHeight || window.innerHeight) - 180;
@@ -8097,7 +8211,7 @@
             // FIX: Use first page viewport as an initial placeholder for all pages.
             // The real dimensions are updated in renderSinglePageLazy when each page is actually rendered.
             // This correctly handles PDFs with mixed page sizes (e.g. landscape + portrait in one doc).
-            const firstPageVP = firstPage.getViewport({ scale: finalScale });
+            const firstPageVP = firstPage.getViewport({ scale: finalScale, rotation: firstPageRot });
             const defaultW = Math.floor(firstPageVP.width);
             const defaultH = Math.floor(firstPageVP.height);
 
@@ -8282,7 +8396,8 @@
                 if (renderGen !== undefined && renderGen !== (window._pdfRenderGeneration || 0)) return;
                 if (!wrapper.isConnected) return;
 
-                const viewport = page.getViewport({ scale: window.currentRenderedScale || 1.0 });
+                const pageRotation = ((page.rotate || 0) + (window.currentPdfRotation || 0)) % 360;
+                const viewport = page.getViewport({ scale: window.currentRenderedScale || 1.0, rotation: pageRotation });
 
                 const canvasPDF = document.getElementById(`pdfCanvas-${num}`);
                 const textLayer = document.getElementById(`textLayer-${num}`);
@@ -8307,7 +8422,7 @@
                 canvasPDF.height = Math.max(1, Math.floor(pageH * hdScale));
                 canvasPDF.style.width = `${pageW}px`;
                 canvasPDF.style.height = `${pageH}px`;
-                canvasPDF.style.transform = (window.currentPdfRotation && window.currentPdfRotation % 360 !== 0) ? `rotate(${window.currentPdfRotation}deg)` : '';
+                canvasPDF.style.transform = '';
 
                 const ctxPDF = canvasPDF.getContext('2d', { alpha: false });
                 ctxPDF.fillStyle = '#ffffff';
@@ -8605,7 +8720,8 @@
         /* --- 5. ULTRA-FAST EXPORT & HD REAL PDF SAVING ENGINE --- */
         async function bakePageFast(num) {
             const page = await pdfDoc.getPage(num);
-            const nativeViewport = page.getViewport({ scale: 1.0 });
+            const pageRotation = ((page.rotate || 0) + (window.currentPdfRotation || 0)) % 360;
+            const nativeViewport = page.getViewport({ scale: 1.0, rotation: pageRotation });
             const ptWidth = nativeViewport.width;
             const ptHeight = nativeViewport.height;
 
@@ -8614,7 +8730,7 @@
             const maxDim = Math.max(ptWidth, ptHeight);
             const scaleForHD = 2048 / (maxDim || 1);
             const targetScale = Math.max(2.0, Math.min(2.5, scaleForHD));
-            const viewport = page.getViewport({ scale: targetScale });
+            const viewport = page.getViewport({ scale: targetScale, rotation: pageRotation });
             const offCanvas = document.createElement('canvas');
             offCanvas.width = Math.round(viewport.width);
             offCanvas.height = Math.round(viewport.height);
@@ -8874,6 +8990,7 @@
         }
 
         function hasPageModifications(num) {
+            if ((window.currentPdfRotation || 0) % 360 !== 0) return true;
             if (window.pageCanvasStates && window.pageCanvasStates[num]) return true;
             const drawCanvas = document.getElementById(`drawCanvas-${num}`);
             if (drawCanvas && (drawCanvas._hasDrawn || drawCanvas.dataset.hasStrokes === 'true')) return true;
@@ -9163,7 +9280,8 @@
 
                 const targetPageNum = pageNum || 1;
                 const page = await pdfDoc.getPage(targetPageNum);
-                const unscaled = page.getViewport({ scale: 1.0 });
+                const pageRot = ((page.rotate || 0) + (window.currentPdfRotation || 0)) % 360;
+                const unscaled = page.getViewport({ scale: 1.0, rotation: pageRot });
                 const workspaceEl = document.getElementById('workspace');
                 
                 // Calculate available width inside workspace on laptop/desktop screen (+15px on left/right/top/bottom)
@@ -9207,7 +9325,8 @@
             }
             try {
                 const page = await pdfDoc.getPage(pageNum || 1);
-                const unscaled = page.getViewport({ scale: 1.0 });
+                const pageRot = ((page.rotate || 0) + (window.currentPdfRotation || 0)) % 360;
+                const unscaled = page.getViewport({ scale: 1.0, rotation: pageRot });
                 const workspaceEl = document.getElementById('workspace');
                 const availableH = Math.max(200, (workspaceEl ? workspaceEl.clientHeight : (window.innerHeight - 85)) - 10);
                 
@@ -9228,15 +9347,23 @@
 
         window.currentPdfRotation = window.currentPdfRotation || 0;
 
-        function applyPdfRotationState(deg) {
+        async function applyPdfRotationState(deg) {
             const normalized = ((deg % 360) + 360) % 360;
             window.currentPdfRotation = normalized;
-            document.querySelectorAll('.pdf-canvas').forEach(cvs => {
-                cvs.style.transform = normalized === 0 ? '' : `rotate(${normalized}deg)`;
-            });
+            if (pdfDoc) {
+                saveAllActiveCanvasStates();
+                await initSeamlessDocument();
+                if (isMiniPreviewModeActive && typeof renderMiniPreviewPage === 'function') {
+                    renderMiniPreviewPage(currentMiniPreviewPage || pageNum || 1);
+                }
+            }
         }
 
         function rotatePage() { 
+            if (!pdfDoc) {
+                showToast("Please open a PDF first!");
+                return;
+            }
             const prevRot = window.currentPdfRotation || 0;
             const nextRot = (prevRot + 90) % 360;
             applyPdfRotationState(nextRot);
@@ -9353,7 +9480,7 @@
             { id: 'prev_page', name: 'Previous Page (पिछला पेज)', desc: 'Go to previous PDF page', category: 'nav', icon: 'arrow_back', defaultKey: 'ArrowLeft', altKey: 'PageUp', run: () => { if (typeof prevPage === 'function') prevPage(); } },
             { id: 'first_page', name: 'First Page (पहला पेज)', desc: 'Jump directly to the first page (Page 1)', category: 'nav', icon: 'first_page', defaultKey: 'Home', run: () => { if (pdfDoc) { pageNum = 1; const w = document.getElementById('pdfWrapper-1'); if (w) w.scrollIntoView({ behavior: 'smooth', block: 'start' }); updatePageIndicators(1); } } },
             { id: 'last_page', name: 'Last Page (अंतिम पेज)', desc: 'Jump directly to the last PDF page', category: 'nav', icon: 'last_page', defaultKey: 'End', run: () => { if (pdfDoc) { pageNum = pdfDoc.numPages; const w = document.getElementById(`pdfWrapper-${pdfDoc.numPages}`); if (w) w.scrollIntoView({ behavior: 'smooth', block: 'start' }); updatePageIndicators(pdfDoc.numPages); } } },
-            { id: 'jump_page', name: 'Jump to Page (पेज नंबर भरें)', desc: 'Focus page number box to jump', category: 'nav', icon: 'pin', defaultKey: 'Ctrl+G', run: () => { const inp = document.getElementById('pageNumberInput') || document.getElementById('jumpPageInput'); if (inp) { inp.focus(); if (inp.select) inp.select(); } } },
+            { id: 'jump_page', name: 'Jump to Page (पेज नंबर भरें)', desc: 'Focus page number box to jump', category: 'nav', icon: 'pin', defaultKey: 'Ctrl+G', run: () => { const inp = document.getElementById('bottomPageInput') || document.getElementById('pageNumberInput') || document.getElementById('jumpPageInput'); if (inp && inp.offsetParent !== null) { inp.focus(); if (inp.select) inp.select(); } else if (typeof openPageJumpModal === 'function') { openPageJumpModal(); } } },
 
             // 2. Tools & Drawing (टूल्स और ड्रॉइंग)
             { id: 'tool_select', name: 'Select Tool (सेलेक्ट / कर्सर टूल)', desc: 'Pointer mode to select text, click & drag notes', category: 'tools', icon: 'arrow_selector_tool', defaultKey: 'V', run: () => { setMode('select', document.getElementById('btnSelectMode')); showToast("👆 Select Tool Active (V)"); } },
@@ -9377,7 +9504,7 @@
             { id: 'box_concept', name: 'Conceptual Box (कॉन्सेप्ट बॉक्स)', desc: 'Insert Conceptual Question study box', category: 'notes', icon: 'lightbulb', defaultKey: 'Alt+C', run: () => { switchTab('tools'); const b = document.getElementById('btnConceptBox') || document.querySelector('button[onclick*="Conceptual Question"]'); setNeetBoxMode('Conceptual Question', b); showToast("🧠 Conceptual Box Mode Active (Alt+C)"); } },
             { id: 'box_dpp', name: 'DPP Question Box (डीपीपी बॉक्स)', desc: 'Insert Daily Practice Problem study box', category: 'notes', icon: 'quiz', defaultKey: 'Alt+D', run: () => { switchTab('tools'); const b = document.getElementById('btnDppBox') || document.querySelector('button[onclick*="DPP Question"]'); setNeetBoxMode('DPP Question', b); showToast("📝 DPP Box Mode Active (Alt+D)"); } },
             { id: 'box_revision', name: 'Revision Box (रिवीजन बॉक्स)', desc: 'Insert High-Yield Revision study box', category: 'notes', icon: 'auto_stories', defaultKey: 'Alt+R', run: () => { switchTab('tools'); const b = document.getElementById('btnRevBox') || document.querySelector('button[onclick*="Revision Question"]'); setNeetBoxMode('Revision Question', b); showToast("📖 Revision Box Mode Active (Alt+R)"); } },
-            { id: 'clear_annotations', name: 'Clear Page Annotations (पेज साफ करें)', desc: 'Clear all annotations & drawings on current page', category: 'notes', icon: 'cleaning_services', defaultKey: 'Ctrl+Alt+C', run: () => { if (typeof clearCurrentPageAnnotations === 'function') clearCurrentPageAnnotations(); } },
+            { id: 'clear_annotations', name: 'Clear Page Annotations (पेज साफ करें)', desc: 'Clear all annotations & drawings on current page', category: 'notes', icon: 'cleaning_services', defaultKey: 'Ctrl+Alt+C', run: () => { if (typeof executeClearCurrentPageAnnotations === 'function') executeClearCurrentPageAnnotations(); else if (typeof openClearAnnotationsModal === 'function') openClearAnnotationsModal(); } },
 
             // 4. Zoom & View Modes (ज़ूम और व्यू मोड)
             { id: 'zoom_in', name: 'Zoom In (ज़ूम इन)', desc: 'Increase PDF magnification scale', category: 'view', icon: 'zoom_in', defaultKey: 'Ctrl+=', altKey: 'Ctrl++', run: () => { const newScale = Math.min(5.0, (window.currentRenderedScale || 1.0) + 0.15); updateZoomScaler(newScale); showToast(`Zoom: ${Math.round(newScale * 100)}%`); } },
@@ -9395,12 +9522,12 @@
             { id: 'toggle_calculator', name: 'Scientific Calculator (कैलकुलेटर)', desc: 'Open or close floating scientific calculator', category: 'view', icon: 'calculate', defaultKey: 'Alt+K', run: () => { if (typeof toggleCalculator === 'function') toggleCalculator(); } },
 
             // 5. File & System Operations (फाइल और सिस्टम)
-            { id: 'file_open', name: 'Open PDF Document (पीडीएफ खोलें)', desc: 'Open PDF file from device storage', category: 'system', icon: 'file_open', defaultKey: 'Ctrl+O', run: () => { if (typeof openSystemPdfWithFileHandle === 'function') openSystemPdfWithFileHandle(); else document.getElementById('pdfFileInput')?.click(); } },
+            { id: 'file_open', name: 'Open PDF Document (पीडीएफ खोलें)', desc: 'Open PDF file from device storage', category: 'system', icon: 'file_open', defaultKey: 'Ctrl+O', run: () => { if (typeof openSystemPdfWithFileHandle === 'function') openSystemPdfWithFileHandle(); else document.getElementById('pdfUploader')?.click(); } },
             { id: 'file_save', name: 'Direct Fast Save (तुरंत सेव करें)', desc: 'Fast save PDF without quality loss', category: 'system', icon: 'save', defaultKey: 'Ctrl+S', run: () => { if (typeof directSaveCurrentPdf === 'function') directSaveCurrentPdf(); } },
-            { id: 'file_download', name: 'Download PDF (डाउनलोड करें)', desc: 'Export annotated PDF file with original clarity', category: 'system', icon: 'download', defaultKey: 'Ctrl+Shift+S', run: () => { if (typeof downloadPdf === 'function') downloadPdf(); else if (typeof exportAllPagesToPDF === 'function') exportAllPagesToPDF(); } },
+            { id: 'file_download', name: 'Download PDF (डाउनलोड करें)', desc: 'Export annotated PDF file with original clarity', category: 'system', icon: 'download', defaultKey: 'Ctrl+Shift+S', run: () => { if (typeof saveRealHDPDF === 'function') saveRealHDPDF(); } },
             { id: 'file_print', name: 'Print PDF (प्रिंट करें)', desc: 'Print active PDF document', category: 'system', icon: 'print', defaultKey: 'Ctrl+P', run: () => { window.print(); } },
-            { id: 'doc_manager', name: 'Documents Manager (दस्तावेज़ प्रबंधक)', desc: 'Open multi-PDF switcher and manager', category: 'system', icon: 'folder_open', defaultKey: 'Ctrl+M', run: () => { if (typeof openMultiDocModal === 'function') openMultiDocModal(); } },
-            { id: 'search_find', name: 'Find in PDF (सर्च / खोजें)', desc: 'Open search and text finding bar', category: 'system', icon: 'search', defaultKey: 'Ctrl+F', run: () => { if (typeof toggleSearch === 'function') toggleSearch(); else { const s = document.getElementById('searchBar'); if (s) { s.style.display = 'flex'; document.getElementById('searchInput')?.focus(); } } } },
+            { id: 'doc_manager', name: 'Documents Manager (दस्तावेज़ प्रबंधक)', desc: 'Open multi-PDF switcher and manager', category: 'system', icon: 'folder_open', defaultKey: 'Ctrl+M', run: () => { if (typeof openMultiPdfDialog === 'function') openMultiPdfDialog(null, document.getElementById('btnMultiDoc')); } },
+            { id: 'search_find', name: 'Find in PDF (सर्च / खोजें)', desc: 'Open search and text finding bar', category: 'system', icon: 'search', defaultKey: 'Ctrl+F', run: () => { if (typeof toggleSearch === 'function') toggleSearch(); } },
             { id: 'undo', name: 'Undo Action (पूर्ववत / अनडू)', desc: 'Undo last drawing or annotation', category: 'system', icon: 'undo', defaultKey: 'Ctrl+Z', run: () => { if (typeof undo === 'function') undo(); } },
             { id: 'redo', name: 'Redo Action (रीडू)', desc: 'Redo previously undone action', category: 'system', icon: 'redo', defaultKey: 'Ctrl+Y', altKey: 'Ctrl+Shift+Z', run: () => { if (typeof redo === 'function') redo(); } },
             { id: 'study_timer', name: 'Study Timer Play/Pause (टाइमर)', desc: 'Start or pause focus study timer', category: 'system', icon: 'timer', defaultKey: 'Space', run: () => { if (typeof timerInterval !== 'undefined' && timerInterval) { if (typeof stopTimer === 'function') stopTimer(); showToast("⏸️ Study Timer Paused"); } else { if (typeof startTimer === 'function') startTimer(); showToast("▶️ Study Timer Started"); } } },
@@ -10225,12 +10352,13 @@
 
             // FAST-PATH 2: Crisp vector rendering with high-speed smoothing and pure white background
             pdfDoc.getPage(targetNum).then(page => {
-                const unscaled = page.getViewport({ scale: 1.0 });
+                const pageRot = ((page.rotate || 0) + (window.currentPdfRotation || 0)) % 360;
+                const unscaled = page.getViewport({ scale: 1.0, rotation: pageRot });
                 const baseFitScale = FIXED_MINI_BASE_WIDTH / (unscaled.width || 600);
                 const finalScale = (baseFitScale || 0.35) * miniPreviewZoomLevel;
 
                 const hiDpiFactor = window.devicePixelRatio && window.devicePixelRatio > 1 ? window.devicePixelRatio : 1.5;
-                const viewport = page.getViewport({ scale: finalScale * hiDpiFactor });
+                const viewport = page.getViewport({ scale: finalScale * hiDpiFactor, rotation: pageRot });
                 
                 const cssW = Math.floor(viewport.width / hiDpiFactor);
                 const cssH = Math.floor(viewport.height / hiDpiFactor);
@@ -10582,10 +10710,10 @@
             contentEl.addEventListener('input', function() {
                 const text = this.innerText;
                 const hasDevanagari = /[\u0900-\u097F]/.test(text);
-                if (hasDevanagari) {
-                    this.style.fontFamily = "'Kalam', cursive";
+                if (hasDevanagari && !this.dataset.userSelectedFont) {
+                    this.style.fontFamily = "'Google Sans Flex', 'Kalam', sans-serif";
                 } else if (!this.style.fontFamily) {
-                    this.style.fontFamily = "'Comic Neue', cursive";
+                    this.style.fontFamily = "var(--md-sys-font-family)";
                 }
             });
 
@@ -11812,6 +11940,8 @@
             }
         }
 
+        window.clearCurrentPageAnnotations = executeClearCurrentPageAnnotations;
+
         function executeClearCurrentPageAnnotations() {
             const dialog = document.getElementById('m3ClearAnnotationsDialog');
             if (dialog && typeof dialog.close === 'function') dialog.close();
@@ -11822,13 +11952,13 @@
             
             const dCanvas = document.getElementById(`drawCanvas-${currentPage}`);
             const dCtx = dCanvas ? dCanvas.getContext('2d') : null;
-            const prevCanvasData = (dCanvas && dCanvas.width > 0) ? dCanvas.toDataURL() : (pageCanvasStates[currentPage] || null);
+            const prevCanvasData = (dCanvas && dCanvas.width > 0 && (dCanvas._hasDrawn || pageCanvasStates[currentPage])) ? dCanvas.toDataURL() : (pageCanvasStates[currentPage] || null);
             
             // Collect all annotation elements on this page
-            const selector = '.sticky-note, .custom-shape-widget, .image-container, .callout-widget, .highlight-area-annotation, .underline-area-annotation, .strikethrough-area-annotation, .remove-box-annotation, .custom-box-widget, .custom-table-widget, .neet-box-annotation';
+            const selector = '.page-linked, .sticky-note, .custom-shape-widget, .image-container, .image-annotation-widget, .callout-widget, .highlight-area-annotation, .underline-annotation, .underline-area-annotation, .strikethrough-annotation, .strikethrough-area-annotation, .remove-box-annotation, .custom-widget, .custom-box-widget, .custom-table-widget, .neet-box-annotation, .latex-render-box, .text-annotation, .text-input-box';
             const elements = Array.from(wrapper.querySelectorAll(selector));
             
-            const hasDrawings = !isCanvasBlank(dCanvas) || !!pageCanvasStates[currentPage];
+            const hasDrawings = !!prevCanvasData || !isCanvasBlank(dCanvas);
             if (elements.length === 0 && !hasDrawings) {
                 showToast("No annotations to clear on this page.");
                 return;
@@ -11840,6 +11970,8 @@
             // Clear drawing canvas and remove DOM elements
             if (dCtx && dCanvas) {
                 dCtx.clearRect(0, 0, dCanvas.width, dCanvas.height);
+                dCanvas._hasDrawn = false;
+                dCanvas.dataset.hasStrokes = 'false';
             }
             delete pageCanvasStates[currentPage];
             elements.forEach(el => el.remove());
@@ -12628,10 +12760,10 @@
                         <button class="note-list-btn" onclick="indentNoteList(this, 1)" title="Indent / Sub-bullet (Tab)"><span class="material-symbols-rounded" style="font-size:13px;">format_indent_increase</span></button>
                         <button class="note-list-btn" onclick="indentNoteList(this, -1)" title="Outdent / Decrease Indent (Shift+Tab)"><span class="material-symbols-rounded" style="font-size:13px;">format_indent_decrease</span></button>
                         <button class="note-list-btn" onclick="sanitizeAndFormatContent(this.closest('.sticky-note').querySelector('.sticky-content'))" style="font-weight:900;" title="Render LaTeX/KaTeX formulas [Ctrl+M]">f(x)</button>
-                        <select onchange="this.closest('.sticky-note').querySelector('.sticky-content').style.fontFamily = this.value" style="font-size:10px; background:#fff; color:#222; border:1px solid #eab308; border-radius:4px; padding:1px 3px; cursor:pointer; outline:none;">
+                        <select onchange="const sc = this.closest('.sticky-note').querySelector('.sticky-content'); sc.style.fontFamily = this.value; sc.dataset.userSelectedFont = 'true';" style="font-size:10px; background:#fff; color:#222; border:1px solid #eab308; border-radius:4px; padding:1px 3px; cursor:pointer; outline:none;">
+                            <option value="'Google Sans Flex', sans-serif" selected>Google Sans Flex</option>
                             <option value="'Kalam', cursive">Kalam (Hindi)</option>
                             <option value="'Comic Neue', cursive">Comic Neue (Eng)</option>
-                            <option value="'Google Sans Flex', sans-serif">Google Sans</option>
                             <option value="'Fira Code', monospace">Fira Code</option>
                         </select>
                         <span class="material-symbols-rounded" style="cursor:pointer; font-size:15px; color:#dc2626;" onclick="deleteElementWithHistory(this.closest('.sticky-note'))">close</span>
@@ -13112,9 +13244,15 @@
                 sX = e.clientX - rect.left;
                 sY = e.clientY - rect.top;
 
-                beforeDrawData = dCanvas.toDataURL();
-                snapshotImg = new Image();
-                snapshotImg.src = beforeDrawData;
+                const isPenStrokeMode = (cMode === 'pen' || cMode === 'draw' || cMode === 'free_highlighter');
+                if (isPenStrokeMode && (dCanvas._hasDrawn || pageCanvasStates[pageIndex])) {
+                    beforeDrawData = dCanvas.toDataURL();
+                    snapshotImg = new Image();
+                    snapshotImg.src = beforeDrawData;
+                } else {
+                    beforeDrawData = null;
+                    snapshotImg = null;
+                }
 
                 activeDrawingSession = {
                     isDrawing: true,
@@ -13194,26 +13332,39 @@
                         dCtx.stroke();
                     }
 
+                    dCanvas._hasDrawn = true;
+                    dCanvas.dataset.hasStrokes = 'true';
                     const afterDrawData = dCanvas.toDataURL();
                     const prevData = beforeDrawData;
                     pageCanvasStates[pageIndex] = afterDrawData;
+                    saveCanvasStates(pageIndex);
 
                     UndoRedoManager.push({
                         undo: () => {
                             dCtx.clearRect(0, 0, dCanvas.width, dCanvas.height);
                             if (prevData) {
+                                dCanvas._hasDrawn = true;
+                                dCanvas.dataset.hasStrokes = 'true';
                                 const img = new Image();
-                                img.onload = () => { dCtx.drawImage(img, 0, 0); };
+                                img.onload = () => { dCtx.drawImage(img, 0, 0, dCanvas.width, dCanvas.height); };
                                 img.src = prevData;
+                                pageCanvasStates[pageIndex] = prevData;
+                            } else {
+                                dCanvas._hasDrawn = false;
+                                dCanvas.dataset.hasStrokes = 'false';
+                                delete pageCanvasStates[pageIndex];
                             }
-                            pageCanvasStates[pageIndex] = prevData;
+                            saveCanvasStates(pageIndex);
                         },
                         redo: () => {
                             dCtx.clearRect(0, 0, dCanvas.width, dCanvas.height);
+                            dCanvas._hasDrawn = true;
+                            dCanvas.dataset.hasStrokes = 'true';
                             const img = new Image();
-                            img.onload = () => { dCtx.drawImage(img, 0, 0); };
+                            img.onload = () => { dCtx.drawImage(img, 0, 0, dCanvas.width, dCanvas.height); };
                             img.src = afterDrawData;
                             pageCanvasStates[pageIndex] = afterDrawData;
+                            saveCanvasStates(pageIndex);
                         }
                     });
 
@@ -14188,11 +14339,17 @@
           }
           applyGenericResizer(element);
         } else if (element.classList.contains('custom-widget')) {
-          const content = element.querySelector('[contenteditable="true"]');
-          if (content && typeof attachSmartMultilingualListeners === 'function') {
-            attachSmartMultilingualListeners(content);
+          element.querySelectorAll('[contenteditable="true"]').forEach(content => {
+            if (typeof attachSmartMultilingualListeners === 'function') {
+              attachSmartMultilingualListeners(content);
+            }
+          });
+          const tableEl = element.querySelector('table');
+          if (tableEl && typeof makeTableColumnsResizable === 'function') {
+            makeTableColumnsResizable(tableEl);
           }
-        } else if (element.classList.contains('highlight-area-annotation') || element.classList.contains('remove-box-annotation')) {
+          applyGenericResizer(element);
+        } else if (element.classList.contains('highlight-area-annotation') || element.classList.contains('remove-box-annotation') || element.classList.contains('underline-annotation') || element.classList.contains('strikethrough-annotation')) {
           applyGenericResizer(element);
         } else if (element.classList.contains('custom-shape-widget')) {
           if (typeof applyShapeResizers === 'function') {
@@ -14214,13 +14371,15 @@
         }
 
         element.onpointerdown = (ev) => {
-          if (ev.target.closest('.sticky-header') || ev.target.closest('.callout-header') || ev.target.closest('.widget-header-drag') || ev.target.closest('.custom-resizer') || ev.target.closest('.shape-resizer') || ev.target.closest('.img-resizer')) return;
+          if (ev.target.closest('.sticky-header') || ev.target.closest('.callout-header') || ev.target.closest('.widget-header-drag') || ev.target.closest('.highlight-toolbar') || ev.target.closest('.remove-box-toolbar') || ev.target.closest('.custom-resizer') || ev.target.closest('.shape-resizer') || ev.target.closest('.img-resizer') || ev.target.closest('[contenteditable="true"]')) return;
           document.querySelectorAll('.is-selected').forEach(el => el.classList.remove('is-selected'));
           element.classList.add('is-selected');
+          dragContainer(ev, element);
         };
       }
 
-      // Hook global save state into IndexedDB
+      // Hook global save state into IndexedDB with debouncing for 60fps performance
+      const _idbSaveTimers = {};
       const originalSaveCanvasStates = window.saveCanvasStates;
       window.saveCanvasStates = function (num) {
         if (typeof originalSaveCanvasStates === 'function') {
@@ -14228,16 +14387,21 @@
         }
 
         if (window.AMPdfStorage && currentDocumentChecksum && currentDocumentChecksum !== 'initial-empty-doc') {
-          const dCanvas = document.getElementById(`drawCanvas-${num}`);
-          const drawingData = dCanvas ? dCanvas.toDataURL() : (pageCanvasStates[num] || null);
+          if (_idbSaveTimers[num]) clearTimeout(_idbSaveTimers[num]);
+          _idbSaveTimers[num] = setTimeout(() => {
+            delete _idbSaveTimers[num];
+            const dCanvas = document.getElementById(`drawCanvas-${num}`);
+            const hasDrawn = dCanvas && (dCanvas._hasDrawn || dCanvas.dataset.hasStrokes === 'true');
+            const drawingData = hasDrawn ? dCanvas.toDataURL() : (pageCanvasStates[num] || null);
 
-          const wrapper = document.getElementById(`pdfWrapper-${num}`);
-          const annotationNodes = wrapper ? Array.from(wrapper.querySelectorAll('.page-linked')) : (pageAnnotationsStore[num] || []);
-          const annotationsHtml = annotationNodes.map(node => (node && typeof node === 'object' && node.outerHTML) ? node.outerHTML : (typeof node === 'string' ? node : '')).filter(Boolean);
+            const wrapper = document.getElementById(`pdfWrapper-${num}`);
+            const annotationNodes = wrapper ? Array.from(wrapper.querySelectorAll('.page-linked')) : (pageAnnotationsStore[num] || []);
+            const annotationsHtml = annotationNodes.map(node => (node && typeof node === 'object' && node.outerHTML) ? node.outerHTML : (typeof node === 'string' ? node : '')).filter(Boolean);
 
-          window.AMPdfStorage.savePageState(currentDocumentChecksum, num, drawingData, annotationsHtml).catch(e => {
-            console.warn(`[IDB AutoSave Error: Page ${num}]`, e);
-          });
+            window.AMPdfStorage.savePageState(currentDocumentChecksum, num, drawingData, annotationsHtml).catch(e => {
+              console.warn(`[IDB AutoSave Error: Page ${num}]`, e);
+            });
+          }, 180);
         }
       };
 
@@ -15855,39 +16019,195 @@
         let hoverTimer = null;
         let activeTarget = null;
 
-        // Default shortcut associations
+        // Default shortcut associations and action ID mapping
         const DEFAULT_SHORTCUT_MAP = {
             'btnSavePDF': 'Ctrl+S',
+            'btnSearchPdf': 'Ctrl+F',
             'btnUndo': 'Ctrl+Z',
             'btnRedo': 'Ctrl+Y',
             'btnSelectMode': 'V',
             'btnDrawTool': 'P',
             'btnHlTool': 'Shift+H',
-            'btnMultiDoc': 'M',
+            'btnMultiDoc': 'Ctrl+M',
             'btnSettings': 'Ctrl+,',
-            'btnAdjustWidth': 'W',
-            'btnNextPage': 'PageDown',
-            'btnPrevPage': 'PageUp'
+            'btnAdjustWidth': 'Ctrl+9',
+            'btnNextPage': 'ArrowRight',
+            'btnPrevPage': 'ArrowLeft'
+        };
+        const ELEMENT_TO_ACTION_ID = {
+            'btnSavePDF': 'file_save',
+            'btnSearchPdf': 'search_find',
+            'btnUndo': 'undo',
+            'btnRedo': 'redo',
+            'btnSelectMode': 'tool_select',
+            'btnDrawTool': 'tool_pen',
+            'btnHlTool': 'tool_free_hl',
+            'btnMultiDoc': 'doc_manager',
+            'btnSettings': 'settings_open',
+            'btnAdjustWidth': 'fit_width',
+            'btnNextPage': 'next_page',
+            'btnPrevPage': 'prev_page'
         };
 
         function getShortcutForElement(el) {
             if (!el) return '';
-            // Check element id
+            if (el.id && ELEMENT_TO_ACTION_ID[el.id] && window.StudioCustomShortcuts && typeof window.StudioCustomShortcuts.getActiveKey === 'function') {
+                const activeKey = window.StudioCustomShortcuts.getActiveKey(ELEMENT_TO_ACTION_ID[el.id]);
+                if (activeKey) return activeKey;
+            }
             if (el.id && DEFAULT_SHORTCUT_MAP[el.id]) {
-                // If user customized this shortcut, check window.customShortcutsStore
                 if (window.customShortcutsStore && window.customShortcutsStore[el.id]) {
                     return window.customShortcutsStore[el.id];
                 }
                 return DEFAULT_SHORTCUT_MAP[el.id];
             }
-            // Check data-shortcut
             if (el.dataset && el.dataset.shortcut) return el.dataset.shortcut;
-            // Parse from title if contains parens e.g. "Save (Ctrl+S)"
             const rawTitle = el.getAttribute('data-original-title') || '';
             const match = rawTitle.match(/\((Ctrl\+[A-Z0-9,]|Cmd\+[A-Z0-9,]|Alt\+[A-Z0-9]|Shift\+[A-Z0-9]|[A-Z]|PageDown|PageUp)\)/i);
             if (match) return match[1];
             return '';
         }
+
+        /* --- FIND-IN-PDF SEARCH ENGINE --- */
+        let _pdfSearchMatches = [];
+        let _pdfSearchActiveIdx = -1;
+        let _pdfSearchQuery = '';
+        let _pdfSearchDebounce = null;
+        let _pdfPageTextCache = {};
+
+        window.toggleSearch = function(forceState) {
+            const bar = document.getElementById('searchBar');
+            const inp = document.getElementById('searchInput');
+            if (!bar) return;
+            const isCurrentlyOpen = bar.style.display === 'flex';
+            const nextState = typeof forceState === 'boolean' ? forceState : !isCurrentlyOpen;
+            if (nextState) {
+                bar.style.display = 'flex';
+                if (inp) {
+                    inp.focus();
+                    inp.select();
+                    if (inp.value.trim()) executePdfSearch(inp.value);
+                }
+            } else {
+                bar.style.display = 'none';
+                clearPdfSearchHighlights();
+            }
+        };
+
+        function clearPdfSearchHighlights() {
+            document.querySelectorAll('.pdf-search-match, .pdf-search-match-active').forEach(el => {
+                el.classList.remove('pdf-search-match', 'pdf-search-match-active');
+            });
+        }
+
+        window.executePdfSearch = function(query) {
+            if (_pdfSearchDebounce) clearTimeout(_pdfSearchDebounce);
+            _pdfSearchDebounce = setTimeout(async () => {
+                const q = (query || '').trim().toLowerCase();
+                _pdfSearchQuery = q;
+                const countEl = document.getElementById('searchMatchCount');
+                clearPdfSearchHighlights();
+                _pdfSearchMatches = [];
+                _pdfSearchActiveIdx = -1;
+
+                if (!q || !pdfDoc) {
+                    if (countEl) countEl.textContent = '0/0';
+                    return;
+                }
+
+                const docId = window.activeDocId || 'default';
+                if (!_pdfPageTextCache[docId]) _pdfPageTextCache[docId] = {};
+
+                for (let p = 1; p <= pdfDoc.numPages; p++) {
+                    if (_pdfSearchQuery !== q) return;
+                    let items = _pdfPageTextCache[docId][p];
+                    if (!items) {
+                        try {
+                            const page = await pdfDoc.getPage(p);
+                            const tc = await page.getTextContent();
+                            items = (tc && tc.items) ? tc.items.map(it => it.str || '') : [];
+                            _pdfPageTextCache[docId][p] = items;
+                        } catch (e) {
+                            items = [];
+                        }
+                    }
+                    items.forEach((str, itemIdx) => {
+                        if (str && str.toLowerCase().includes(q)) {
+                            _pdfSearchMatches.push({ page: p, itemIdx, text: str });
+                        }
+                    });
+                }
+
+                if (_pdfSearchMatches.length === 0) {
+                    if (countEl) countEl.textContent = '0/0';
+                    showToast(`No matches found for "${query.trim()}"`);
+                    return;
+                }
+
+                // Prefer starting from current visible page
+                let startIdx = _pdfSearchMatches.findIndex(m => m.page >= (pageNum || 1));
+                if (startIdx === -1) startIdx = 0;
+                _pdfSearchActiveIdx = startIdx;
+                await highlightCurrentSearchMatch();
+            }, 180);
+        };
+
+        async function highlightCurrentSearchMatch() {
+            const countEl = document.getElementById('searchMatchCount');
+            if (_pdfSearchMatches.length === 0 || _pdfSearchActiveIdx < 0) {
+                if (countEl) countEl.textContent = '0/0';
+                return;
+            }
+            if (countEl) countEl.textContent = `${_pdfSearchActiveIdx + 1}/${_pdfSearchMatches.length}`;
+            const match = _pdfSearchMatches[_pdfSearchActiveIdx];
+            if (!match) return;
+
+            if (pageNum !== match.page) {
+                scrollToPage(match.page, 'smooth');
+            }
+            await renderSinglePageLazy(match.page);
+
+            // Allow textLayer time to populate
+            setTimeout(() => {
+                clearPdfSearchHighlights();
+                const q = _pdfSearchQuery;
+                if (!q) return;
+                document.querySelectorAll('.text-layer').forEach(tl => {
+                    const pNum = parseInt(tl.id.replace('textLayer-', ''), 10);
+                    let matchOrdinalOnPage = 0;
+                    tl.querySelectorAll('span').forEach(sp => {
+                        if ((sp.textContent || '').toLowerCase().includes(q)) {
+                            sp.classList.add('pdf-search-match');
+                            if (pNum === match.page) {
+                                const pageMatches = _pdfSearchMatches.filter(m => m.page === pNum);
+                                const activePageOrdinal = pageMatches.indexOf(match);
+                                if (matchOrdinalOnPage === activePageOrdinal) {
+                                    sp.classList.add('pdf-search-match-active');
+                                    sp.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                                }
+                                matchOrdinalOnPage++;
+                            }
+                        }
+                    });
+                });
+            }, 90);
+        }
+
+        window.findNextMatch = function() {
+            if (_pdfSearchMatches.length === 0) {
+                const inp = document.getElementById('searchInput');
+                if (inp && inp.value.trim()) executePdfSearch(inp.value);
+                return;
+            }
+            _pdfSearchActiveIdx = (_pdfSearchActiveIdx + 1) % _pdfSearchMatches.length;
+            highlightCurrentSearchMatch();
+        };
+
+        window.findPrevMatch = function() {
+            if (_pdfSearchMatches.length === 0) return;
+            _pdfSearchActiveIdx = (_pdfSearchActiveIdx - 1 + _pdfSearchMatches.length) % _pdfSearchMatches.length;
+            highlightCurrentSearchMatch();
+        };
 
         // Global delegate for tooltip hover
         document.addEventListener('mouseover', function(e) {

@@ -309,11 +309,35 @@ export const AnnotationItem: React.FC<AnnotationItemProps> = ({
         </div>
       )}
 
-      {/* 8. HIGHLIGHT RECTANGULAR AREA */}
-      {annotation.type === 'highlight_area' && (
+      {/* 8. HIGHLIGHT RECTANGULAR AREA & TEXT HIGHLIGHT */}
+      {(annotation.type === 'highlight_area' || annotation.type === 'text_highlight') && (
         <div
-          className="w-full h-full rounded"
+          className="w-full h-full rounded pointer-events-auto"
           style={{ backgroundColor: annotation.color || 'rgba(255, 235, 59, 0.35)' }}
+        />
+      )}
+
+      {/* 9. UNDERLINE & STRIKETHROUGH */}
+      {annotation.type === 'underline' && (
+        <div
+          className="w-full h-full border-b-2"
+          style={{ borderColor: annotation.color || '#00e676' }}
+        />
+      )}
+      {annotation.type === 'strikethrough' && (
+        <div className="w-full h-full flex items-center">
+          <div
+            className="w-full h-0.5"
+            style={{ backgroundColor: annotation.color || '#ff5252' }}
+          />
+        </div>
+      )}
+
+      {/* 10. WHITEOUT */}
+      {annotation.type === 'whiteout' && (
+        <div
+          className="w-full h-full rounded-sm shadow-sm"
+          style={{ backgroundColor: annotation.color || '#ffffff' }}
         />
       )}
     </div>
