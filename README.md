@@ -1,4 +1,4 @@
-# Adarsh's PDF Viewer (AM PDF Studio)
+# Adarsh's PDF Viewer (AM PDF Studio) v2.3.2
 
 High-performance Material Design 3 PDF Viewer and Editor built with React, TypeScript, Vite, Tailwind CSS, and PDF.js.
 

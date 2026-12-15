@@ -3,10 +3,12 @@
  * Implements Cache Isolation, SWR, Range Request Synthesizer, and Quota Eviction.
  */
 
+const APP_VERSION = '2.3.2';
+
 const CACHE_NAMES = {
-  APP_SHELL: 'pdf-app-shell-v5',
-  RENDERED_PAGES: 'pdf-rendered-pages-v5',
-  OFFLINE_DOCS: 'pdf-offline-docs-v5'
+  APP_SHELL: `pdf-app-shell-v${APP_VERSION}`,
+  RENDERED_PAGES: `pdf-rendered-pages-v${APP_VERSION}`,
+  OFFLINE_DOCS: `pdf-offline-docs-v${APP_VERSION}`
 };
 
 const STATIC_APP_SHELL_ASSETS = [

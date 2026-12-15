@@ -1,6 +1,7 @@
 const { contextBridge, ipcRenderer, webUtils } = require('electron');
 
 contextBridge.exposeInMainWorld('electronAPI', {
+  getAppVersion: () => ipcRenderer.invoke('get-app-version'),
   getStartupFile: () => ipcRenderer.invoke('get-startup-file'),
   getAutoStartup: () => ipcRenderer.invoke('get-auto-startup'),
   setAutoStartup: (enabled) => ipcRenderer.invoke('set-auto-startup', enabled),

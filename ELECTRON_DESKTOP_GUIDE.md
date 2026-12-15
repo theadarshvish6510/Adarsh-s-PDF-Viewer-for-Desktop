@@ -32,7 +32,7 @@ npm run electron:build:portable
 npm run electron:build
 ```
 इंस्टॉलर फाइल:
-👉 `dist/Adarsh's PDF Studio Setup 1.0.0.exe`
+👉 `dist/Adarsh's PDF Studio Setup 2.3.2.exe`
 
 ---
 

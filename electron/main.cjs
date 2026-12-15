@@ -16,6 +16,7 @@ process.on('unhandledRejection', (reason) => {
   console.error('[Electron Unhandled Rejection]', reason);
 });
 
+const APP_VERSION = '2.3.2';
 let mainWindow = null;
 let tray = null;
 let isQuitting = false;
@@ -489,7 +490,7 @@ function createSystemTray() {
     }
 
     tray = new Tray(trayImage);
-    tray.setToolTip("Adarsh's PDF Studio");
+    tray.setToolTip(`Adarsh's PDF Studio v${APP_VERSION}`);
 
     const updateTrayMenu = () => {
       const contextMenu = Menu.buildFromTemplate([
@@ -696,6 +697,11 @@ ipcMain.handle('get-startup-file', () => {
   const file = startupFilePath;
   startupFilePath = null; // Return once
   return file;
+});
+
+// 1a. Get application version
+ipcMain.handle('get-app-version', () => {
+  return app.getVersion() || APP_VERSION;
 });
 
 // 1b. Auto-startup status & toggle IPC handlers

@@ -153,9 +153,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             </div>
             <div>
               <h2 className="text-base font-extrabold text-white flex items-center gap-2">
-                Studio Settings & Customization
+                <span>Studio Settings & Customization</span>
+                <span className="text-[11px] font-bold text-[var(--md-sys-color-tertiary)]">v2.3.2</span>
               </h2>
-              <p className="text-xs text-gray-400">Colors • Appearance • Shortcuts • Workspace</p>
+              <p className="text-xs text-gray-400">Version 2.3.2 • Colors • Appearance • Shortcuts • Workspace</p>
             </div>
           </div>
           <div className={homeGroupCls}>
