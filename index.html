@@ -1420,7 +1420,9 @@
         main#workspace { 
             flex: 1; display: flex; justify-content: center; align-items: flex-start;
             overflow-y: auto; overflow-x: auto; padding: 95px 5px 85px 5px; 
-            position: relative; z-index: 10; scroll-behavior: smooth;
+            position: relative; z-index: 10; scroll-behavior: auto;
+            overscroll-behavior: contain;
+            -webkit-overflow-scrolling: touch;
             scrollbar-width: none !important;
             -ms-overflow-style: none !important;
         }
@@ -1457,13 +1459,12 @@
             display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
             margin: 0 auto; width: fit-content; max-width: 100%;
             transform-origin: top center; gap: 24px; padding-bottom: 70px;
-            will-change: transform;
         }
         
         .pdf-wrapper {
             position: relative; 
             background: #ffffff !important;
-            box-shadow: 0 6px 32px rgba(0,0,0,0.28), 0 0 20px var(--glass-border-glow);
+            box-shadow: 0 6px 28px rgba(0,0,0,0.26), 0 0 18px var(--glass-border-glow);
             border-radius: 8px; margin: 0 auto;
             transform-origin: top center;
             overflow: visible;
@@ -1471,12 +1472,24 @@
             min-height: 500px;
             content-visibility: auto;
             contain-intrinsic-size: 800px 1100px;
-            contain: layout style;
-            transform: translateZ(0);
+            contain: layout style paint;
         }
 
         .pdf-wrapper.is-current-active {
-            box-shadow: 0 8px 36px rgba(0,0,0,0.35), 0 0 25px var(--glass-border-glow);
+            box-shadow: 0 8px 34px rgba(0,0,0,0.34), 0 0 22px var(--glass-border-glow);
+        }
+
+        @keyframes pageSkeletonSpin {
+            to { transform: rotate(360deg); }
+        }
+        .page-skeleton-spinner {
+            width: 34px;
+            height: 34px;
+            margin-bottom: 10px;
+            border-radius: 50%;
+            border: 3px solid rgba(138, 43, 226, 0.22);
+            border-top-color: var(--md-sys-color-primary, #8A2BE2);
+            animation: pageSkeletonSpin 0.85s linear infinite;
         }
         
         .pdf-canvas { 
@@ -1579,37 +1592,27 @@
         
         .text-layer { 
             position: absolute; top: 0; left: 0; right: 0; bottom: 0; z-index: 3;
-            /* FIX: overflow:visible instead of hidden — prevents clipping wide/rotated text spans
-               which was causing text at right edge to be un-selectable */
             overflow: visible;
             outline: none;
+            contain: layout style paint;
             user-select: text !important;
             -webkit-user-select: text !important;
             line-height: 1;
             -webkit-font-smoothing: antialiased;
             -moz-osx-font-smoothing: grayscale;
-            text-rendering: geometricPrecision;
-            font-feature-settings: "kern" 1, "liga" 1;
-            /* FIX: Prevent touch from being eaten by scroll on mobile — allow text selection on touch */
-            touch-action: none;
+            text-rendering: optimizeSpeed;
+            touch-action: pan-x pan-y;
         }
         .text-layer span { 
             position: absolute;
-            /* FIX: color must be transparent so PDF canvas shows through, but ::selection needs opacity */
             color: transparent;
             cursor: text;
             white-space: pre;
             line-height: 1;
-            /* FIX: transform-origin bottom-left matches PDF.js coordinate system (origin at bottom-left) */
             transform-origin: 0% 100%;
             font-weight: normal;
             user-select: text !important;
             -webkit-user-select: text !important;
-            -webkit-font-smoothing: antialiased;
-            -moz-osx-font-smoothing: grayscale;
-            text-rendering: geometricPrecision;
-            /* FIX: will-change hints GPU layer creation — prevents jank during scroll on heavy PDFs */
-            will-change: transform;
         }
         /* FIX: Keep color:transparent on selection so canvas content stays visible under highlight */
         .text-layer span::selection,
@@ -6929,20 +6932,22 @@
         let toastTimer;
         let isUserActionToast = false;
         function showToast(msg, duration = 2000) {
+            if (!toast) return;
             toast.textContent = msg;
             toast.classList.add('show');
             clearTimeout(toastTimer);
             clearTimeout(scrollPageToastTimer);
             isUserActionToast = true;
             toastTimer = setTimeout(() => {
-                toast.classList.remove('show');
+                if (toast) toast.classList.remove('show');
                 isUserActionToast = false;
             }, duration);
         }
 
         let scrollPageToastTimer = null;
+        let _lastDisplayedScrollPage = -1;
         function updateScrollPageIndicator() {
-            if (!pdfDoc || pdfDoc.numPages <= 0) return;
+            if (!pdfDoc || pdfDoc.numPages <= 0 || !toast) return;
             const ws = document.getElementById('workspace');
             if (!ws) return;
 
@@ -6952,30 +6957,48 @@
                 return;
             }
 
+            const wrappers = (window._cachedPdfWrappers && window._cachedPdfWrappers.length > 0)
+                ? window._cachedPdfWrappers
+                : document.querySelectorAll('.pdf-wrapper');
+            const len = wrappers.length;
+            if (len === 0) return;
+
             const wsRect = ws.getBoundingClientRect();
             const midY = wsRect.top + wsRect.height * 0.45;
 
+            // O(log N) binary search across vertically ordered wrappers instead of O(N) full scan
+            let low = 0;
+            let high = len - 1;
             let currentVisPage = pageNum || 1;
-            const wrappers = document.querySelectorAll('.pdf-wrapper');
-            for (let i = 0; i < wrappers.length; i++) {
-                const wrap = wrappers[i];
+            while (low <= high) {
+                const mid = (low + high) >> 1;
+                const wrap = wrappers[mid];
+                if (!wrap || !wrap.isConnected) break;
                 const r = wrap.getBoundingClientRect();
-                if (r.top <= midY && r.bottom >= midY) {
-                    currentVisPage = parseInt(wrap.dataset.page) || (i + 1);
+                if (midY < r.top) {
+                    high = mid - 1;
+                } else if (midY > r.bottom) {
+                    low = mid + 1;
+                } else {
+                    currentVisPage = parseInt(wrap.dataset.page, 10) || (mid + 1);
                     break;
                 }
             }
 
             // Instantly pop up page indicator in the central toast notification banner
             if (!isUserActionToast) {
-                toast.textContent = `📄 Page ${currentVisPage} of ${pdfDoc.numPages}`;
-                toast.classList.add('show');
+                if (_lastDisplayedScrollPage !== currentVisPage || !toast.classList.contains('show')) {
+                    _lastDisplayedScrollPage = currentVisPage;
+                    toast.textContent = `📄 Page ${currentVisPage} of ${pdfDoc.numPages}`;
+                    toast.classList.add('show');
+                }
             }
 
             clearTimeout(scrollPageToastTimer);
             scrollPageToastTimer = setTimeout(() => {
-                if (!isUserActionToast) {
+                if (!isUserActionToast && toast) {
                     toast.classList.remove('show');
+                    _lastDisplayedScrollPage = -1;
                 }
             }, 650);
         }
@@ -7693,87 +7716,94 @@
         let isCursorInsideHeader = false;
         let isCursorInsideFooter = false;
 
+        let _fsMouseMoveRaf = null;
+        let _lastFsMouseX = 0;
+        let _lastFsMouseY = 0;
+
         window.addEventListener('mousemove', (e) => {
             if (!isFullscreenActive() || isModalOrPopoverOpen()) return;
+            _lastFsMouseX = e.clientX;
+            _lastFsMouseY = e.clientY;
+            if (_fsMouseMoveRaf) return;
+            _fsMouseMoveRaf = requestAnimationFrame(() => {
+                _fsMouseMoveRaf = null;
+                if (!isFullscreenActive() || isModalOrPopoverOpen()) return;
 
-            const clientX = e.clientX;
-            const clientY = e.clientY;
-            const hBounds = getHeaderBounds();
-            const bBounds = getBottomNavBounds();
+                const clientX = _lastFsMouseX;
+                const clientY = _lastFsMouseY;
+                const hBounds = getHeaderBounds();
+                const bBounds = getBottomNavBounds();
 
-            // 1. TOP CONTROLLER STRICT BOUNDING DETECTION
-            const isHeaderOpen = mainHeaderEl && mainHeaderEl.classList.contains('fs-active');
-            let overHeader = false;
+                // 1. TOP CONTROLLER STRICT BOUNDING DETECTION
+                const isHeaderOpen = mainHeaderEl && mainHeaderEl.classList.contains('fs-active');
+                let overHeader = false;
 
-            if (!isHeaderOpen) {
-                // Closed state: strictly within the width/length of the controller tab and its top trigger height
-                const triggerH = Math.max(50, hBounds.height + 6);
-                if (clientX >= hBounds.left && clientX <= hBounds.right && clientY <= triggerH) {
-                    overHeader = true;
+                if (!isHeaderOpen) {
+                    const triggerH = Math.max(50, hBounds.height + 6);
+                    if (clientX >= hBounds.left && clientX <= hBounds.right && clientY <= triggerH) {
+                        overHeader = true;
+                    }
+                } else {
+                    const topNav = mainHeaderEl.querySelector('.top-nav');
+                    const topNavRect = topNav ? topNav.getBoundingClientRect() : mainHeaderEl.getBoundingClientRect();
+                    const panelRect = (toolbarPanel && toolbarPanel.classList.contains('show')) ? toolbarPanel.getBoundingClientRect() : null;
+                    const minL = Math.min(topNavRect.left, panelRect ? panelRect.left : topNavRect.left) - 14;
+                    const maxR = Math.max(topNavRect.right, panelRect ? panelRect.right : topNavRect.right) + 14;
+                    const maxB = (panelRect ? Math.max(topNavRect.bottom, panelRect.bottom) : topNavRect.bottom) + 14;
+
+                    if (clientX >= minL && clientX <= maxR && clientY <= maxB) {
+                        overHeader = true;
+                    }
                 }
-            } else {
-                // Open state: within the expanded bounding box of header + sub-controller
-                const topNav = mainHeaderEl.querySelector('.top-nav');
-                const topNavRect = topNav ? topNav.getBoundingClientRect() : mainHeaderEl.getBoundingClientRect();
-                const panelRect = (toolbarPanel && toolbarPanel.classList.contains('show')) ? toolbarPanel.getBoundingClientRect() : null;
-                const minL = Math.min(topNavRect.left, panelRect ? panelRect.left : topNavRect.left) - 14;
-                const maxR = Math.max(topNavRect.right, panelRect ? panelRect.right : topNavRect.right) + 14;
-                const maxB = (panelRect ? Math.max(topNavRect.bottom, panelRect.bottom) : topNavRect.bottom) + 14;
 
-                if (clientX >= minL && clientX <= maxR && clientY <= maxB) {
-                    overHeader = true;
+                if (overHeader) {
+                    if (!isCursorInsideHeader) {
+                        isCursorInsideHeader = true;
+                    }
+                    openHeaderController();
+                } else {
+                    if (isCursorInsideHeader) {
+                        isCursorInsideHeader = false;
+                        startHide();
+                    } else if (isHeaderOpen && !headerHideTimer) {
+                        startHide();
+                    }
                 }
-            }
 
-            if (overHeader) {
-                if (!isCursorInsideHeader) {
-                    isCursorInsideHeader = true;
-                }
-                openHeaderController();
-            } else {
-                if (isCursorInsideHeader) {
-                    isCursorInsideHeader = false;
-                    startHide();
-                } else if (isHeaderOpen && !headerHideTimer) {
-                    startHide();
-                }
-            }
+                // 2. BOTTOM CONTROLLER STRICT BOUNDING DETECTION
+                const isFooterOpen = bottomNavEl && bottomNavEl.classList.contains('fs-active');
+                let overFooter = false;
 
-            // 2. BOTTOM CONTROLLER STRICT BOUNDING DETECTION
-            const isFooterOpen = bottomNavEl && bottomNavEl.classList.contains('fs-active');
-            let overFooter = false;
+                if (!isFooterOpen) {
+                    const triggerH = Math.max(50, bBounds.height + 6);
+                    if (clientX >= bBounds.left && clientX <= bBounds.right && clientY >= (window.innerHeight - triggerH)) {
+                        overFooter = true;
+                    }
+                } else {
+                    const bRect = bottomNavEl.getBoundingClientRect();
+                    const minL = Math.min(bBounds.left, bRect.left) - 14;
+                    const maxR = Math.max(bBounds.right, bRect.right) + 14;
+                    const minT = bRect.top - 14;
 
-            if (!isFooterOpen) {
-                // Closed state: strictly within the width/length of bottom navigation and bottom height
-                const triggerH = Math.max(50, bBounds.height + 6);
-                if (clientX >= bBounds.left && clientX <= bBounds.right && clientY >= (window.innerHeight - triggerH)) {
-                    overFooter = true;
+                    if (clientX >= minL && clientX <= maxR && clientY >= minT) {
+                        overFooter = true;
+                    }
                 }
-            } else {
-                // Open state: within bottom nav bounding box with small hysteresis margin
-                const bRect = bottomNavEl.getBoundingClientRect();
-                const minL = Math.min(bBounds.left, bRect.left) - 14;
-                const maxR = Math.max(bBounds.right, bRect.right) + 14;
-                const minT = bRect.top - 14;
 
-                if (clientX >= minL && clientX <= maxR && clientY >= minT) {
-                    overFooter = true;
+                if (overFooter) {
+                    if (!isCursorInsideFooter) {
+                        isCursorInsideFooter = true;
+                    }
+                    openFooterController();
+                } else {
+                    if (isCursorInsideFooter) {
+                        isCursorInsideFooter = false;
+                        startFooterHide();
+                    } else if (isFooterOpen && !footerHideTimer) {
+                        startFooterHide();
+                    }
                 }
-            }
-
-            if (overFooter) {
-                if (!isCursorInsideFooter) {
-                    isCursorInsideFooter = true;
-                }
-                openFooterController();
-            } else {
-                if (isCursorInsideFooter) {
-                    isCursorInsideFooter = false;
-                    startFooterHide();
-                } else if (isFooterOpen && !footerHideTimer) {
-                    startFooterHide();
-                }
-            }
+            });
         }, { passive: true });
 
         if (mainHeaderEl) {
@@ -7898,17 +7928,22 @@
             if (!canvas || !wrapper) return;
             
             const ctx = canvas.getContext('2d');
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            if (!ctx) return;
+            if (canvas.width > 0 && canvas.height > 0) {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }
             
             if (pageCanvasStates[num]) {
                 canvas._hasDrawn = true;
                 canvas.dataset.hasStrokes = 'true';
                 let img1 = new Image(); 
                 img1.onload = () => {
+                    if (!canvas.isConnected || canvas.width <= 0 || canvas.height <= 0) return;
                     ctx.imageSmoothingEnabled = true;
                     ctx.imageSmoothingQuality = 'high';
                     ctx.drawImage(img1, 0, 0, canvas.width, canvas.height);
-                }; 
+                };
+                img1.onerror = () => {};
                 img1.src = pageCanvasStates[num];
             } else {
                 canvas._hasDrawn = false;
@@ -7932,13 +7967,15 @@
             const sel = document.getElementById('miniPreviewPageSelect');
             if (!sel || !pdfDoc) return;
             sel.innerHTML = '';
+            const frag = document.createDocumentFragment();
             for (let i = 1; i <= pdfDoc.numPages; i++) {
                 const opt = document.createElement('option');
                 opt.value = i;
                 opt.textContent = `${i}`;
                 if (i === currentMiniPreviewPage) opt.selected = true;
-                sel.appendChild(opt);
+                frag.appendChild(opt);
             }
+            sel.appendChild(frag);
         }
 
         function getActiveWrapper() {
@@ -7947,10 +7984,89 @@
             return active;
         }
 
+        /* --- PRIORITIZED RENDER CONCURRENCY QUEUE & DEFERRED TEXT-LAYER ENGINE --- */
+        const MAX_CONCURRENT_RENDERS = 2;
+        let _activeRenderCount = 0;
+        const _pendingRenderQueue = [];
+        const _pendingTextLayerJobs = new Map();
+        window._isWorkspaceScrolling = false;
+        let _workspaceScrollIdleTimer = null;
+
+        function clearRenderQueues() {
+            while (_pendingRenderQueue.length > 0) {
+                const job = _pendingRenderQueue.shift();
+                if (job && typeof job.resolve === 'function') job.resolve();
+            }
+            _pendingTextLayerJobs.clear();
+        }
+
+        function flushDeferredTextLayers() {
+            if (window._isWorkspaceScrolling || _pendingTextLayerJobs.size === 0) return;
+            const currentGen = window._pdfRenderGeneration || 0;
+            const entries = Array.from(_pendingTextLayerJobs.entries())
+                .sort((a, b) => Math.abs(a[0] - (pageNum || 1)) - Math.abs(b[0] - (pageNum || 1)));
+            _pendingTextLayerJobs.clear();
+
+            const runNext = (idx) => {
+                if (idx >= entries.length || window._isWorkspaceScrolling) return;
+                if ((window._pdfRenderGeneration || 0) !== currentGen) return;
+                const [pNum, fn] = entries[idx];
+                if (renderedPagesSet.has(pNum)) {
+                    Promise.resolve(fn()).catch(() => {}).finally(() => {
+                        if (typeof requestIdleCallback === 'function') {
+                            requestIdleCallback(() => runNext(idx + 1), { timeout: 120 });
+                        } else {
+                            setTimeout(() => runNext(idx + 1), 16);
+                        }
+                    });
+                } else {
+                    runNext(idx + 1);
+                }
+            };
+            if (typeof requestIdleCallback === 'function') {
+                requestIdleCallback(() => runNext(0), { timeout: 120 });
+            } else {
+                setTimeout(() => runNext(0), 16);
+            }
+        }
+
+        function drainRenderQueue() {
+            if (_activeRenderCount >= MAX_CONCURRENT_RENDERS || _pendingRenderQueue.length === 0) return;
+
+            // Sort pending jobs by proximity to current page so visible pages always render first
+            const centerPage = pageNum || 1;
+            _pendingRenderQueue.sort((a, b) => Math.abs(a.num - centerPage) - Math.abs(b.num - centerPage));
+
+            while (_activeRenderCount < MAX_CONCURRENT_RENDERS && _pendingRenderQueue.length > 0) {
+                const job = _pendingRenderQueue.shift();
+                if (!job) continue;
+
+                // Skip stale generation or pages that scrolled far out of range while queued
+                if (job.renderGen !== (window._pdfRenderGeneration || 0)) {
+                    job.resolve();
+                    continue;
+                }
+                if (pdfDoc && pdfDoc.numPages > 10 && Math.abs(job.num - centerPage) > 8 && !job.force) {
+                    job.resolve();
+                    continue;
+                }
+
+                _activeRenderCount++;
+                _doRenderPage(job.num, job.renderGen)
+                    .catch(() => {})
+                    .finally(() => {
+                        _activeRenderCount = Math.max(0, _activeRenderCount - 1);
+                        job.resolve();
+                        drainRenderQueue();
+                    });
+            }
+        }
+
         /* --- VIRTUALIZED CONTINUOUS PDF PAGES INITIALIZER --- */
         async function initSeamlessDocument() {
             if(!pdfDoc) return;
             window._pdfRenderGeneration = (window._pdfRenderGeneration || 0) + 1;
+            clearRenderQueues();
             if (renderedPagesSet && renderedPagesSet.size > 0) {
                 saveAllActiveCanvasStates();
             }
@@ -7977,17 +8093,19 @@
             }
             container.innerHTML = "";
             renderedPagesSet.clear();
+            window._cachedPdfWrappers = [];
+            window._lastActivePageWrapper = null;
 
             if (pageLazyObserver) pageLazyObserver.disconnect();
             if (activePageObserver) activePageObserver.disconnect();
 
-            // Calculate auto-fit scale (+15px larger on top/bottom/left/right)
+            // Calculate auto-fit scale
             const firstPage = await pdfDoc.getPage(1);
             const firstPageRot = ((firstPage.rotate || 0) + (window.currentPdfRotation || 0)) % 360;
             const unscaledViewport = firstPage.getViewport({ scale: 1.0, rotation: firstPageRot });
             const workspaceEl = document.getElementById('workspace');
-            const availWidth = (workspaceEl.clientWidth || window.innerWidth) - 10;
-            const availHeight = (workspaceEl.clientHeight || window.innerHeight) - 180;
+            const availWidth = ((workspaceEl && workspaceEl.clientWidth) || window.innerWidth) - 10;
+            const availHeight = ((workspaceEl && workspaceEl.clientHeight) || window.innerHeight) - 180;
 
             let autoFitScale = Math.min(availWidth / unscaledViewport.width, availHeight / unscaledViewport.height);
             if (autoFitScale <= 0.2 || isNaN(autoFitScale)) autoFitScale = 1.0;
@@ -7996,15 +8114,13 @@
             window.currentRenderedScale = finalScale;
             updateZoomPercentDisplay(finalScale);
 
-            // FIX: Use first page viewport as an initial placeholder for all pages.
-            // The real dimensions are updated in renderSinglePageLazy when each page is actually rendered.
-            // This correctly handles PDFs with mixed page sizes (e.g. landscape + portrait in one doc).
             const firstPageVP = firstPage.getViewport({ scale: finalScale, rotation: firstPageRot });
-            const defaultW = Math.floor(firstPageVP.width);
-            const defaultH = Math.floor(firstPageVP.height);
+            const defaultW = Math.max(100, Math.floor(firstPageVP.width));
+            const defaultH = Math.max(100, Math.floor(firstPageVP.height));
 
-            // Use a DocumentFragment for faster batch DOM insertion
+            // Use a DocumentFragment & ultra-lightweight CSS skeleton (zero per-page WebP/Video decoders!)
             const frag = document.createDocumentFragment();
+            const cachedWrappers = new Array(pdfDoc.numPages);
             for(let i = 1; i <= pdfDoc.numPages; i++) {
                 const wrapper = document.createElement('div');
                 wrapper.className = `pdf-wrapper ${i === pageNum ? 'is-current-active' : ''}`;
@@ -8012,16 +8128,11 @@
                 wrapper.dataset.page = i;
                 wrapper.style.width = `${defaultW}px`;
                 wrapper.style.height = `${defaultH}px`;
+                wrapper.style.containIntrinsicSize = `${defaultW}px ${defaultH}px`;
 
                 wrapper.innerHTML = `
                     <div class="page-render-skeleton" id="skeleton-${i}">
-                        <div class="m3-loading-media-container" style="width:104px; height:104px; margin-bottom:12px; border-radius:50%; overflow:hidden; clip-path:circle(49% at 50% 50%); -webkit-clip-path:circle(49% at 50% 50%); display:flex; align-items:center; justify-content:center; position:relative; background:transparent;">
-                            <img class="m3-loading-img" src="./am-loading-animation.webp" alt="Loading Page ${i}" width="104" height="104" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='block';" style="width:100%; height:100%; object-fit:cover; display:block; border-radius:50%;">
-                            <video class="m3-loading-video" autoplay loop muted playsinline disablepictureinpicture width="104" height="104" style="display:none; width:100%; height:100%; object-fit:cover; border-radius:50%;">
-                                <source src="./am-loading-video.webm" type="video/webm">
-                                <source src="./am-loading-video.mp4" type="video/mp4">
-                            </video>
-                        </div>
+                        <div class="page-skeleton-spinner"></div>
                         <span class="skeleton-text">Page ${i}</span>
                     </div>
                     <canvas class="pdf-canvas" id="pdfCanvas-${i}"></canvas>
@@ -8030,35 +8141,35 @@
                     <canvas class="preview-canvas" id="previewCanvas-${i}"></canvas>
                 `;
 
+                cachedWrappers[i - 1] = wrapper;
                 frag.appendChild(wrapper);
             }
             container.appendChild(frag);
+            window._cachedPdfWrappers = cachedWrappers;
 
             updatePageIndicators(pageNum);
             updateMiniPreviewSelector();
 
-            // 1. Lazy-Rendering Observer (Buffered for smooth scrolling without memory leaks)
-            // FIX: Increased rootMargin from 600px to 1200px so heavy-PDF pages start
-            // rendering 1200px before they enter the viewport — eliminates blank-page flash
-            // when scrolling quickly through a large document.
+            // 1. Lazy-Rendering Observer (Prioritized buffered queue for butter-smooth scrolling)
             pageLazyObserver = new IntersectionObserver((entries) => {
                 entries.forEach(entry => {
                     if (entry.isIntersecting) {
-                        const pNum = parseInt(entry.target.dataset.page);
+                        const pNum = parseInt(entry.target.dataset.page, 10);
                         if (!isNaN(pNum)) renderSinglePageLazy(pNum);
                     }
                 });
             }, {
                 root: workspaceEl,
-                rootMargin: '1200px 0px 1200px 0px',
-                threshold: 0.0   // FIX: 0.0 triggers as soon as any pixel enters the margin zone
+                rootMargin: '1100px 0px 1100px 0px',
+                threshold: 0.0
             });
 
             // 2. Active Page Tracking Observer & Memory Eviction
             activePageObserver = new IntersectionObserver((entries) => {
                 entries.forEach(entry => {
                     if (entry.isIntersecting) {
-                        const pNum = parseInt(entry.target.dataset.page);
+                        const pNum = parseInt(entry.target.dataset.page, 10);
+                        if (isNaN(pNum)) return;
                         pageNum = pNum;
                         if (window._lastActivePageWrapper && window._lastActivePageWrapper !== entry.target) {
                             window._lastActivePageWrapper.classList.remove('is-current-active');
@@ -8067,20 +8178,19 @@
                         entry.target.classList.add('is-current-active');
                         updatePageIndicators(pageNum);
                         pruneDistantPages(pNum);
-                        if (toast && toast.classList.contains('show') && !isUserActionToast) {
+                        if (toast && toast.classList.contains('show') && !isUserActionToast && pdfDoc) {
                             toast.textContent = `📄 Page ${pageNum} of ${pdfDoc.numPages}`;
                         }
                         
-                        if (isMiniPreviewModeActive && document.getElementById('miniPreviewWidget').style.display !== 'none') {
+                        const miniEl = document.getElementById('miniPreviewWidget');
+                        if (isMiniPreviewModeActive && miniEl && miniEl.style.display !== 'none' && pdfDoc) {
                             if (isMiniPreviewSyncLocked) {
                                 renderMiniPreviewPage(pageNum);
-                            } else {
-                                if (currentMiniPreviewPage === pageNum) {
-                                    pdfDoc.getPage(pageNum).then(pg => {
-                                        const unscaled = pg.getViewport({ scale: 1.0 });
-                                        updateMiniPreviewViewportRect(pageNum, unscaled, 1.0);
-                                    });
-                                }
+                            } else if (currentMiniPreviewPage === pageNum) {
+                                pdfDoc.getPage(pageNum).then(pg => {
+                                    const unscaled = pg.getViewport({ scale: 1.0 });
+                                    updateMiniPreviewViewportRect(pageNum, unscaled, 1.0);
+                                }).catch(() => {});
                             }
                         }
                     }
@@ -8091,28 +8201,37 @@
                 threshold: 0.1
             });
 
-            document.querySelectorAll('.pdf-wrapper').forEach(wrap => {
-                pageLazyObserver.observe(wrap);
-                activePageObserver.observe(wrap);
-            });
+            for (let i = 0; i < cachedWrappers.length; i++) {
+                pageLazyObserver.observe(cachedWrappers[i]);
+                activePageObserver.observe(cachedWrappers[i]);
+            }
 
-            // Immediate render for the active page, then background queue for adjacent pages
-            await renderSinglePageLazy(pageNum);
+            // Immediate priority render for active page, then background queue for adjacent pages
+            await renderSinglePageLazy(pageNum, true);
             setTimeout(() => {
+                if (!pdfDoc) return;
                 if (pageNum + 1 <= pdfDoc.numPages) renderSinglePageLazy(pageNum + 1);
                 if (pageNum - 1 >= 1) renderSinglePageLazy(pageNum - 1);
-            }, 30);
+            }, 25);
 
-            // Live viewport tracking and real-time scroll page indicator popup
-            if (!workspaceEl._scrollHandlerAttached) {
+            // Live viewport tracking, scroll-idle detection, and real-time scroll page indicator popup
+            if (workspaceEl && !workspaceEl._scrollHandlerAttached) {
                 workspaceEl._scrollHandlerAttached = true;
                 let workspaceScrollRaf = null;
                 workspaceEl.addEventListener('scroll', () => {
+                    window._isWorkspaceScrolling = true;
+                    clearTimeout(_workspaceScrollIdleTimer);
+                    _workspaceScrollIdleTimer = setTimeout(() => {
+                        window._isWorkspaceScrolling = false;
+                        flushDeferredTextLayers();
+                    }, 140);
+
                     if (!workspaceScrollRaf) {
                         workspaceScrollRaf = requestAnimationFrame(() => {
                             workspaceScrollRaf = null;
                             updateScrollPageIndicator();
-                            if (isMiniPreviewModeActive && document.getElementById('miniPreviewWidget') && document.getElementById('miniPreviewWidget').style.display !== 'none') {
+                            const miniEl = document.getElementById('miniPreviewWidget');
+                            if (isMiniPreviewModeActive && miniEl && miniEl.style.display !== 'none') {
                                 syncMiniPreviewOnWorkspaceScroll();
                             }
                         });
@@ -8122,25 +8241,49 @@
         }
 
         function pruneDistantPages(currentNum) {
-            // FIX: Increased minimum page threshold from 5 to 8, and buffer from 3 to 5.
-            // This prevents flicker and crash when scrolling through heavy multi-hundred-page PDFs.
-            // Small buffer caused pages to be evicted and re-rendered in rapid succession.
             if (!pdfDoc || pdfDoc.numPages <= 8) return;
-            const PRUNE_BUFFER = 5; // Keep 5 pages on each side in memory
+            const PRUNE_BUFFER = 5;
+
+            // Cancel any in-flight renders for pages that are now far away so GPU/CPU focuses on visible pages
+            Object.keys(activePageRenderTasks).forEach(k => {
+                const p = parseInt(k, 10);
+                if (!isNaN(p) && Math.abs(p - currentNum) > PRUNE_BUFFER + 2) {
+                    try {
+                        if (activePageRenderTasks[k] && typeof activePageRenderTasks[k].cancel === 'function') {
+                            activePageRenderTasks[k].cancel();
+                        }
+                    } catch (e) {}
+                    delete activePageRenderTasks[k];
+                }
+            });
+
             renderedPagesSet.forEach(p => {
                 if (Math.abs(p - currentNum) > PRUNE_BUFFER) {
+                    if (activePageRenderTasks[p]) return;
                     const cPDF = document.getElementById(`pdfCanvas-${p}`);
                     const wrap = document.getElementById(`pdfWrapper-${p}`);
                     if (cPDF && wrap) {
-                        // FIX PERF: Save DOM annotations without triggering synchronous toDataURL() during fast scroll eviction
                         const annotations = Array.from(wrap.querySelectorAll('.page-linked, .sticky-note, .callout-widget, .custom-widget, .custom-shape-widget, .neet-box-annotation, .remove-box-annotation, .highlight-area-annotation, .underline-annotation, .strikethrough-annotation, .image-annotation-widget, .latex-render-box, .text-annotation, .text-input-box'));
                         pageAnnotationsStore[p] = annotations;
-                        // FIX: Check if there's an active render task before evicting
-                        if (activePageRenderTasks[p]) return;
-                        cPDF.width = 1;
-                        cPDF.height = 1;
+
+                        // Release GPU backing stores completely (0x0 frees VRAM in Chromium/Electron)
+                        cPDF.width = 0;
+                        cPDF.height = 0;
+
+                        const dCanvas = document.getElementById(`drawCanvas-${p}`);
+                        if (dCanvas && !dCanvas._hasDrawn && !pageCanvasStates[p]) {
+                            dCanvas.width = 0;
+                            dCanvas.height = 0;
+                        }
+                        const pCanvas = document.getElementById(`previewCanvas-${p}`);
+                        if (pCanvas) {
+                            pCanvas.width = 0;
+                            pCanvas.height = 0;
+                        }
+
                         const tLayer = document.getElementById(`textLayer-${p}`);
                         if (tLayer) tLayer.innerHTML = '';
+                        _pendingTextLayerJobs.delete(p);
                         wrap.classList.remove('is-rendered');
                         renderedPagesSet.delete(p);
                         const sk = document.getElementById(`skeleton-${p}`);
@@ -8150,30 +8293,30 @@
             });
         }
 
-        // FIX: Track in-progress render promises to prevent duplicate concurrent renders of same page
+        // Track in-progress render promises to prevent duplicate concurrent renders of same page
         const pageRenderPromises = {};
-        async function renderSinglePageLazy(num) {
-            if (!pdfDoc) return;
+        function renderSinglePageLazy(num, force = false) {
+            if (!pdfDoc) return Promise.resolve();
             const existingWrapper = document.getElementById(`pdfWrapper-${num}`);
-            if (renderedPagesSet.has(num) && existingWrapper && existingWrapper.classList.contains('is-rendered')) return;
-            renderedPagesSet.delete(num);
-            // FIX: If already rendering this page, return the existing promise (dedup)
-            if (pageRenderPromises[num]) return pageRenderPromises[num];
-            if (activePageRenderTasks[num]) {
-                try {
-                    if (typeof activePageRenderTasks[num].cancel === 'function') {
-                        activePageRenderTasks[num].cancel();
-                    }
-                } catch (e) {}
+            if (renderedPagesSet.has(num) && existingWrapper && existingWrapper.classList.contains('is-rendered')) {
+                return Promise.resolve();
             }
+            renderedPagesSet.delete(num);
+            if (pageRenderPromises[num]) return pageRenderPromises[num];
+
             const renderGen = window._pdfRenderGeneration || 0;
-            pageRenderPromises[num] = _doRenderPage(num, renderGen).finally(() => {
+            const promise = new Promise((resolve) => {
+                _pendingRenderQueue.push({ num, renderGen, force, resolve });
+                drainRenderQueue();
+            }).finally(() => {
                 delete pageRenderPromises[num];
             });
-            return pageRenderPromises[num];
+            pageRenderPromises[num] = promise;
+            return promise;
         }
-        async function _doRenderPage(num, renderGen) {
 
+        async function _doRenderPage(num, renderGen) {
+            if (!pdfDoc) return;
             const wrapper = document.getElementById(`pdfWrapper-${num}`);
             if (!wrapper || !wrapper.isConnected) return;
 
@@ -8188,7 +8331,6 @@
                 const viewport = page.getViewport({ scale: window.currentRenderedScale || 1.0, rotation: pageRotation });
 
                 const canvasPDF = document.getElementById(`pdfCanvas-${num}`);
-                const textLayer = document.getElementById(`textLayer-${num}`);
                 const drawCanvas = document.getElementById(`drawCanvas-${num}`);
                 const previewCanvas = document.getElementById(`previewCanvas-${num}`);
 
@@ -8197,14 +8339,15 @@
                 const pageW = Math.max(1, Math.floor(viewport.width));
                 const pageH = Math.max(1, Math.floor(viewport.height));
                 let hdScale = getOptimalRenderScale();
-                // Guard against exceeding browser max canvas pixel limit (16MP)
-                const maxCanvasPixels = 16000000;
+                // Guard against exceeding safe GPU canvas pixel budget (12MP keeps VRAM smooth & crash-free)
+                const maxCanvasPixels = 12000000;
                 if (pageW * hdScale * pageH * hdScale > maxCanvasPixels) {
                     hdScale = Math.max(1.0, Math.sqrt(maxCanvasPixels / (pageW * pageH)));
                 }
 
                 wrapper.style.width = `${pageW}px`;
                 wrapper.style.height = `${pageH}px`;
+                wrapper.style.containIntrinsicSize = `${pageW}px ${pageH}px`;
 
                 canvasPDF.width = Math.max(1, Math.floor(pageW * hdScale));
                 canvasPDF.height = Math.max(1, Math.floor(pageH * hdScale));
@@ -8213,6 +8356,7 @@
                 canvasPDF.style.transform = '';
 
                 const ctxPDF = canvasPDF.getContext('2d', { alpha: false });
+                if (!ctxPDF) return;
                 ctxPDF.fillStyle = '#ffffff';
                 ctxPDF.fillRect(0, 0, canvasPDF.width, canvasPDF.height);
 
@@ -8253,25 +8397,21 @@
                 const sk = document.getElementById(`skeleton-${num}`);
                 if (sk) sk.style.display = 'none';
 
-                // FIX: Asynchronously render textLayer with proper sizing and pointer-events
-                setTimeout(async () => {
-                    if (!renderedPagesSet.has(num)) return;
+                // Defer textLayer DOM construction until scrolling settles to guarantee 60fps scrolling
+                const buildTextLayerJob = async () => {
+                    if (!renderedPagesSet.has(num) || (window._pdfRenderGeneration || 0) !== renderGen) return;
                     const tl = document.getElementById(`textLayer-${num}`);
-                    if (!tl) return;
+                    if (!tl || !tl.isConnected) return;
                     tl.innerHTML = "";
-
-                    // FIX: Explicitly size the text layer to match the canvas CSS dimensions
-                    // Without this, text spans are positioned relative to wrong dimensions
                     tl.style.width = `${pageW}px`;
                     tl.style.height = `${pageH}px`;
 
                     try {
                         const textContent = await page.getTextContent({
-                            // FIX: includeMarkedContent helps with complex tagged PDFs
                             includeMarkedContent: false,
                             disableCombineTextItems: false
                         });
-                        if (!renderedPagesSet.has(num)) return; // Guard: page may have been pruned
+                        if (!renderedPagesSet.has(num) || (window._pdfRenderGeneration || 0) !== renderGen) return;
                         if (textContent && textContent.items && textContent.items.length > 0) {
                             if (typeof pdfjsLib.renderTextLayer === 'function') {
                                 try {
@@ -8286,21 +8426,27 @@
                                         await textLayerTask.promise;
                                     }
                                 } catch (nativeTLErr) {
-                                    // FIX: Fall back to our improved subpixel renderer
                                     renderSubpixelTextLayerFallback(tl, textContent, viewport);
                                 }
                             } else {
                                 renderSubpixelTextLayerFallback(tl, textContent, viewport);
                             }
 
-                            // FIX: After rendering, ensure text layer pointer-events match current mode
                             const isSelectMode = (typeof cMode !== 'undefined' && cMode === 'select');
                             tl.style.pointerEvents = isSelectMode ? 'auto' : 'none';
                         }
                     } catch (textErr) {
                         // Silent fail - text layer is non-critical
                     }
-                }, 20);
+                };
+
+                if (window._isWorkspaceScrolling) {
+                    _pendingTextLayerJobs.set(num, buildTextLayerJob);
+                } else if (typeof requestIdleCallback === 'function') {
+                    requestIdleCallback(() => { buildTextLayerJob(); }, { timeout: 180 });
+                } else {
+                    setTimeout(() => { buildTextLayerJob(); }, 30);
+                }
             } catch (err) {
                 if (err && (err.name === 'RenderingCancelledException' || (err.message && err.message.includes('Rendering cancelled')))) {
                     return;
@@ -8942,25 +9088,39 @@
             updateZoomScaler(val);
         }
 
+        let _zoomRebuildTimer = null;
+        function scheduleZoomRebuild() {
+            clearTimeout(_zoomRebuildTimer);
+            const targetPage = pageNum || 1;
+            _zoomRebuildTimer = setTimeout(async () => {
+                saveAllActiveCanvasStates();
+                await initSeamlessDocument();
+                const targetWrap = document.getElementById(`pdfWrapper-${targetPage}`);
+                if (targetWrap) {
+                    targetWrap.scrollIntoView({ behavior: 'auto', block: 'center' });
+                }
+            }, 90);
+        }
+
         function updateZoomScaler(val) {
-            // FIX: No CSS transform to reset — liveZoomPreview no longer uses it
-            customScale = parseFloat(val); 
+            const parsed = parseFloat(val);
+            if (isNaN(parsed)) return;
+            customScale = Math.min(4.0, Math.max(0.35, parsed));
             updateZoomPercentDisplay(customScale);
-            saveAllActiveCanvasStates();
-            initSeamlessDocument();
+            scheduleZoomRebuild();
         }
 
         function zoomIn() { 
-            customScale = (customScale || 1.0) + 0.2; 
+            const base = customScale || window.currentRenderedScale || 1.0;
+            customScale = Math.min(4.0, parseFloat((base + 0.2).toFixed(2)));
             updateZoomPercentDisplay(customScale);
-            saveAllActiveCanvasStates();
-            initSeamlessDocument();
+            scheduleZoomRebuild();
         }
         function zoomOut() { 
-            customScale = Math.max(0.4, (customScale || 1.0) - 0.2); 
+            const base = customScale || window.currentRenderedScale || 1.0;
+            customScale = Math.max(0.35, parseFloat((base - 0.2).toFixed(2)));
             updateZoomPercentDisplay(customScale);
-            saveAllActiveCanvasStates();
-            initSeamlessDocument();
+            scheduleZoomRebuild();
         }
 
         function goToFirstPage() {
@@ -10147,6 +10307,7 @@
             const canvas = document.getElementById('miniPreviewCanvas');
             if (!canvas) return;
             const ctx = canvas.getContext('2d');
+            if (!ctx) return;
             ctx.imageSmoothingEnabled = true;
             ctx.imageSmoothingQuality = 'high';
 
@@ -11945,7 +12106,9 @@
 
         function playGentleBeep() {
             try {
-                let ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                let ctx = new AudioCtx();
                 let osc = ctx.createOscillator();
                 let osc2 = ctx.createOscillator();
                 let gain = ctx.createGain();
@@ -11961,6 +12124,9 @@
                 
                 osc.start(ctx.currentTime); osc2.start(ctx.currentTime); 
                 osc.stop(ctx.currentTime + 1.0); osc2.stop(ctx.currentTime + 1.0);
+                setTimeout(() => {
+                    try { if (ctx && ctx.state !== 'closed') ctx.close().catch(() => {}); } catch (e) {}
+                }, 1250);
             } catch(e) {}
         }
 
@@ -12032,9 +12198,26 @@
         }
         function toggleRadDeg() { isRad = !isRad; document.getElementById('btnRadDeg').innerText = isRad ? "Rad" : "Deg"; }
 
+        function safeEvaluateMathExpr(rawExpr) {
+            const normalized = String(rawExpr || '0')
+                .replace(/×/g, '*')
+                .replace(/÷/g, '/')
+                .replace(/π/g, String(Math.PI))
+                .trim();
+            if (!normalized || !/^[0-9+\-*/().\s]+$/.test(normalized)) {
+                throw new Error('Invalid math expression');
+            }
+            const val = Function('"use strict"; return (' + normalized + ');')();
+            if (typeof val !== 'number' || !Number.isFinite(val)) {
+                throw new Error('Math Error');
+            }
+            return val;
+        }
+
         function calcFunc(func) {
+            const out = document.getElementById('calcOutput');
             try {
-                let v = eval((calcVal || '0').replace(/×/g, '*').replace(/÷/g, '/').replace(/π/g, 'Math.PI')) || 0;
+                let v = safeEvaluateMathExpr(calcVal || '0');
                 if (func === 'sq') v = Math.pow(v, 2);
                 if (func === 'cb') v = Math.pow(v, 3);
                 if (func === 'sqrt') v = Math.sqrt(v);
@@ -12047,10 +12230,10 @@
                     v = parseFloat(v.toFixed(10));
                 }
                 if (!Number.isFinite(v)) throw new Error('Invalid');
-                calcVal = v.toString();
-                document.getElementById('calcOutput').innerText = calcVal;
+                calcVal = parseFloat(v.toFixed(12)).toString();
+                if (out) out.innerText = calcVal;
             } catch(e) {
-                document.getElementById('calcOutput').innerText = "Error";
+                if (out) out.innerText = "Error";
                 calcVal = "";
             }
         }
@@ -12076,11 +12259,7 @@
                 return;
             }
             try {
-                const expr = calcVal.replace(/×/g, '*').replace(/÷/g, '/').replace(/π/g, 'Math.PI');
-                const result = eval(expr);
-                if (typeof result !== 'number' || !Number.isFinite(result)) {
-                    throw new Error('Math Error');
-                }
+                const result = safeEvaluateMathExpr(calcVal);
                 calcVal = parseFloat(result.toFixed(12)).toString();
                 if (out) out.innerText = calcVal;
             } catch(e) {
@@ -13163,6 +13342,7 @@
             if(!dCanvas || !pCanvas || !wrapper) return;
             const dCtx = dCanvas.getContext('2d');
             const pCtx = pCanvas.getContext('2d');
+            if (!dCtx || !pCtx) return;
             let sX, sY, beforeDrawData, snapshotImg = null;
 
             dCanvas.onpointerdown = (e) => {
@@ -14117,8 +14297,11 @@
       };
 
       async function processAndMountPdfFile(file, isRehydration = false) {
+        if (!file) return false;
         window.isFileLaunchedFromOS = true;
         window._isRenderingPdfPage = true;
+        const loadingOverlayEl = document.getElementById('loadingOverlay');
+        const loadingMsgEl = document.getElementById('loadingMsg');
         const resolvedNativePath = file.nativePath || file.desktopPath || file.path || (
           (window.electronAPI && typeof window.electronAPI.getPathForFile === 'function')
             ? (() => { try { return window.electronAPI.getPathForFile(file); } catch (e) { return ''; } })()
@@ -14131,10 +14314,11 @@
             window.electronAPI.watchFolderForPdfs(resolvedNativePath).catch(() => {});
           }
         }
-        document.getElementById('loadingMsg').innerText = `Loading ${file.name}...`;
-        document.getElementById('loadingOverlay').style.display = 'flex';
+        if (loadingMsgEl) loadingMsgEl.innerText = `Loading ${file.name || 'PDF'}...`;
+        if (loadingOverlayEl) loadingOverlayEl.style.display = 'flex';
 
         try {
+          if (typeof clearRenderQueues === 'function') clearRenderQueues();
           // Cancel any in-flight rendering tasks from previous document
           if (activePageRenderTasks) {
             Object.keys(activePageRenderTasks).forEach(k => {
@@ -14160,32 +14344,33 @@
             try { window.cacheActiveDocumentState(); } catch (e) {}
           }
 
-          // If opening a new document, clear old container DOM and cached states BEFORE processing
+          // If opening a new document, clear old container DOM and destroy previous pdfDoc cleanly
           if (!isRehydration) {
             const container = document.getElementById('pdfContainer');
             if (container) container.innerHTML = "";
+            window._cachedPdfWrappers = [];
+            window._lastActivePageWrapper = null;
             renderedPagesSet.clear();
             pageCanvasStates = {};
             pageAnnotationsStore = {};
 
-            if (pdfDoc && typeof pdfDoc.destroy === 'function') {
-              try { pdfDoc.destroy(); } catch (e) {}
+            const oldDoc = pdfDoc;
+            pdfDoc = null;
+            if (oldDoc && typeof oldDoc.destroy === 'function') {
+              try { Promise.resolve(oldDoc.destroy()).catch(() => {}); } catch (e) {}
             }
           }
 
-          // FIX: Show byte-size in loading message for large files
           const fileSizeMB = ((file.size || 0) / (1024 * 1024)).toFixed(1);
-          const loadingMsgEl = document.getElementById('loadingMsg');
           if (loadingMsgEl) {
             loadingMsgEl.innerText = (file.size || 0) > 5 * 1024 * 1024
               ? `Loading ${file.name} (${fileSizeMB} MB)...`
               : `Loading ${file.name}...`;
           }
 
+          // Keep ONE un-detached copy for storage/export, pass rawArrayBuffer directly to PDF.js worker (saves 33% peak RAM)
           const rawArrayBuffer = await file.arrayBuffer();
-          // Keep an un-detached copy because PDF.js worker transfers and detaches the buffer passed to getDocument
           const safeStorageBuffer = rawArrayBuffer.slice(0);
-          const workerBuffer = rawArrayBuffer.slice(0);
 
           if (window.AMPdfStorage && typeof window.AMPdfStorage.constructor.computeBufferHash === 'function') {
             try {
@@ -14201,23 +14386,20 @@
           originalFileName = file.name;
           window.currentLoadedPdfBytes = new Uint8Array(safeStorageBuffer);
 
-          // FIX: For large PDFs (>10MB), show progress during PDF.js parsing
           const loadingTask = pdfjsLib.getDocument({
-            data: new Uint8Array(workerBuffer),
+            data: new Uint8Array(rawArrayBuffer),
             cMapUrl: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/cmaps/',
             cMapPacked: true,
             enableXfa: true,
-            // FIX: Disable streaming when using data: (ArrayBuffer) — streaming only helps URL loads
             disableStream: true,
             disableAutoFetch: true,
-            rangeChunkSize: 131072, // FIX: 128KB chunks — better throughput for heavy PDFs
+            rangeChunkSize: 131072,
             isEvalSupported: false,
             useSystemFonts: true,
-            stopAtErrors: false,  // Don't crash on malformed objects in complex PDFs
-            ignoreErrors: true,   // FIX: tolerate minor spec violations in real-world PDFs
+            stopAtErrors: false,
+            ignoreErrors: true,
           });
 
-          // FIX: Wire up onProgress so the loading overlay shows meaningful progress for big PDFs
           if (loadingTask.onProgress !== undefined) {
             loadingTask.onProgress = function(progressData) {
               if (progressData && progressData.total && progressData.total > 0 && loadingMsgEl) {
@@ -14227,16 +14409,15 @@
             };
           }
 
-          // FIX: Handle password-protected PDFs gracefully instead of crashing
           loadingTask.onPassword = function(updatePassword, reason) {
-            document.getElementById('loadingOverlay').style.display = 'none';
+            if (loadingOverlayEl) loadingOverlayEl.style.display = 'none';
             const pwd = window.prompt(
               reason === 2
                 ? '🔐 Incorrect password. Enter password for this PDF:'
                 : '🔐 This PDF is password-protected. Enter password:'
             );
             if (pwd !== null) {
-              document.getElementById('loadingOverlay').style.display = 'flex';
+              if (loadingOverlayEl) loadingOverlayEl.style.display = 'flex';
               updatePassword(pwd);
             } else {
               showToast('❌ PDF loading cancelled (password required).');
@@ -14251,33 +14432,26 @@
             window.currentPdfRotation = 0;
           }
 
-          // Rehydrate annotations ONLY if this is a session reload (isRehydration === true)
           if (isRehydration) {
             await rehydrateDocumentState(currentDocumentChecksum);
           }
 
-          // Render the PDF to screen FIRST so IndexedDB storage never blocks or prevents visual display
+          // Render the PDF to screen FIRST so IndexedDB storage never blocks display
           if (typeof adjustPdfWidth === 'function') {
             await adjustPdfWidth(true);
           } else {
             await initSeamlessDocument();
           }
 
-          // Ensure DOM wrappers exist even if adjustPdfWidth encountered a layout edge case
           if (!document.getElementById('pdfWrapper-1')) {
             await initSeamlessDocument();
           }
 
-          // Guarantee page 1 is visibly rendered on screen
-          await renderSinglePageLazy(1);
+          // Guarantee page 1 is visibly rendered on screen (without duplicate re-render if already done)
           const firstWrapper = document.getElementById('pdfWrapper-1');
-          if (firstWrapper && !firstWrapper.classList.contains('is-rendered')) {
+          if (!firstWrapper || !firstWrapper.classList.contains('is-rendered')) {
             renderedPagesSet.delete(1);
-            await renderSinglePageLazy(1);
-          }
-
-          if (pdfDoc.numPages > 1) {
-            renderSinglePageLazy(2);
+            await renderSinglePageLazy(1, true);
           }
 
           const workspaceEl = document.getElementById('workspace');
@@ -14286,7 +14460,7 @@
             workspaceEl.scrollLeft = 0;
           }
 
-          document.getElementById('loadingOverlay').style.display = 'none';
+          if (loadingOverlayEl) loadingOverlayEl.style.display = 'none';
           window._isRenderingPdfPage = false;
           showToast(`⚡ ${file.name} is opened`);
 
@@ -14303,7 +14477,6 @@
             }
           }, 120);
 
-          // Register in Multi-Document Manager with un-detached buffer and source folder path
           if (typeof window.registerLoadedDocumentInSession === 'function') {
             window.registerLoadedDocumentInSession({
               id: currentDocumentChecksum,
@@ -14318,7 +14491,9 @@
           }
 
           if (multiTabChannel) {
-            multiTabChannel.postMessage({ type: 'DOC_OPENED', docId: currentDocumentChecksum, filename: file.name });
+            try {
+              multiTabChannel.postMessage({ type: 'DOC_OPENED', docId: currentDocumentChecksum, filename: file.name });
+            } catch (bcErr) {}
           }
 
           // Persist to IndexedDB asynchronously in the background without blocking active PDF rendering
@@ -14340,11 +14515,12 @@
 
           return true;
         } catch (err) {
-          window._isRenderingPdfPage = false;
           console.error('[Document Ingestion Error]', err);
-          document.getElementById('loadingOverlay').style.display = 'none';
-          showToast('❌ Failed to process local PDF: ' + (err.message || ''));
+          showToast('❌ Failed to process local PDF: ' + (err && err.message ? err.message : ''));
           return false;
+        } finally {
+          window._isRenderingPdfPage = false;
+          if (loadingOverlayEl) loadingOverlayEl.style.display = 'none';
         }
       }
       window.processAndMountPdfFile = processAndMountPdfFile;
@@ -16358,20 +16534,24 @@
             }
         }, true);
 
-        // Hide tooltip on click / scroll / pointerdown
+        // Hide tooltip on click / scroll / pointerdown (passive scroll with instant early-return!)
         window.addEventListener('pointerdown', () => {
+            if (!activeTarget && !hoverTimer && tooltipEl.style.display === 'none') return;
             clearTimeout(hoverTimer);
+            hoverTimer = null;
             activeTarget = null;
             tooltipEl.style.opacity = '0';
             tooltipEl.style.display = 'none';
-        }, true);
+        }, { capture: true, passive: true });
 
         window.addEventListener('scroll', () => {
+            if (!activeTarget && !hoverTimer && tooltipEl.style.display === 'none') return;
             clearTimeout(hoverTimer);
+            hoverTimer = null;
             activeTarget = null;
             tooltipEl.style.opacity = '0';
             tooltipEl.style.display = 'none';
-        }, true);
+        }, { capture: true, passive: true });
     })();
     </script>
 

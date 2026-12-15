@@ -94,14 +94,22 @@ export const App: React.FC = () => {
 
   // Toast message
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const showToast = useCallback((msg: string) => {
     setToastMessage(msg);
-    setTimeout(() => {
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = setTimeout(() => {
       setToastMessage((prev) => (prev === msg ? null : prev));
     }, 2500);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    };
   }, []);
 
   // Apply visual theme tokens to HTML root
@@ -185,28 +193,31 @@ export const App: React.FC = () => {
   }, []);
 
   // Helper to load a document record into the viewer
-  const loadDocumentRecord = async (docRecord: PdfDocumentRecord) => {
+  const loadDocumentRecord = async (docRecord: PdfDocumentRecord, preloadedPdf?: PDFDocumentProxy) => {
     try {
       const safeBuffer = docRecord.data.slice(0);
-      const bytes = new Uint8Array(safeBuffer);
       setActiveDocId(docRecord.id);
-      setActiveDocBytes(new Uint8Array(docRecord.data.slice(0)));
+      setActiveDocBytes(new Uint8Array(safeBuffer));
 
-      const loadedPdf = await pdfService.loadDocument(bytes);
-      setPdfDoc(loadedPdf);
+      const loadedPdf = preloadedPdf || await pdfService.loadDocument(new Uint8Array(docRecord.data.slice(0)));
+      setPdfDoc((prevDoc) => {
+        if (prevDoc && prevDoc !== loadedPdf && typeof prevDoc.destroy === 'function') {
+          Promise.resolve(prevDoc.destroy()).catch(() => {});
+        }
+        return loadedPdf;
+      });
       setTotalPages(loadedPdf.numPages);
       setCurrentPage(1);
 
-      // Load saved annotations for this document
+      // Load saved annotations for this document in parallel instead of sequential awaits
+      const pageNumbers = Array.from({ length: loadedPdf.numPages }, (_, idx) => idx + 1);
+      const savedList = await Promise.all(
+        pageNumbers.map((p) => storageService.getAnnotations(docRecord.id, p).catch(() => null))
+      );
       const loadedStates: Record<number, PageAnnotationState> = {};
-      for (let p = 1; p <= loadedPdf.numPages; p++) {
-        const saved = await storageService.getAnnotations(docRecord.id, p);
-        if (saved) {
-          loadedStates[p] = saved;
-        } else {
-          loadedStates[p] = { strokes: [], annotations: [] };
-        }
-      }
+      pageNumbers.forEach((p, idx) => {
+        loadedStates[p] = savedList[idx] || { strokes: [], annotations: [] };
+      });
       setPageStates(loadedStates);
       setHistoryStack([]);
       setRedoStack([]);
@@ -348,20 +359,19 @@ export const App: React.FC = () => {
       }
       const rawBuffer = await file.arrayBuffer();
       const safeBuffer = rawBuffer.slice(0);
-      const uint8 = new Uint8Array(rawBuffer.slice(0));
-      const testDoc = await pdfService.loadDocument(uint8);
+      const loadedDoc = await pdfService.loadDocument(new Uint8Array(rawBuffer));
 
       const newRecord: PdfDocumentRecord = {
         id: `doc_${Date.now()}`,
         filename: file.name,
-        totalPages: testDoc.numPages,
+        totalPages: loadedDoc.numPages,
         data: safeBuffer,
         lastAccessed: Date.now(),
         byteLength: safeBuffer.byteLength
       };
 
       setDocuments((prev) => [newRecord, ...prev]);
-      await loadDocumentRecord(newRecord);
+      await loadDocumentRecord(newRecord, loadedDoc);
       storageService.saveDocument(newRecord).catch((err) => {
         console.warn('Background saveDocument warning:', err);
       });
@@ -713,19 +723,20 @@ export const App: React.FC = () => {
       return;
     }
     const canvases = Array.from(pageEl.querySelectorAll('canvas'));
-    if (canvases.length === 0) {
+    const primaryCanvas = canvases[0];
+    if (!primaryCanvas || primaryCanvas.width <= 0 || primaryCanvas.height <= 0) {
       showToast('Current page is still rendering');
       return;
     }
-    const primaryCanvas = canvases[0];
     const out = document.createElement('canvas');
-    out.width = primaryCanvas.width || 1200;
-    out.height = primaryCanvas.height || 1600;
+    out.width = primaryCanvas.width;
+    out.height = primaryCanvas.height;
     const ctx = out.getContext('2d');
     if (ctx) {
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, out.width, out.height);
       canvases.forEach((c) => {
+        if (c.width <= 0 || c.height <= 0) return;
         try {
           ctx.drawImage(c, 0, 0, out.width, out.height);
         } catch (err) {

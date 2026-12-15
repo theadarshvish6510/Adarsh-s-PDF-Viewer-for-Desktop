@@ -21,33 +21,43 @@ export class PdfService {
     page: pdfjsLib.PDFPageProxy,
     canvas: HTMLCanvasElement,
     scale: number,
-    rotation: number = 0
+    rotation: number = 0,
+    onRenderTask?: (task: pdfjsLib.RenderTask) => void
   ): Promise<{ width: number; height: number }> {
     const totalRotation = ((page.rotate || 0) + rotation) % 360;
     const viewport = page.getViewport({ scale, rotation: totalRotation });
-    const dpr = window.devicePixelRatio || 1;
+    const cssWidth = Math.max(1, Math.floor(viewport.width));
+    const cssHeight = Math.max(1, Math.floor(viewport.height));
 
-    canvas.width = Math.floor(viewport.width * dpr);
-    canvas.height = Math.floor(viewport.height * dpr);
-    canvas.style.width = `${viewport.width}px`;
-    canvas.style.height = `${viewport.height}px`;
+    // Cap DPR and total backing-store pixels (12MP) to prevent GPU OOM / blank canvas crashes
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const maxCanvasPixels = 12_000_000;
+    if (cssWidth * dpr * cssHeight * dpr > maxCanvasPixels) {
+      dpr = Math.max(1, Math.sqrt(maxCanvasPixels / (cssWidth * cssHeight)));
+    }
+
+    canvas.width = Math.max(1, Math.floor(cssWidth * dpr));
+    canvas.height = Math.max(1, Math.floor(cssHeight * dpr));
+    canvas.style.width = `${cssWidth}px`;
+    canvas.style.height = `${cssHeight}px`;
 
     const ctx = canvas.getContext('2d', { alpha: false });
     if (!ctx) throw new Error('Could not get 2d canvas context');
 
-    ctx.save();
-    ctx.scale(dpr, dpr);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
 
     const renderContext = {
       canvasContext: ctx,
-      viewport: viewport,
-      canvas: canvas
+      transform: dpr !== 1 ? [dpr, 0, 0, dpr, 0, 0] : undefined,
+      viewport: viewport
     };
 
-    await page.render(renderContext).promise;
-    ctx.restore();
+    const task = page.render(renderContext);
+    if (onRenderTask) onRenderTask(task);
+    await task.promise;
 
-    return { width: viewport.width, height: viewport.height };
+    return { width: cssWidth, height: cssHeight };
   }
 
   async extractTextContent(page: pdfjsLib.PDFPageProxy) {
@@ -264,21 +274,43 @@ export class PdfService {
     return await pdfDoc.save();
   }
 
-  private hexToRgb(hex: string): { r: number; g: number; b: number } {
-    const cleanHex = hex.replace('#', '');
-    if (cleanHex.length === 3) {
+  private hexToRgb(colorStr: string): { r: number; g: number; b: number } {
+    if (!colorStr || typeof colorStr !== 'string') {
+      return { r: 0, g: 0, b: 0 };
+    }
+    const trimmed = colorStr.trim();
+
+    // Handle rgb(...) and rgba(...) formats (e.g. highlight_area annotations)
+    const rgbaMatch = trimmed.match(/^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)/i);
+    if (rgbaMatch) {
+      const clamp01 = (v: number) => Math.min(1, Math.max(0, v / 255));
       return {
-        r: parseInt(cleanHex[0] + cleanHex[0], 16) / 255,
-        g: parseInt(cleanHex[1] + cleanHex[1], 16) / 255,
-        b: parseInt(cleanHex[2] + cleanHex[2], 16) / 255
+        r: clamp01(parseFloat(rgbaMatch[1]) || 0),
+        g: clamp01(parseFloat(rgbaMatch[2]) || 0),
+        b: clamp01(parseFloat(rgbaMatch[3]) || 0)
       };
     }
-    const num = parseInt(cleanHex, 16);
-    return {
-      r: ((num >> 16) & 255) / 255,
-      g: ((num >> 8) & 255) / 255,
-      b: (num & 255) / 255
-    };
+
+    const cleanHex = trimmed.replace('#', '');
+    if (cleanHex.length === 3) {
+      const r = parseInt(cleanHex[0] + cleanHex[0], 16);
+      const g = parseInt(cleanHex[1] + cleanHex[1], 16);
+      const b = parseInt(cleanHex[2] + cleanHex[2], 16);
+      if (!Number.isNaN(r) && !Number.isNaN(g) && !Number.isNaN(b)) {
+        return { r: r / 255, g: g / 255, b: b / 255 };
+      }
+    }
+    if (cleanHex.length >= 6) {
+      const num = parseInt(cleanHex.slice(0, 6), 16);
+      if (!Number.isNaN(num)) {
+        return {
+          r: ((num >> 16) & 255) / 255,
+          g: ((num >> 8) & 255) / 255,
+          b: (num & 255) / 255
+        };
+      }
+    }
+    return { r: 0, g: 0, b: 0 };
   }
 }
 

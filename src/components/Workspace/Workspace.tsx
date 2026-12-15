@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
 import { PageItem } from './PageItem';
 import {
@@ -87,6 +87,11 @@ export const Workspace: React.FC<WorkspaceProps> = ({
     }
   };
 
+  const pagesArray = useMemo(
+    () => Array.from({ length: totalPages }, (_, i) => i + 1),
+    [totalPages]
+  );
+
   if (!pdfDoc) {
     return (
       <div className="flex-1 flex flex-col items-center justify-center p-8 text-center text-gray-400">
@@ -101,19 +106,18 @@ export const Workspace: React.FC<WorkspaceProps> = ({
     );
   }
 
-  const pagesArray = Array.from({ length: totalPages }, (_, i) => i + 1);
-
   return (
     <main
       ref={containerRef}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
-      className={`flex-1 overflow-y-auto overflow-x-hidden pt-24 pb-24 px-4 relative ${
+      className={`flex-1 overflow-y-auto overflow-x-hidden overscroll-contain pt-24 pb-24 px-4 relative ${
         showScrollbars ? '' : '[&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]'
       }`}
       style={{
-        cursor: toolMode === 'snip' ? 'crosshair' : 'default'
+        cursor: toolMode === 'snip' ? 'crosshair' : 'default',
+        scrollBehavior: 'auto'
       }}
     >
       {/* Snip Selection Box */}

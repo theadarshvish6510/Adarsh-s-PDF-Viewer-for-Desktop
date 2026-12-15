@@ -8,6 +8,14 @@ if (process.platform === 'win32') {
   app.setAppUserModelId('com.adarsh.pdfviewer');
 }
 
+// Global main-process crash resilience so transient OS/IPC errors never bring down the app
+process.on('uncaughtException', (err) => {
+  console.error('[Electron Uncaught Exception]', err);
+});
+process.on('unhandledRejection', (reason) => {
+  console.error('[Electron Unhandled Rejection]', reason);
+});
+
 let mainWindow = null;
 let tray = null;
 let isQuitting = false;
@@ -16,9 +24,19 @@ let startupFilePath = null;
 // Background PDF watcher state
 const activeWatchers = new Map(); // folderPath -> FSWatcher
 const knownPdfFiles = new Set(); // lowercase resolved paths already seen
+const MAX_KNOWN_PDF_ENTRIES = 10000;
 const pendingPdfTimers = new Map(); // lowercase resolved path -> timeoutId
 const recentlySavedPaths = new Map(); // lowercase resolved path -> timestamp
 const activeToastWindows = new Set();
+
+function rememberKnownPdfFile(fileKey) {
+  if (!fileKey) return;
+  if (knownPdfFiles.size >= MAX_KNOWN_PDF_ENTRIES && !knownPdfFiles.has(fileKey)) {
+    const oldest = knownPdfFiles.values().next().value;
+    if (oldest) knownPdfFiles.delete(oldest);
+  }
+  knownPdfFiles.add(fileKey);
+}
 
 // Helper to resolve best available app icon for Window and System Tray
 function resolveAppIconPath() {
@@ -156,7 +174,7 @@ function markRecentlySaved(filePath) {
   if (!filePath) return;
   const key = path.resolve(filePath).toLowerCase();
   recentlySavedPaths.set(key, Date.now());
-  knownPdfFiles.add(key);
+  rememberKnownPdfFile(key);
 }
 
 function isRecentlySaved(filePath) {
@@ -377,10 +395,14 @@ function triggerNewPdfNotification(filePath) {
 }
 
 function watchFolderForNewPdfs(folderPath) {
-  if (!folderPath) return;
+  if (!folderPath || typeof folderPath !== 'string') return;
   let resolvedDir;
   try {
-    resolvedDir = path.resolve(folderPath);
+    const resolvedInput = path.resolve(folderPath);
+    if (!fs.existsSync(resolvedInput)) return;
+    const stat = fs.statSync(resolvedInput);
+    // Support both folder paths AND PDF file paths (automatically watch parent folder)
+    resolvedDir = stat.isDirectory() ? resolvedInput : path.dirname(resolvedInput);
     if (!fs.existsSync(resolvedDir) || !fs.statSync(resolvedDir).isDirectory()) return;
   } catch (e) {
     return;
@@ -394,7 +416,7 @@ function watchFolderForNewPdfs(folderPath) {
     const entries = fs.readdirSync(resolvedDir);
     for (const entry of entries) {
       if (entry.toLowerCase().endsWith('.pdf')) {
-        knownPdfFiles.add(path.join(resolvedDir, entry).toLowerCase());
+        rememberKnownPdfFile(path.join(resolvedDir, entry).toLowerCase());
       }
     }
   } catch (e) {}
@@ -424,7 +446,7 @@ function watchFolderForNewPdfs(folderPath) {
           if (!stat.isFile() || stat.size < 64) return;
           if (knownPdfFiles.has(fileKey) || isRecentlySaved(fullPath)) return;
 
-          knownPdfFiles.add(fileKey);
+          rememberKnownPdfFile(fileKey);
 
           if (isAppInBackground()) {
             triggerNewPdfNotification(fullPath);
@@ -568,6 +590,14 @@ if (!gotTheLock) {
       try { w.close(); } catch (e) {}
     });
     activeWatchers.clear();
+    pendingPdfTimers.forEach((t) => {
+      try { clearTimeout(t); } catch (e) {}
+    });
+    pendingPdfTimers.clear();
+    activeToastWindows.forEach((win) => {
+      try { if (win && !win.isDestroyed()) win.close(); } catch (e) {}
+    });
+    activeToastWindows.clear();
   });
 
   app.whenReady().then(() => {
@@ -636,6 +666,22 @@ function createWindow() {
     }
   });
 
+  // Automatic recovery if renderer process crashes or becomes unresponsive under extreme memory load
+  mainWindow.webContents.on('render-process-gone', (_event, details) => {
+    console.error('[Electron Renderer Crashed]', details && details.reason);
+    if (!isQuitting && mainWindow && !mainWindow.isDestroyed()) {
+      setTimeout(() => {
+        if (mainWindow && !mainWindow.isDestroyed()) {
+          mainWindow.loadFile(htmlPath).catch(() => {});
+        }
+      }, 400);
+    }
+  });
+
+  mainWindow.on('unresponsive', () => {
+    console.warn('[Electron MainWindow] Renderer became temporarily unresponsive');
+  });
+
   mainWindow.on('closed', () => {
     mainWindow = null;
   });
@@ -684,11 +730,11 @@ ipcMain.handle('watch-folder-for-pdfs', (_event, folderPath) => {
 // 2. Read local PDF file into ArrayBuffer
 ipcMain.handle('read-pdf-file', async (_event, filePath) => {
   try {
-    if (!filePath || !fs.existsSync(filePath)) {
+    if (!filePath || typeof filePath !== 'string' || !fs.existsSync(filePath)) {
       return { success: false, error: 'File does not exist: ' + filePath };
     }
     const resolvedPath = path.resolve(filePath);
-    knownPdfFiles.add(resolvedPath.toLowerCase());
+    rememberKnownPdfFile(resolvedPath.toLowerCase());
     watchFolderForNewPdfs(path.dirname(resolvedPath));
 
     const buffer = await fs.promises.readFile(resolvedPath);
@@ -707,14 +753,18 @@ ipcMain.handle('read-pdf-file', async (_event, filePath) => {
 // 3. Show native Open File dialog
 ipcMain.handle('show-open-dialog', async () => {
   try {
-    const result = await dialog.showOpenDialog(mainWindow, {
+    const parentWin = (mainWindow && !mainWindow.isDestroyed()) ? mainWindow : undefined;
+    const options = {
       title: "Open PDF Document - Adarsh's PDF Studio",
       filters: [
         { name: 'PDF Documents (*.pdf)', extensions: ['pdf'] },
         { name: 'All Files (*.*)', extensions: ['*'] }
       ],
       properties: ['openFile']
-    });
+    };
+    const result = parentWin
+      ? await dialog.showOpenDialog(parentWin, options)
+      : await dialog.showOpenDialog(options);
 
     if (result.canceled || !result.filePaths || result.filePaths.length === 0) {
       return { canceled: true };
@@ -729,14 +779,18 @@ ipcMain.handle('show-open-dialog', async () => {
 // 4. Show native Save File dialog
 ipcMain.handle('show-save-dialog', async (_event, defaultName) => {
   try {
-    const result = await dialog.showSaveDialog(mainWindow, {
+    const parentWin = (mainWindow && !mainWindow.isDestroyed()) ? mainWindow : undefined;
+    const options = {
       title: "Save PDF Document - Adarsh's PDF Studio",
       defaultPath: defaultName || 'annotated-document.pdf',
       filters: [
         { name: 'PDF Documents (*.pdf)', extensions: ['pdf'] },
         { name: 'All Files (*.*)', extensions: ['*'] }
       ]
-    });
+    };
+    const result = parentWin
+      ? await dialog.showSaveDialog(parentWin, options)
+      : await dialog.showSaveDialog(options);
 
     if (result.canceled || !result.filePath) {
       return { canceled: true };
@@ -748,16 +802,31 @@ ipcMain.handle('show-save-dialog', async (_event, defaultName) => {
   }
 });
 
-// 5. Direct Save / Overwrite PDF file to disk
+// 5. Direct Save / Overwrite PDF file to disk (validated & atomic temp-file swap)
 ipcMain.handle('save-pdf-file', async (_event, targetPath, rawArrayBuffer) => {
   try {
-    if (!targetPath) {
+    if (!targetPath || typeof targetPath !== 'string') {
       return { success: false, error: 'No target file path provided' };
+    }
+    if (!rawArrayBuffer) {
+      return { success: false, error: 'Invalid PDF buffer' };
     }
     const resolvedTarget = path.resolve(targetPath);
     markRecentlySaved(resolvedTarget);
-    const buffer = Buffer.from(rawArrayBuffer);
-    await fs.promises.writeFile(resolvedTarget, buffer);
+    const buffer = Buffer.isBuffer(rawArrayBuffer)
+      ? rawArrayBuffer
+      : (rawArrayBuffer instanceof Uint8Array
+          ? Buffer.from(rawArrayBuffer.buffer, rawArrayBuffer.byteOffset, rawArrayBuffer.byteLength)
+          : Buffer.from(rawArrayBuffer));
+
+    const tempTarget = `${resolvedTarget}.tmp_${Date.now()}`;
+    try {
+      await fs.promises.writeFile(tempTarget, buffer);
+      await fs.promises.rename(tempTarget, resolvedTarget);
+    } catch (_atomicErr) {
+      try { if (fs.existsSync(tempTarget)) await fs.promises.unlink(tempTarget); } catch (_e) {}
+      await fs.promises.writeFile(resolvedTarget, buffer);
+    }
     return {
       success: true,
       name: path.basename(resolvedTarget),

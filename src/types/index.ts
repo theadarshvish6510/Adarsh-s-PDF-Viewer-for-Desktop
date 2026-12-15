@@ -13,7 +13,8 @@ export type ToolMode =
   | 'text'
   | 'shape'
   | 'table'
-  | 'neet_box';
+  | 'neet_box'
+  | 'whiteout';
 
 export type ShapeType = 'rectangle' | 'circle' | 'line' | 'arrow' | 'star';
 export type NeetBoxType = 'DPP Question' | 'Revision Question' | 'Conceptual Question';
@@ -101,7 +102,7 @@ export interface NeetBoxItem extends BaseAnnotation {
 }
 
 export interface HighlightAreaItem extends BaseAnnotation {
-  type: 'highlight_area';
+  type: 'highlight_area' | 'whiteout';
   color: string;
 }
 

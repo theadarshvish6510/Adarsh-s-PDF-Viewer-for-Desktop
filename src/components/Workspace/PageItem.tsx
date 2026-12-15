@@ -52,6 +52,8 @@ export const PageItem: React.FC<PageItemProps> = ({
   const pdfCanvasRef = useRef<HTMLCanvasElement>(null);
   const drawCanvasRef = useRef<HTMLCanvasElement>(null);
 
+  const renderTaskRef = useRef<{ cancel?: () => void } | null>(null);
+  const [isNearViewport, setIsNearViewport] = useState(pageNumber <= 3);
   const [pageSize, setPageSize] = useState<{ width: number; height: number }>({ width: 600, height: 800 });
   const [isDrawing, setIsDrawing] = useState(false);
   const [currentStroke, setCurrentStroke] = useState<DrawStroke | null>(null);
@@ -63,19 +65,57 @@ export const PageItem: React.FC<PageItemProps> = ({
   // Area highlight drag state
   const [dragStartPos, setDragStartPos] = useState<DrawPoint | null>(null);
 
-  // Render PDF page to canvas
+  // Lazy visibility observer so only nearby pages render and distant canvases release VRAM
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+
+    const lazyObserver = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (entry) {
+          setIsNearViewport(entry.isIntersecting);
+        }
+      },
+      { rootMargin: '1000px 0px 1000px 0px', threshold: 0 }
+    );
+
+    lazyObserver.observe(el);
+    return () => lazyObserver.disconnect();
+  }, []);
+
+  // Render PDF page to canvas ONLY when near viewport, with full RenderTask cancellation
   useEffect(() => {
     let isCancelled = false;
+
+    if (!isNearViewport) {
+      if (renderTaskRef.current?.cancel) {
+        try { renderTaskRef.current.cancel(); } catch {}
+        renderTaskRef.current = null;
+      }
+      if (pdfCanvasRef.current && pdfCanvasRef.current.width > 0) {
+        pdfCanvasRef.current.width = 0;
+        pdfCanvasRef.current.height = 0;
+      }
+      return;
+    }
 
     const render = async () => {
       try {
         const page: PDFPageProxy = await pdfDoc.getPage(pageNumber);
         if (isCancelled || !pdfCanvasRef.current) return;
 
-        const dims = await pdfService.renderPageToCanvas(page, pdfCanvasRef.current, scale, rotation);
+        const dims = await pdfService.renderPageToCanvas(
+          page,
+          pdfCanvasRef.current,
+          scale,
+          rotation,
+          (task) => {
+            renderTaskRef.current = task;
+          }
+        );
         if (!isCancelled) {
           setPageSize(dims);
-          // Sync drawing canvas size
           if (drawCanvasRef.current) {
             drawCanvasRef.current.width = dims.width;
             drawCanvasRef.current.height = dims.height;
@@ -84,8 +124,13 @@ export const PageItem: React.FC<PageItemProps> = ({
             redrawStrokes(pageState.strokes, dims.width, dims.height);
           }
         }
-      } catch (e) {
+      } catch (e: any) {
+        if (e?.name === 'RenderingCancelledException' || String(e?.message || '').includes('Rendering cancelled')) {
+          return;
+        }
         console.warn(`Render error page ${pageNumber}:`, e);
+      } finally {
+        renderTaskRef.current = null;
       }
     };
 
@@ -93,15 +138,19 @@ export const PageItem: React.FC<PageItemProps> = ({
 
     return () => {
       isCancelled = true;
+      if (renderTaskRef.current?.cancel) {
+        try { renderTaskRef.current.cancel(); } catch {}
+        renderTaskRef.current = null;
+      }
     };
-  }, [pdfDoc, pageNumber, scale, rotation]);
+  }, [pdfDoc, pageNumber, scale, rotation, isNearViewport]);
 
   // Redraw strokes when pageState changes
   useEffect(() => {
-    if (drawCanvasRef.current && pageSize.width > 0) {
+    if (isNearViewport && drawCanvasRef.current && pageSize.width > 0) {
       redrawStrokes(pageState.strokes, pageSize.width, pageSize.height);
     }
-  }, [pageState.strokes, pageSize]);
+  }, [pageState.strokes, pageSize, isNearViewport]);
 
   // Observer for active page tracking
   useEffect(() => {
@@ -295,7 +344,7 @@ export const PageItem: React.FC<PageItemProps> = ({
   // Text selection handler
   const handleMouseUp = () => {
     const selection = window.getSelection();
-    if (!selection || selection.isCollapsed) {
+    if (!selection || selection.isCollapsed || selection.rangeCount === 0) {
       setTextMenuPos(null);
       setSelectedText('');
       return;
@@ -320,7 +369,7 @@ export const PageItem: React.FC<PageItemProps> = ({
   const applyTextHighlight = (color: string) => {
     if (!selectedText) return;
     const selection = window.getSelection();
-    if (!selection) return;
+    if (!selection || selection.rangeCount === 0) return;
 
     const range = selection.getRangeAt(0);
     const rect = range.getBoundingClientRect();
@@ -409,11 +458,12 @@ export const PageItem: React.FC<PageItemProps> = ({
       ref={containerRef}
       data-page-number={pageNumber}
       onMouseUp={handleMouseUp}
-      className={`relative my-6 mx-auto rounded shadow-2xl transition-all ${getThemeClass()}`}
+      className={`relative my-6 mx-auto rounded shadow-2xl ${getThemeClass()}`}
       style={{
         width: `${pageSize.width}px`,
         height: `${pageSize.height}px`,
-        backgroundColor: '#ffffff'
+        backgroundColor: '#ffffff',
+        contain: 'layout style paint'
       }}
     >
       {/* 1. Underlying PDF Render Canvas */}
