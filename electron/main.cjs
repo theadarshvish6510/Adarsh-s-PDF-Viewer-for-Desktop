@@ -1,12 +1,24 @@
-const { app, BrowserWindow, ipcMain, dialog, Tray, Menu, nativeImage } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, Tray, Menu, nativeImage, Notification, screen } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
+
+// Set AppUserModelID on Windows so system notifications display cleanly
+if (process.platform === 'win32') {
+  app.setAppUserModelId('com.adarsh.pdfviewer');
+}
 
 let mainWindow = null;
 let tray = null;
 let isQuitting = false;
 let startupFilePath = null;
+
+// Background PDF watcher state
+const activeWatchers = new Map(); // folderPath -> FSWatcher
+const knownPdfFiles = new Set(); // lowercase resolved paths already seen
+const pendingPdfTimers = new Map(); // lowercase resolved path -> timeoutId
+const recentlySavedPaths = new Map(); // lowercase resolved path -> timestamp
+const activeToastWindows = new Set();
 
 // Helper to resolve best available app icon for Window and System Tray
 function resolveAppIconPath() {
@@ -81,8 +93,368 @@ function showAndFocusMainWindow() {
   if (mainWindow.isMinimized()) {
     mainWindow.restore();
   }
-  mainWindow.maximize();
+  if (!mainWindow.isKiosk() && !mainWindow.isFullScreen()) {
+    mainWindow.maximize();
+  }
   mainWindow.focus();
+}
+
+function openPdfInMainWindow(filePath) {
+  if (!filePath) return;
+  showAndFocusMainWindow();
+  if (mainWindow && mainWindow.webContents) {
+    if (mainWindow.webContents.isLoading()) {
+      mainWindow.webContents.once('did-finish-load', () => {
+        if (mainWindow && mainWindow.webContents) {
+          mainWindow.webContents.send('open-file-path', filePath);
+        }
+      });
+    } else {
+      mainWindow.webContents.send('open-file-path', filePath);
+    }
+  } else {
+    startupFilePath = filePath;
+  }
+}
+
+function setWindowKioskMode(enabled) {
+  if (!mainWindow || mainWindow.isDestroyed()) return false;
+  try {
+    if (enabled) {
+      if (!mainWindow.isVisible()) mainWindow.show();
+      if (mainWindow.isMinimized()) mainWindow.restore();
+      mainWindow.setKiosk(true);
+      if (!mainWindow.isKiosk() && !mainWindow.isFullScreen()) {
+        mainWindow.setFullScreen(true);
+      }
+      mainWindow.focus();
+    } else {
+      if (mainWindow.isKiosk()) {
+        mainWindow.setKiosk(false);
+      }
+      if (mainWindow.isFullScreen()) {
+        mainWindow.setFullScreen(false);
+      }
+      mainWindow.maximize();
+    }
+    const nowKiosk = Boolean(mainWindow.isKiosk() || mainWindow.isFullScreen());
+    if (mainWindow.webContents && !mainWindow.webContents.isDestroyed()) {
+      mainWindow.webContents.send('kiosk-mode-changed', nowKiosk);
+    }
+    return nowKiosk;
+  } catch (err) {
+    console.warn('[Electron Kiosk] Failed toggling kiosk mode:', err);
+    return false;
+  }
+}
+
+// ==========================================
+// BACKGROUND PDF WATCHER & SYSTEM NOTIFICATIONS
+// ==========================================
+
+function markRecentlySaved(filePath) {
+  if (!filePath) return;
+  const key = path.resolve(filePath).toLowerCase();
+  recentlySavedPaths.set(key, Date.now());
+  knownPdfFiles.add(key);
+}
+
+function isRecentlySaved(filePath) {
+  const key = path.resolve(filePath).toLowerCase();
+  const ts = recentlySavedPaths.get(key);
+  if (!ts) return false;
+  if (Date.now() - ts < 6000) return true;
+  recentlySavedPaths.delete(key);
+  return false;
+}
+
+function isAppInBackground() {
+  if (!mainWindow || mainWindow.isDestroyed()) return true;
+  return !mainWindow.isVisible() || mainWindow.isMinimized() || !mainWindow.isFocused();
+}
+
+function escapeHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+// Interactive desktop notification popup with guaranteed "Open" & "Dismiss" buttons across Windows, macOS & Linux
+function showInteractivePdfToast(filePath) {
+  try {
+    const fileName = path.basename(filePath);
+    const folderName = path.basename(path.dirname(filePath)) || path.dirname(filePath);
+    const display = screen.getPrimaryDisplay();
+    const { width: workW, height: workH, x: workX, y: workY } = display.workArea;
+
+    const toastW = 372;
+    const toastH = 124;
+    const offsetIndex = activeToastWindows.size;
+    const posX = workX + workW - toastW - 18;
+    const posY = Math.max(workY + 18, workY + workH - toastH - 18 - offsetIndex * (toastH + 10));
+
+    const toastWin = new BrowserWindow({
+      width: toastW,
+      height: toastH,
+      x: posX,
+      y: posY,
+      frame: false,
+      transparent: true,
+      resizable: false,
+      movable: false,
+      minimizable: false,
+      maximizable: false,
+      alwaysOnTop: true,
+      skipTaskbar: true,
+      show: false,
+      webPreferences: {
+        nodeIntegration: false,
+        contextIsolation: true,
+        sandbox: true
+      }
+    });
+
+    activeToastWindows.add(toastWin);
+    const toastId = `pdf_toast_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+
+    const closeToast = () => {
+      if (toastWin && !toastWin.isDestroyed()) {
+        toastWin.close();
+      }
+      activeToastWindows.delete(toastWin);
+    };
+
+    const html = `<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+  body { background: transparent; overflow: hidden; padding: 6px; user-select: none; }
+  .card {
+    background: rgba(18, 12, 26, 0.96);
+    border: 1.5px solid rgba(138, 43, 226, 0.72);
+    border-radius: 16px;
+    padding: 13px 15px;
+    color: #f8f4ff;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55), 0 0 18px rgba(0, 245, 255, 0.18);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .top { display: flex; align-items: center; gap: 10px; }
+  .badge {
+    width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0;
+    background: linear-gradient(135deg, rgb(138, 43, 226), rgb(0, 245, 255));
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 12px; color: #ffffff;
+  }
+  .meta { min-width: 0; flex: 1; }
+  .title { font-size: 13px; font-weight: 800; color: rgb(0, 245, 255); line-height: 1.2; }
+  .file { font-size: 12.5px; font-weight: 600; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+  .sub { font-size: 10.5px; color: rgba(255,255,255,0.65); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .actions { display: flex; gap: 8px; justify-content: flex-end; }
+  button {
+    border: none; cursor: pointer; font-size: 12px; font-weight: 700;
+    padding: 6px 16px; border-radius: 9999px; transition: opacity 0.15s ease;
+  }
+  button:hover { opacity: 0.9; }
+  .btn-dismiss { background: rgb(54, 68, 104); color: #ffffff; }
+  .btn-open { background: rgb(138, 43, 226); color: #ffffff; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="top">
+      <div class="badge">PDF</div>
+      <div class="meta">
+        <div class="title">New PDF Found</div>
+        <div class="file" title="${escapeHtml(fileName)}">${escapeHtml(fileName)}</div>
+        <div class="sub">Detected in ${escapeHtml(folderName)}</div>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn-dismiss" id="btnDismiss">Dismiss</button>
+      <button class="btn-open" id="btnOpen">Open</button>
+    </div>
+  </div>
+  <script>
+    document.getElementById('btnOpen').addEventListener('click', () => { window.location.hash = 'action-open'; });
+    document.getElementById('btnDismiss').addEventListener('click', () => { window.location.hash = 'action-dismiss'; });
+  </script>
+</body>
+</html>`;
+
+    toastWin.webContents.on('did-navigate-in-page', (_ev, url) => {
+      if (url.endsWith('#action-open')) {
+        closeToast();
+        openPdfInMainWindow(filePath);
+      } else if (url.endsWith('#action-dismiss')) {
+        closeToast();
+      }
+    });
+
+    toastWin.once('ready-to-show', () => {
+      if (!toastWin.isDestroyed()) {
+        toastWin.showInactive();
+      }
+    });
+
+    toastWin.on('closed', () => {
+      activeToastWindows.delete(toastWin);
+    });
+
+    toastWin.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(html)}#${toastId}`);
+
+    setTimeout(() => {
+      closeToast();
+    }, 22000);
+
+    return closeToast;
+  } catch (err) {
+    console.warn('[Electron Toast] Interactive toast fallback error:', err);
+    return () => {};
+  }
+}
+
+function triggerNewPdfNotification(filePath) {
+  const fileName = path.basename(filePath);
+  let closeInteractiveToast = () => {};
+
+  // Show interactive Open/Dismiss popup on Windows/Linux (and macOS fallback) so both action buttons always work reliably
+  if (process.platform !== 'darwin') {
+    closeInteractiveToast = showInteractivePdfToast(filePath);
+  }
+
+  // Trigger OS-native System Notification with Open and Dismiss actions
+  try {
+    if (Notification.isSupported()) {
+      const notification = new Notification({
+        title: 'New PDF Found',
+        body: `A new PDF file was detected: ${fileName}`,
+        icon: resolveAppIconPath(),
+        urgency: 'normal',
+        closeButtonText: 'Dismiss',
+        actions: [
+          { type: 'button', text: 'Open' },
+          { type: 'button', text: 'Dismiss' }
+        ]
+      });
+
+      notification.on('click', () => {
+        closeInteractiveToast();
+        openPdfInMainWindow(filePath);
+      });
+
+      notification.on('action', (_event, index) => {
+        closeInteractiveToast();
+        if (index === 0) {
+          openPdfInMainWindow(filePath);
+        }
+      });
+
+      notification.on('close', () => {
+        // User dismissed native notification
+      });
+
+      notification.show();
+    }
+  } catch (err) {
+    console.warn('[Electron Notification] Failed to show OS notification:', err);
+  }
+
+  // Also inform renderer if alive
+  if (mainWindow && !mainWindow.isDestroyed() && mainWindow.webContents) {
+    mainWindow.webContents.send('new-pdf-detected', {
+      filePath,
+      fileName,
+      folder: path.dirname(filePath)
+    });
+  }
+}
+
+function watchFolderForNewPdfs(folderPath) {
+  if (!folderPath) return;
+  let resolvedDir;
+  try {
+    resolvedDir = path.resolve(folderPath);
+    if (!fs.existsSync(resolvedDir) || !fs.statSync(resolvedDir).isDirectory()) return;
+  } catch (e) {
+    return;
+  }
+
+  const dirKey = resolvedDir.toLowerCase();
+  if (activeWatchers.has(dirKey)) return;
+
+  // Snapshot existing PDFs in this directory so only newly arriving PDFs trigger notifications
+  try {
+    const entries = fs.readdirSync(resolvedDir);
+    for (const entry of entries) {
+      if (entry.toLowerCase().endsWith('.pdf')) {
+        knownPdfFiles.add(path.join(resolvedDir, entry).toLowerCase());
+      }
+    }
+  } catch (e) {}
+
+  try {
+    const watcher = fs.watch(resolvedDir, { persistent: false }, (_eventType, filename) => {
+      if (!filename) return;
+      const strName = String(filename);
+      if (!strName.toLowerCase().endsWith('.pdf')) return;
+      if (strName.startsWith('.') || strName.startsWith('~')) return;
+
+      const fullPath = path.join(resolvedDir, strName);
+      const fileKey = fullPath.toLowerCase();
+
+      if (knownPdfFiles.has(fileKey) || isRecentlySaved(fullPath)) return;
+
+      if (pendingPdfTimers.has(fileKey)) {
+        clearTimeout(pendingPdfTimers.get(fileKey));
+      }
+
+      // Debounce briefly so downloads finish flushing before we inspect and notify
+      const timer = setTimeout(() => {
+        pendingPdfTimers.delete(fileKey);
+        try {
+          if (!fs.existsSync(fullPath)) return;
+          const stat = fs.statSync(fullPath);
+          if (!stat.isFile() || stat.size < 64) return;
+          if (knownPdfFiles.has(fileKey) || isRecentlySaved(fullPath)) return;
+
+          knownPdfFiles.add(fileKey);
+
+          if (isAppInBackground()) {
+            triggerNewPdfNotification(fullPath);
+          }
+        } catch (err) {}
+      }, 700);
+
+      pendingPdfTimers.set(fileKey, timer);
+    });
+
+    watcher.on('error', () => {
+      try { watcher.close(); } catch (e) {}
+      activeWatchers.delete(dirKey);
+    });
+
+    activeWatchers.set(dirKey, watcher);
+  } catch (err) {
+    console.warn('[Electron Watcher] Unable to watch folder:', resolvedDir, err.message);
+  }
+}
+
+function startDefaultBackgroundPdfWatchers() {
+  const dirs = [];
+  for (const key of ['downloads', 'desktop', 'documents']) {
+    try {
+      const p = app.getPath(key);
+      if (p) dirs.push(p);
+    } catch (e) {}
+  }
+  dirs.forEach(watchFolderForNewPdfs);
 }
 
 function createSystemTray() {
@@ -172,11 +544,11 @@ if (!gotTheLock) {
   startupFilePath = extractPdfArg(process.argv);
 
   app.on('second-instance', (_event, commandLine) => {
-    showAndFocusMainWindow();
-
     const newFilePath = extractPdfArg(commandLine);
-    if (newFilePath && mainWindow && mainWindow.webContents) {
-      mainWindow.webContents.send('open-file-path', newFilePath);
+    if (newFilePath) {
+      openPdfInMainWindow(newFilePath);
+    } else {
+      showAndFocusMainWindow();
     }
   });
 
@@ -184,8 +556,7 @@ if (!gotTheLock) {
   app.on('open-file', (event, filePath) => {
     event.preventDefault();
     if (mainWindow && mainWindow.webContents) {
-      showAndFocusMainWindow();
-      mainWindow.webContents.send('open-file-path', filePath);
+      openPdfInMainWindow(filePath);
     } else {
       startupFilePath = filePath;
     }
@@ -193,12 +564,17 @@ if (!gotTheLock) {
 
   app.on('before-quit', () => {
     isQuitting = true;
+    activeWatchers.forEach((w) => {
+      try { w.close(); } catch (e) {}
+    });
+    activeWatchers.clear();
   });
 
   app.whenReady().then(() => {
     setAutoStartupEnabled(true);
     createSystemTray();
     createWindow();
+    startDefaultBackgroundPdfWatchers();
   });
 }
 
@@ -221,11 +597,11 @@ function createWindow() {
       sandbox: false,
       webSecurity: false, // Allows local file:// access to load pdfium.wasm, workers, and assets
       allowRunningInsecureContent: false,
-      backgroundThrottling: false // Ensures background 6-hour auto-cleanup timers run reliably while in tray
+      backgroundThrottling: false // Ensures background watchers & timers run reliably while in tray
     }
   });
 
-  // Always open in maximized screen when launching app or opening files
+  // Always open in maximized screen when launching app
   mainWindow.maximize();
 
   // Clear any existing service workers or stale cache so local assets load directly without intercept
@@ -239,10 +615,19 @@ function createWindow() {
   const htmlPath = path.join(__dirname, '../index.html');
   mainWindow.loadFile(htmlPath);
 
+  // Sync renderer when leaving fullscreen/kiosk natively
+  mainWindow.on('leave-full-screen', () => {
+    if (mainWindow && !mainWindow.isDestroyed() && mainWindow.webContents) {
+      mainWindow.webContents.send('kiosk-mode-changed', Boolean(mainWindow.isKiosk()));
+    }
+  });
+
   // Intercept window close: keep running in background system tray instead of closing
   mainWindow.on('close', (event) => {
     if (!isQuitting) {
       event.preventDefault();
+      if (mainWindow.isKiosk()) mainWindow.setKiosk(false);
+      if (mainWindow.isFullScreen()) mainWindow.setFullScreen(false);
       if (!tray) {
         createSystemTray();
       }
@@ -277,18 +662,41 @@ ipcMain.handle('set-auto-startup', (_event, enabled) => {
   return isAutoStartupEnabled();
 });
 
+// 1c. Kiosk Mode (Fullscreen) IPC handlers
+ipcMain.handle('set-kiosk-mode', (_event, enabled) => {
+  return setWindowKioskMode(Boolean(enabled));
+});
+
+ipcMain.handle('is-kiosk-mode', () => {
+  if (!mainWindow || mainWindow.isDestroyed()) return false;
+  return Boolean(mainWindow.isKiosk() || mainWindow.isFullScreen());
+});
+
+// 1d. Register additional folder for background PDF watcher
+ipcMain.handle('watch-folder-for-pdfs', (_event, folderPath) => {
+  if (folderPath) {
+    watchFolderForNewPdfs(folderPath);
+    return true;
+  }
+  return false;
+});
+
 // 2. Read local PDF file into ArrayBuffer
 ipcMain.handle('read-pdf-file', async (_event, filePath) => {
   try {
     if (!filePath || !fs.existsSync(filePath)) {
       return { success: false, error: 'File does not exist: ' + filePath };
     }
-    const buffer = await fs.promises.readFile(filePath);
+    const resolvedPath = path.resolve(filePath);
+    knownPdfFiles.add(resolvedPath.toLowerCase());
+    watchFolderForNewPdfs(path.dirname(resolvedPath));
+
+    const buffer = await fs.promises.readFile(resolvedPath);
     return {
       success: true,
       data: buffer.buffer.slice(buffer.byteOffset, buffer.byteOffset + buffer.byteLength),
-      name: path.basename(filePath),
-      filePath: filePath
+      name: path.basename(resolvedPath),
+      filePath: resolvedPath
     };
   } catch (err) {
     console.error('[Electron IPC] Error reading PDF file:', err);
@@ -300,7 +708,7 @@ ipcMain.handle('read-pdf-file', async (_event, filePath) => {
 ipcMain.handle('show-open-dialog', async () => {
   try {
     const result = await dialog.showOpenDialog(mainWindow, {
-      title: 'Open PDF Document - Adarsh\'s PDF Studio',
+      title: "Open PDF Document - Adarsh's PDF Studio",
       filters: [
         { name: 'PDF Documents (*.pdf)', extensions: ['pdf'] },
         { name: 'All Files (*.*)', extensions: ['*'] }
@@ -322,7 +730,7 @@ ipcMain.handle('show-open-dialog', async () => {
 ipcMain.handle('show-save-dialog', async (_event, defaultName) => {
   try {
     const result = await dialog.showSaveDialog(mainWindow, {
-      title: 'Save PDF Document - Adarsh\'s PDF Studio',
+      title: "Save PDF Document - Adarsh's PDF Studio",
       defaultPath: defaultName || 'annotated-document.pdf',
       filters: [
         { name: 'PDF Documents (*.pdf)', extensions: ['pdf'] },
@@ -346,16 +754,67 @@ ipcMain.handle('save-pdf-file', async (_event, targetPath, rawArrayBuffer) => {
     if (!targetPath) {
       return { success: false, error: 'No target file path provided' };
     }
+    const resolvedTarget = path.resolve(targetPath);
+    markRecentlySaved(resolvedTarget);
     const buffer = Buffer.from(rawArrayBuffer);
-    await fs.promises.writeFile(targetPath, buffer);
+    await fs.promises.writeFile(resolvedTarget, buffer);
     return {
       success: true,
-      name: path.basename(targetPath),
-      filePath: targetPath
+      name: path.basename(resolvedTarget),
+      filePath: resolvedTarget
     };
   } catch (err) {
     console.error('[Electron IPC] Error saving PDF file:', err);
     return { success: false, error: err.message || 'Failed to write PDF file to disk' };
+  }
+});
+
+// 6. Silent Auto-Save PNG directly into the exact source folder of the currently open PDF (ZERO dialogs)
+ipcMain.handle('save-image-to-source-folder', async (_event, payload) => {
+  try {
+    const { pdfFilePath, fileName, pngDataUrl } = payload || {};
+    if (!pngDataUrl || typeof pngDataUrl !== 'string') {
+      return { success: false, error: 'Invalid image data' };
+    }
+
+    let targetDir = '';
+    if (pdfFilePath && typeof pdfFilePath === 'string') {
+      const candidateDir = path.dirname(path.resolve(pdfFilePath));
+      if (fs.existsSync(candidateDir) && fs.statSync(candidateDir).isDirectory()) {
+        targetDir = candidateDir;
+      }
+    }
+    if (!targetDir) {
+      targetDir = app.getPath('downloads');
+    }
+
+    // Sanitize fileName to prevent path traversal or invalid OS characters
+    const rawName = path.basename(String(fileName || `capture_${Date.now()}.png`));
+    const safeName = rawName.replace(/[<>:"/\\|?*\x00-\x1F]/g, '_').trim() || `capture_${Date.now()}.png`;
+    const finalBase = safeName.toLowerCase().endsWith('.png') ? safeName.slice(0, -4) : safeName;
+
+    let finalName = `${finalBase}.png`;
+    let fullTargetPath = path.join(targetDir, finalName);
+    let counter = 1;
+    while (fs.existsSync(fullTargetPath)) {
+      finalName = `${finalBase}_${counter}.png`;
+      fullTargetPath = path.join(targetDir, finalName);
+      counter++;
+    }
+
+    const base64Body = pngDataUrl.replace(/^data:image\/\w+;base64,/, '');
+    const buffer = Buffer.from(base64Body, 'base64');
+    await fs.promises.writeFile(fullTargetPath, buffer);
+
+    return {
+      success: true,
+      fileName: finalName,
+      filePath: fullTargetPath,
+      folder: targetDir
+    };
+  } catch (err) {
+    console.error('[Electron IPC] Error silent-saving image:', err);
+    return { success: false, error: err.message || 'Failed to save image' };
   }
 });
 

@@ -24,7 +24,7 @@
     <meta name="msapplication-TileColor" content="#09030B">
     <meta name="msapplication-TileImage" content="./icon-512.png">
     <meta name="msapplication-config" content="none">
-    <meta name="theme-color" content="#F500FF">
+    <meta name="theme-color" content="#8A2BE2">
 
     <!-- Persistent Storage Database Engine & CEF Desktop Runtime Bridge -->
     <script src="./idb-storage.js"></script>
@@ -72,12 +72,6 @@
         });
 
         // Zero-TDZ Resilient Hoisted Core Objects
-        window.shapeDensityMap = {
-          'full': 'Full Pill & Dynamic Morph (9999px)',
-          'large': 'M3 Large Rounded (16px)',
-          'medium': 'M3 Medium Rounded (12px)',
-          'small': 'M3 Compact Minimal (8px)'
-        };
         window.subControllerTimer = null;
         window.headerHideTimer = null;
         window.footerHideTimer = null;
@@ -223,20 +217,22 @@
             --m3-spring: cubic-bezier(0.175, 0.885, 0.32, 1.15);
             --m3-smooth: cubic-bezier(0.2, 0, 0, 1);
 
-            /* Default Dark Palette Base */
-            --md-sys-color-primary: #F500FF;
-            --md-sys-color-surface-tint: #F500FF;
+            /* Default Palette Base — Exact Default RGB Theme Colors */
+            --md-sys-color-primary: rgb(138, 43, 226);
+            --md-sys-color-surface-tint: rgb(138, 43, 226);
             --md-sys-color-on-primary: #FFFFFF;
-            --md-sys-color-primary-container: rgba(245, 0, 255, 0.22);
-            --md-sys-color-on-primary-container: #FFA6FF;
-            --md-sys-color-secondary: #FF66FF;
+            --md-sys-color-primary-container: rgba(138, 43, 226, 0.24);
+            --md-sys-color-on-primary-container: #E9D5FF;
+            --md-sys-color-secondary: rgb(54, 68, 104);
             --md-sys-color-on-secondary: #FFFFFF;
-            --md-sys-color-secondary-container: rgba(255, 102, 255, 0.22);
-            --md-sys-color-on-secondary-container: #FFD4FF;
-            --md-sys-color-tertiary: rgb(255 176 201);
-            --md-sys-color-on-tertiary: rgb(84 28 51);
-            --md-sys-color-tertiary-container: rgb(122 59 82);
-            --md-sys-color-on-tertiary-container: rgb(253 170 196);
+            --md-sys-color-secondary-container: rgba(54, 68, 104, 0.28);
+            --md-sys-color-on-secondary-container: #DCE5FF;
+            --md-sys-color-tertiary: rgb(0, 245, 255);
+            --md-sys-color-accent: rgb(0, 245, 255);
+            --md-sys-color-battery-accent: rgb(0, 245, 255);
+            --md-sys-color-on-tertiary: #062229;
+            --md-sys-color-tertiary-container: rgba(0, 245, 255, 0.22);
+            --md-sys-color-on-tertiary-container: #B8FCFF;
             --md-sys-color-error: rgb(255 180 171);
             --md-sys-color-on-error: rgb(105 0 5);
             --md-sys-color-error-container: rgb(147 0 10);
@@ -252,8 +248,8 @@
             --md-sys-color-surface-container: rgba(26, 14, 32, 0.92);
             --md-sys-color-surface-container-high: rgba(38, 20, 46, 0.96);
             --md-sys-color-surface-container-highest: rgb(55 52 56);
-            --md-sys-color-outline: rgba(245, 0, 255, 0.32);
-            --md-sys-color-outline-variant: rgba(255, 255, 255, 0.08);
+            --md-sys-color-outline: rgba(138, 43, 226, 0.38);
+            --md-sys-color-outline-variant: rgba(255, 255, 255, 0.10);
             --md-sys-color-shadow: rgb(0 0 0);
             --md-sys-color-scrim: rgb(0 0 0);
             --md-sys-color-inverse-surface: rgb(231 224 230);
@@ -261,25 +257,27 @@
             --md-sys-color-inverse-primary: rgb(111 82 138);
 
             /* Glow accents */
-            --glass-border-glow: rgba(245, 0, 255, 0.35);
-            --glow-primary: rgba(245, 0, 255, 0.30);
+            --glass-border-glow: rgba(138, 43, 226, 0.38);
+            --glow-primary: rgba(138, 43, 226, 0.34);
         }
 
         /* --- THEME 1: STANDARD LIGHT (.light / [data-mode="light"]) --- */
         .light, [data-mode="light"] {
-            --md-sys-color-primary: rgb(71 44 97);
-            --md-sys-color-surface-tint: rgb(111 82 138);
+            --md-sys-color-primary: rgb(138, 43, 226);
+            --md-sys-color-surface-tint: rgb(138, 43, 226);
             --md-sys-color-on-primary: rgb(255 255 255);
-            --md-sys-color-primary-container: rgb(95 67 122);
-            --md-sys-color-on-primary-container: rgb(214 180 244);
-            --md-sys-color-secondary: rgb(103 89 113);
+            --md-sys-color-primary-container: rgba(138, 43, 226, 0.22);
+            --md-sys-color-on-primary-container: rgb(74 20 140);
+            --md-sys-color-secondary: rgb(54, 68, 104);
             --md-sys-color-on-secondary: rgb(255 255 255);
-            --md-sys-color-secondary-container: rgb(235 217 246);
-            --md-sys-color-on-secondary-container: rgb(107 93 118);
-            --md-sys-color-tertiary: rgb(94 37 59);
-            --md-sys-color-on-tertiary: rgb(255 255 255);
-            --md-sys-color-tertiary-container: rgb(122 59 82);
-            --md-sys-color-on-tertiary-container: rgb(253 170 196);
+            --md-sys-color-secondary-container: rgba(54, 68, 104, 0.18);
+            --md-sys-color-on-secondary-container: rgb(32 42 70);
+            --md-sys-color-tertiary: rgb(0, 245, 255);
+            --md-sys-color-accent: rgb(0, 245, 255);
+            --md-sys-color-battery-accent: rgb(0, 245, 255);
+            --md-sys-color-on-tertiary: rgb(6 34 41);
+            --md-sys-color-tertiary-container: rgba(0, 245, 255, 0.20);
+            --md-sys-color-on-tertiary-container: rgb(0 72 82);
             --md-sys-color-error: rgb(186 26 26);
             --md-sys-color-on-error: rgb(255 255 255);
             --md-sys-color-error-container: rgb(255 218 214);
@@ -4715,11 +4713,17 @@
 
                 <div class="toolbar-divider"></div>
 
-                <!-- Center Standalone: [Cropper] -->
-                <button class="tool-btn" id="btnCropperTool" onclick="setMode('snip', this)" title="Snip / Crop Image Area">
-                    <span class="material-symbols-rounded" style="color:#27ae60;">crop</span>
-                    <span class="label">Cropper</span>
-                </button>
+                <!-- Center Group: [Cropper] + [Page Down] (Connected 2-button group) -->
+                <div class="btn-group group-2">
+                    <button class="tool-btn" id="btnCropperTool" onclick="setMode('snip', this)" title="Cropper (Auto-saves cropped image directly to PDF source folder)">
+                        <span class="material-symbols-rounded" style="color:#27ae60;">crop</span>
+                        <span class="label">Cropper</span>
+                    </button>
+                    <button class="tool-btn" id="btnPageDownTool" onclick="downloadCurrentVisiblePageSilently()" title="Page Down — Silently save currently visible page to PDF source folder">
+                        <span class="material-symbols-rounded" style="color:var(--md-sys-color-tertiary);">download</span>
+                        <span class="label">Page Down</span>
+                    </button>
+                </div>
 
                 <div class="toolbar-divider"></div>
 
@@ -5493,32 +5497,9 @@
             </md-icon-button>
         </span>
         <form id="m3-guide-form" slot="content" method="dialog" style="display:flex; flex-direction:column; gap:16px; max-height:68vh; overflow-y:auto; padding-right:4px;">
-            <!-- Guide Subtitle -->
             <p style="margin:0; font-size:13.5px; line-height:1.5; color:var(--md-sys-color-on-background); opacity:0.9;">
-                This PWA implements the complete <strong>Google Material Design 3</strong> token specifications, including dynamic elevation levels, shape morphing geometry, fluid bezier motion curves, and contrast tiers.
+                This PWA implements <strong>Google Material Design 3</strong> token specifications, including dynamic elevation levels, color roles, and fluid bezier motion curves.
             </p>
-
-            <!-- Quick Contrast Tier Switcher -->
-            <div style="background:var(--md-sys-color-surface-container-high); border:1.5px solid var(--md-sys-color-outline-variant); border-radius:18px; padding:14px; display:flex; flex-direction:column; gap:10px;">
-                <div style="display:flex; justify-content:space-between; align-items:center;">
-                    <div style="font-weight:800; font-size:13.5px; color:var(--md-sys-color-primary); display:flex; align-items:center; gap:6px;">
-                        <span class="material-symbols-rounded" style="font-size:18px;">contrast</span>
-                        <span>Contrast & Accessibility Modes (कंट्रास्ट मोड्स)</span>
-                    </div>
-                    <span style="font-size:11px; opacity:0.75; font-weight:700;">WCAG AAA Ready</span>
-                </div>
-                <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px;">
-                    <button type="button" class="contrast-quick-btn" onclick="setContrastMode('normal')" style="padding:8px 10px; border-radius:12px; border:1px solid var(--md-sys-color-outline-variant); background:var(--md-sys-color-surface); color:var(--md-sys-color-on-background); font-weight:700; font-size:12px; cursor:pointer; text-align:center;">
-                        🌱 Standard
-                    </button>
-                    <button type="button" class="contrast-quick-btn" onclick="setContrastMode('medium')" style="padding:8px 10px; border-radius:12px; border:1px solid var(--md-sys-color-outline-variant); background:var(--md-sys-color-surface); color:var(--md-sys-color-on-background); font-weight:700; font-size:12px; cursor:pointer; text-align:center;">
-                        ✨ Med Contrast
-                    </button>
-                    <button type="button" class="contrast-quick-btn" onclick="setContrastMode('high')" style="padding:8px 10px; border-radius:12px; border:1px solid var(--md-sys-color-outline-variant); background:var(--md-sys-color-surface); color:var(--md-sys-color-on-background); font-weight:700; font-size:12px; cursor:pointer; text-align:center;">
-                        ⚡ High Contrast
-                    </button>
-                </div>
-            </div>
 
             <!-- Elevation System Showcase (Level 0 - 5) -->
             <div style="display:flex; flex-direction:column; gap:10px;">
@@ -6160,7 +6141,7 @@
     </div>
 
     <!-- Scientific M3 Calculator -->
-    <div class="m3-calc" id="calcWidget">
+    <div class="m3-calc" id="calcWidget" tabindex="-1">
         <div class="widget-head" id="calcHeader">
             <span>Scientific Calculator</span> <span class="material-symbols-rounded" style="cursor:pointer;" onclick="toggleCalculator()">close</span>
         </div>
@@ -6220,14 +6201,34 @@
                 </button>
             </div>
 
-            <!-- Quick Jump Category Navigation Chips -->
-            <div style="display:flex; gap:8px; overflow-x:auto; padding:6px 2px 10px 2px; margin-bottom:6px; border-bottom:1px solid var(--md-sys-color-outline-variant, rgba(255,255,255,0.08)); flex-shrink:0 !important; min-height:50px !important; align-items:center !important; box-sizing:border-box !important;">
-                <button type="button" class="shortcut-cat-chip" onclick="document.getElementById('sec-appearance').scrollIntoView({behavior:'smooth', block:'start'})">🎨 Appearance</button>
-                <button type="button" class="shortcut-cat-chip" onclick="document.getElementById('sec-canvas-font').scrollIntoView({behavior:'smooth', block:'start'})">✍️ Canvas & Font</button>
-                <button type="button" class="shortcut-cat-chip" onclick="document.getElementById('sec-workspace').scrollIntoView({behavior:'smooth', block:'start'})">🛠️ Workspace</button>
-                <button type="button" class="shortcut-cat-chip" style="border-color:var(--md-sys-color-primary); background:rgba(219,185,249,0.18); color:var(--md-sys-color-primary); font-weight:700;" onclick="document.getElementById('sec-shortcuts').scrollIntoView({behavior:'smooth', block:'start'})">⌨️ Shortcuts (शॉर्टकट्स)</button>
-                <button type="button" class="shortcut-cat-chip" onclick="document.getElementById('sec-export').scrollIntoView({behavior:'smooth', block:'start'})">📦 Export Tools</button>
-                <button type="button" class="shortcut-cat-chip" onclick="document.getElementById('sec-github').scrollIntoView({behavior:'smooth', block:'start'})">👤 GitHub</button>
+            <!-- Quick Jump Category Navigation Control Panel (Reuses Home Screen Toolbar Panel & Connected Button Group) -->
+            <div class="toolbar-panel show" style="margin-top:0; padding:8px 14px; max-height:none; justify-content:flex-start; overflow-x:auto; flex-shrink:0;">
+                <div class="btn-group" style="flex-wrap:nowrap;">
+                    <button type="button" class="tool-btn active" onclick="scrollSettingsSection('sec-appearance', this)">
+                        <span class="material-symbols-rounded">palette</span>
+                        <span class="label">Appearance</span>
+                    </button>
+                    <button type="button" class="tool-btn" onclick="scrollSettingsSection('sec-canvas-font', this)">
+                        <span class="material-symbols-rounded">text_fields</span>
+                        <span class="label">Font</span>
+                    </button>
+                    <button type="button" class="tool-btn" onclick="scrollSettingsSection('sec-workspace', this)">
+                        <span class="material-symbols-rounded">dock</span>
+                        <span class="label">Workspace</span>
+                    </button>
+                    <button type="button" class="tool-btn" onclick="scrollSettingsSection('sec-shortcuts', this)">
+                        <span class="material-symbols-rounded">keyboard</span>
+                        <span class="label">Shortcuts</span>
+                    </button>
+                    <button type="button" class="tool-btn" onclick="scrollSettingsSection('sec-export', this)">
+                        <span class="material-symbols-rounded">construction</span>
+                        <span class="label">Export</span>
+                    </button>
+                    <button type="button" class="tool-btn" onclick="scrollSettingsSection('sec-github', this)">
+                        <span class="material-symbols-rounded">person</span>
+                        <span class="label">GitHub</span>
+                    </button>
+                </div>
             </div>
 
             <!-- SECTION 1: APPEARANCE, THEMES & COLOR ROLES -->
@@ -6235,11 +6236,14 @@
                 <div class="settings-section-header">
                     <div class="title-left">
                         <span class="material-symbols-rounded">palette</span>
-                        <span>Appearance, Themes & Color Roles</span>
+                        <span>Appearance & Color Roles</span>
                     </div>
-                    <button type="button" class="export-btn-m3" onclick="resetToM3SystemTheme()" style="padding:4px 10px; font-size:11px; background:var(--md-sys-color-surface-container); border:1px solid var(--md-sys-color-outline-variant);" title="Reset to M3 System Tokens">
-                        <span class="material-symbols-rounded" style="font-size:14px;">restart_alt</span> Reset Theme
-                    </button>
+                    <div class="btn-group">
+                        <button type="button" class="tool-btn" onclick="resetToM3SystemTheme()" title="Reset to Default Theme Colors">
+                            <span class="material-symbols-rounded">restart_alt</span>
+                            <span class="label">Reset Theme</span>
+                        </button>
+                    </div>
                 </div>
 
                 <div class="settings-grid-2col">
@@ -6248,9 +6252,15 @@
                             <span>Appearance Mode</span>
                             <span>Switch between Light and Dark mode</span>
                         </div>
-                        <div class="segmented-button-group" id="mode-segmented">
-                            <button class="segmented-btn active" data-mode="light">☀️ Light</button>
-                            <button class="segmented-btn" data-mode="dark">🌙 Dark</button>
+                        <div class="btn-group group-2" id="mode-segmented">
+                            <button type="button" class="tool-btn active" data-mode="light">
+                                <span class="material-symbols-rounded">light_mode</span>
+                                <span class="label">Light</span>
+                            </button>
+                            <button type="button" class="tool-btn" data-mode="dark">
+                                <span class="material-symbols-rounded">dark_mode</span>
+                                <span class="label">Dark</span>
+                            </button>
                         </div>
                     </div>
 
@@ -6262,18 +6272,6 @@
                         <md-switch id="pure-dark-toggle" icons aria-label="Pure Dark Mode (OLED)"></md-switch>
                     </div>
 
-                    <div class="settings-row">
-                        <div class="settings-label">
-                            <span>Material 3 Contrast Tier</span>
-                            <span>Standard, Medium Contrast, or WCAG AAA High Contrast</span>
-                        </div>
-                        <div class="segmented-button-group" id="contrast-segmented">
-                            <button class="segmented-btn active" data-contrast="normal">Standard</button>
-                            <button class="segmented-btn" data-contrast="medium">Medium</button>
-                            <button class="segmented-btn" data-contrast="high">High</button>
-                        </div>
-                    </div>
-
                     <div class="settings-row" id="blur-mode-row">
                         <div class="settings-label">
                             <span>Ultra Blurry Frosted Glass</span>
@@ -6283,77 +6281,14 @@
                     </div>
                 </div>
 
-                <!-- Theme Presets Strip -->
-                <div style="width:100%; margin-top:4px;">
-                    <span style="font-size:11px; font-weight:700; opacity:0.8; margin-bottom:6px; display:block;">Expressive Theme Presets:</span>
-                    <div class="theme-preset-grid">
-                        <div class="theme-preset-card active" id="preset-m3-system" onclick="applyThemePalettePreset('system')">
-                            <span class="preset-name">💜 M3 Plum (System)</span>
-                            <div class="swatch-trio">
-                                <span class="swatch-dot" style="background:#472C61;"></span>
-                                <span class="swatch-dot" style="background:#675971;"></span>
-                                <span class="swatch-dot" style="background:#5E253B;"></span>
-                            </div>
-                        </div>
-                        <div class="theme-preset-card" id="preset-cyber-magenta" onclick="applyThemePalettePreset('cyber_magenta')">
-                            <span class="preset-name">⚡ Cyber Magenta</span>
-                            <div class="swatch-trio">
-                                <span class="swatch-dot" style="background:#F500FF;"></span>
-                                <span class="swatch-dot" style="background:#8A2BE2;"></span>
-                                <span class="swatch-dot" style="background:#FF2D55;"></span>
-                            </div>
-                        </div>
-                        <div class="theme-preset-card" id="preset-electric-cyan" onclick="applyThemePalettePreset('electric_cyan')">
-                            <span class="preset-name">🌊 Electric Cyan</span>
-                            <div class="swatch-trio">
-                                <span class="swatch-dot" style="background:#00E5FF;"></span>
-                                <span class="swatch-dot" style="background:#00CEC9;"></span>
-                                <span class="swatch-dot" style="background:#6C5CE7;"></span>
-                            </div>
-                        </div>
-                        <div class="theme-preset-card" id="preset-emerald-green" onclick="applyThemePalettePreset('emerald_green')">
-                            <span class="preset-name">🍃 Emerald Green</span>
-                            <div class="swatch-trio">
-                                <span class="swatch-dot" style="background:#00E676;"></span>
-                                <span class="swatch-dot" style="background:#10B981;"></span>
-                                <span class="swatch-dot" style="background:#F59E0B;"></span>
-                            </div>
-                        </div>
-                        <div class="theme-preset-card" id="preset-amber-gold" onclick="applyThemePalettePreset('amber_gold')">
-                            <span class="preset-name">🌅 Amber Gold</span>
-                            <div class="swatch-trio">
-                                <span class="swatch-dot" style="background:#FF9100;"></span>
-                                <span class="swatch-dot" style="background:#E67E22;"></span>
-                                <span class="swatch-dot" style="background:#E84118;"></span>
-                            </div>
-                        </div>
-                        <div class="theme-preset-card" id="preset-rose-punch" onclick="applyThemePalettePreset('rose_punch')">
-                            <span class="preset-name">🌸 Rose Punch</span>
-                            <div class="swatch-trio">
-                                <span class="swatch-dot" style="background:#FF2D55;"></span>
-                                <span class="swatch-dot" style="background:#E056FD;"></span>
-                                <span class="swatch-dot" style="background:#FF7675;"></span>
-                            </div>
-                        </div>
-                        <div class="theme-preset-card" id="preset-clean-white" onclick="applyThemePalettePreset('clean_white')">
-                            <span class="preset-name">⚪ Minimal Pro</span>
-                            <div class="swatch-trio">
-                                <span class="swatch-dot" style="background:#FFFFFF;"></span>
-                                <span class="swatch-dot" style="background:#CBD5E1;"></span>
-                                <span class="swatch-dot" style="background:#94A3B8;"></span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Color Roles Pickers -->
+                <!-- Color Roles Pickers (Primary, Secondary, Tertiary / Battery Accent) -->
                 <div class="settings-grid-2col" style="margin-top:4px;">
                     <!-- 1. PRIMARY ROLE PICKER -->
                     <div class="color-role-control-card">
                         <div class="color-role-header">
                             <span class="color-role-title">
                                 <span class="role-dot role-dot-primary"></span>
-                                <span>Primary Role Color</span>
+                                <span>Primary Color</span>
                             </span>
                             <div style="display:flex; align-items:center; gap:6px;">
                                 <span id="primary-hex-label" style="font-family:var(--md-sys-font-family); font-weight:700; font-size:11px; opacity:0.85;">#8A2BE2</span>
@@ -6361,11 +6296,11 @@
                             </div>
                         </div>
                         <div class="swatches-strip">
-                            <span class="m3-swatch-circle" style="background:#8A2BE2;" onclick="setCustomRoleColor('primary', '#8A2BE2')" title="BlueViolet (RGB 138,43,226)"></span>
-                            <span class="m3-swatch-circle" style="background:#472C61;" onclick="setCustomRoleColor('primary', '#472C61')" title="M3 Light Primary #472C61"></span>
-                            <span class="m3-swatch-circle" style="background:#DBB9F9;" onclick="setCustomRoleColor('primary', '#DBB9F9')" title="M3 Dark Primary #DBB9F9"></span>
-                            <span class="m3-swatch-circle" style="background:#F500FF;" onclick="setCustomRoleColor('primary', '#F500FF')" title="Neon Magenta #F500FF"></span>
-                            <span class="m3-swatch-circle" style="background:#00E5FF;" onclick="setCustomRoleColor('primary', '#00E5FF')" title="Electric Cyan #00E5FF"></span>
+                            <span class="m3-swatch-circle" style="background:rgb(138, 43, 226);" onclick="setCustomRoleColor('primary', '#8A2BE2')" title="Default Primary rgb(138, 43, 226)"></span>
+                            <span class="m3-swatch-circle" style="background:#6C5CE7;" onclick="setCustomRoleColor('primary', '#6C5CE7')" title="Indigo Violet #6C5CE7"></span>
+                            <span class="m3-swatch-circle" style="background:#00B0FF;" onclick="setCustomRoleColor('primary', '#00B0FF')" title="Sky Blue #00B0FF"></span>
+                            <span class="m3-swatch-circle" style="background:#00E676;" onclick="setCustomRoleColor('primary', '#00E676')" title="Emerald #00E676"></span>
+                            <span class="m3-swatch-circle" style="background:#FF4081;" onclick="setCustomRoleColor('primary', '#FF4081')" title="Rose #FF4081"></span>
                         </div>
                     </div>
 
@@ -6374,7 +6309,7 @@
                         <div class="color-role-header">
                             <span class="color-role-title">
                                 <span class="role-dot role-dot-secondary"></span>
-                                <span>Secondary Role Color</span>
+                                <span>Secondary Color</span>
                             </span>
                             <div style="display:flex; align-items:center; gap:6px;">
                                 <span id="secondary-hex-label" style="font-family:var(--md-sys-font-family); font-weight:700; font-size:11px; opacity:0.85;">#364468</span>
@@ -6382,19 +6317,19 @@
                             </div>
                         </div>
                         <div class="swatches-strip">
-                            <span class="m3-swatch-circle" style="background:#364468;" onclick="setCustomRoleColor('secondary', '#364468')" title="Dark Slate Navy (RGB 54,68,104)"></span>
-                            <span class="m3-swatch-circle" style="background:#675971;" onclick="setCustomRoleColor('secondary', '#675971')" title="M3 Light Secondary #675971"></span>
-                            <span class="m3-swatch-circle" style="background:#D1C0DD;" onclick="setCustomRoleColor('secondary', '#D1C0DD')" title="M3 Dark Secondary #D1C0DD"></span>
-                            <span class="m3-swatch-circle" style="background:#00CEC9;" onclick="setCustomRoleColor('secondary', '#00CEC9')" title="Aqua Green #00CEC9"></span>
+                            <span class="m3-swatch-circle" style="background:rgb(54, 68, 104);" onclick="setCustomRoleColor('secondary', '#364468')" title="Default Secondary rgb(54, 68, 104)"></span>
+                            <span class="m3-swatch-circle" style="background:#475569;" onclick="setCustomRoleColor('secondary', '#475569')" title="Slate #475569"></span>
+                            <span class="m3-swatch-circle" style="background:#5E4B8B;" onclick="setCustomRoleColor('secondary', '#5E4B8B')" title="Deep Plum #5E4B8B"></span>
+                            <span class="m3-swatch-circle" style="background:#00CEC9;" onclick="setCustomRoleColor('secondary', '#00CEC9')" title="Aqua #00CEC9"></span>
                         </div>
                     </div>
 
-                    <!-- 3. TERTIARY ROLE PICKER -->
+                    <!-- 3. TERTIARY / BATTERY ACCENT ROLE PICKER -->
                     <div class="color-role-control-card">
                         <div class="color-role-header">
                             <span class="color-role-title">
                                 <span class="role-dot role-dot-tertiary"></span>
-                                <span>Tertiary Role Color</span>
+                                <span>Tertiary / Accent Color</span>
                             </span>
                             <div style="display:flex; align-items:center; gap:6px;">
                                 <span id="tertiary-hex-label" style="font-family:var(--md-sys-font-family); font-weight:700; font-size:11px; opacity:0.85;">#00F5FF</span>
@@ -6402,10 +6337,10 @@
                             </div>
                         </div>
                         <div class="swatches-strip">
-                            <span class="m3-swatch-circle" style="background:#00F5FF;" onclick="setCustomRoleColor('tertiary', '#00F5FF')" title="Vivid Cyan (RGB 0,245,255)"></span>
-                            <span class="m3-swatch-circle" style="background:#5E253B;" onclick="setCustomRoleColor('tertiary', '#5E253B')" title="M3 Light Tertiary #5E253B"></span>
-                            <span class="m3-swatch-circle" style="background:#FFB0C9;" onclick="setCustomRoleColor('tertiary', '#FFB0C9')" title="M3 Dark Tertiary #FFB0C9"></span>
-                            <span class="m3-swatch-circle" style="background:#FF2D55;" onclick="setCustomRoleColor('tertiary', '#FF2D55')" title="Rose Crimson #FF2D55"></span>
+                            <span class="m3-swatch-circle" style="background:rgb(0, 245, 255);" onclick="setCustomRoleColor('tertiary', '#00F5FF')" title="Default Battery / Accent rgb(0, 245, 255)"></span>
+                            <span class="m3-swatch-circle" style="background:#00E676;" onclick="setCustomRoleColor('tertiary', '#00E676')" title="Mint Accent #00E676"></span>
+                            <span class="m3-swatch-circle" style="background:#FFB0C9;" onclick="setCustomRoleColor('tertiary', '#FFB0C9')" title="Soft Rose #FFB0C9"></span>
+                            <span class="m3-swatch-circle" style="background:#FF9100;" onclick="setCustomRoleColor('tertiary', '#FF9100')" title="Amber #FF9100"></span>
                         </div>
                     </div>
 
@@ -6420,15 +6355,15 @@
                         <div class="palette-live-inspector">
                             <div class="live-token-pill" style="background:var(--md-sys-color-primary); color:var(--md-sys-color-on-primary);">
                                 <span>Primary</span>
-                                <span id="inspect-pri-val" style="font-size:9px; opacity:0.9;">var(--md-sys-color-primary)</span>
+                                <span id="inspect-pri-val" style="font-size:9px; opacity:0.9;">#8A2BE2</span>
                             </div>
                             <div class="live-token-pill" style="background:var(--md-sys-color-secondary); color:var(--md-sys-color-on-secondary);">
                                 <span>Secondary</span>
-                                <span id="inspect-sec-val" style="font-size:9px; opacity:0.9;">var(--md-sys-color-secondary)</span>
+                                <span id="inspect-sec-val" style="font-size:9px; opacity:0.9;">#364468</span>
                             </div>
-                            <div class="live-token-pill" style="background:var(--md-sys-color-tertiary); color:var(--md-sys-color-on-tertiary);">
+                            <div class="live-token-pill" style="background:var(--md-sys-color-tertiary); color:#062229;">
                                 <span>Tertiary</span>
-                                <span id="inspect-ter-val" style="font-size:9px; opacity:0.9;">var(--md-sys-color-tertiary)</span>
+                                <span id="inspect-ter-val" style="font-size:9px; opacity:0.9;">#00F5FF</span>
                             </div>
                         </div>
                     </div>
@@ -6474,54 +6409,6 @@
                         <option value="'Caveat', cursive">Caveat</option>
                     </select>
                 </div>
-
-                <!-- Corner Shape Density Selector -->
-                <div class="settings-row" style="flex-direction: column; align-items: stretch; gap: 8px; margin-top: 8px;">
-                    <div class="settings-label">
-                        <span>Corner Shape Density & Border Radius</span>
-                        <span>Adjust Material 3 corner roundness across buttons, cards & dialogs</span>
-                    </div>
-                    <div class="m3-dropdown-trigger" id="shapeDensityDropdownTrigger" onclick="toggleShapeDensityDropdownMenu(event)">
-                        <span id="currentShapeDensityLabel">Full Pill & Dynamic Morph (9999px)</span>
-                        <span class="material-symbols-rounded m3-dropdown-chevron" id="shapeDensityDropdownChevron">expand_more</span>
-                    </div>
-                    <div class="m3-dropdown-menu-card" id="shapeDensityDropdownMenuCard" style="display: none;">
-                        <div class="m3-dropdown-item active" id="shape-item-full" onclick="applyShapeDensity('full', 'Full Pill & Dynamic Morph (9999px)', 'Default')">
-                            <div class="item-left">
-                                <span class="item-check" id="check-shape-full">✓</span>
-                                <span class="item-text">Full Pill & Dynamic Morph (9999px)</span>
-                            </div>
-                            <span class="m3-dropdown-badge">Default</span>
-                        </div>
-                        <div class="m3-dropdown-item" id="shape-item-large" onclick="applyShapeDensity('large', 'M3 Large Rounded (16px)', '16px')">
-                            <div class="item-left">
-                                <span class="item-check" id="check-shape-large"></span>
-                                <span class="item-text">M3 Large Rounded (16px)</span>
-                            </div>
-                            <span class="m3-dropdown-badge">16px</span>
-                        </div>
-                        <div class="m3-dropdown-item" id="shape-item-medium" onclick="applyShapeDensity('medium', 'M3 Medium Rounded (12px)', '12px')">
-                            <div class="item-left">
-                                <span class="item-check" id="check-shape-medium"></span>
-                                <span class="item-text">M3 Medium Rounded (12px)</span>
-                            </div>
-                            <span class="m3-dropdown-badge">12px</span>
-                        </div>
-                        <div class="m3-dropdown-item" id="shape-item-small" onclick="applyShapeDensity('small', 'M3 Compact Minimal (8px)', '8px')">
-                            <div class="item-left">
-                                <span class="item-check" id="check-shape-small"></span>
-                                <span class="item-text">M3 Compact Minimal (8px)</span>
-                            </div>
-                            <span class="m3-dropdown-badge">8px</span>
-                        </div>
-                    </div>
-                    <select class="m3-select" id="shape-density-select" style="display:none;" onchange="applyShapeDensity(this.value, window.shapeDensityMap[this.value] || this.value)">
-                        <option value="full">Full Pill & Dynamic Morph (9999px)</option>
-                        <option value="large">M3 Large Rounded (16px)</option>
-                        <option value="medium">M3 Medium Rounded (12px)</option>
-                        <option value="small">M3 Compact Minimal (8px)</option>
-                    </select>
-                </div>
             </div>
 
             <!-- SECTION 4: NAVIGATION & WORKSPACE CONTROLS -->
@@ -6560,7 +6447,7 @@
                     <div class="settings-row" style="flex-direction: column; align-items: flex-start; gap: 8px;">
                         <div class="settings-label" style="width: 100%; display: flex; justify-content: space-between; align-items: center;">
                             <div>
-                                <span style="font-size:13px; font-weight:700; color:var(--md-sys-color-primary);">🏷️ Navigation Tab Text & Icon Color</span>
+                                <span style="font-size:13px; font-weight:700; color:var(--md-sys-color-primary);">Navigation Tab Text & Icon Color</span>
                                 <span>Customize text & icon colors for Home, Comment, and Tools tabs</span>
                             </div>
                             <div style="display:flex; align-items:center; gap:6px;">
@@ -6570,50 +6457,53 @@
                         </div>
                         <div class="swatches-strip">
                             <span class="m3-swatch-circle" style="background:#FFFFFF;" onclick="setCustomTabColor('#FFFFFF')" title="Clean White"></span>
-                            <span class="m3-swatch-circle" style="background:#DBB9F9;" onclick="setCustomTabColor('#DBB9F9')" title="Plum Lavender"></span>
-                            <span class="m3-swatch-circle" style="background:#00E5FF;" onclick="setCustomTabColor('#00E5FF')" title="Electric Cyan"></span>
+                            <span class="m3-swatch-circle" style="background:#00F5FF;" onclick="setCustomTabColor('#00F5FF')" title="Accent Cyan"></span>
+                            <span class="m3-swatch-circle" style="background:#DBB9F9;" onclick="setCustomTabColor('#DBB9F9')" title="Soft Lavender"></span>
                             <span class="m3-swatch-circle" style="background:#FF9100;" onclick="setCustomTabColor('#FF9100')" title="Amber Gold"></span>
                             <span class="m3-swatch-circle" style="background:#00E676;" onclick="setCustomTabColor('#00E676')" title="Emerald Green"></span>
-                            <span class="m3-swatch-circle" style="background:#F500FF;" onclick="setCustomTabColor('#F500FF')" title="Cyber Magenta"></span>
+                            <span class="m3-swatch-circle" style="background:#8A2BE2;" onclick="setCustomTabColor('#8A2BE2')" title="Primary Violet"></span>
                         </div>
                     </div>
                 </div>
             </div>
 
             <!-- SECTION 4.5: KEYBOARD SHORTCUTS & HOTKEYS MANAGER -->
-            <div class="settings-section-card" id="sec-shortcuts" style="border: 1.5px solid rgba(219, 185, 249, 0.35); background: linear-gradient(135deg, rgba(219, 185, 249, 0.05), rgba(27, 22, 41, 0.7));">
+            <div class="settings-section-card" id="sec-shortcuts" style="border: 1.5px solid var(--glass-border-glow);">
                 <div class="settings-section-header">
                     <div class="title-left">
                         <span class="material-symbols-rounded" style="color:var(--md-sys-color-primary);">keyboard</span>
-                        <span>Keyboard Shortcuts & Hotkeys (कीबोर्ड शॉर्टकट्स मैनेजर)</span>
+                        <span>Keyboard Shortcuts & Hotkeys</span>
                     </div>
                     <div style="display:flex; align-items:center; gap:8px;">
                         <span id="shortcutsActiveBadge" class="shortcut-custom-pill" style="display:none;">0 Customized</span>
-                        <button type="button" class="export-btn-m3" onclick="resetAllShortcutsToDefaults()" style="padding:4px 10px; font-size:11px; background:var(--md-sys-color-surface-container); border:1px solid var(--md-sys-color-outline-variant);" title="Reset all shortcuts to factory defaults">
-                            <span class="material-symbols-rounded" style="font-size:14px;">restart_alt</span> Reset All Defaults
-                        </button>
+                        <div class="btn-group">
+                            <button type="button" class="tool-btn" onclick="resetAllShortcutsToDefaults()" title="Reset all shortcuts to factory defaults">
+                                <span class="material-symbols-rounded">restart_alt</span>
+                                <span class="label">Reset All</span>
+                            </button>
+                        </div>
                     </div>
                 </div>
 
                 <div style="font-size:12px; color:var(--md-sys-color-secondary); margin-bottom:4px; line-height:1.4;">
-                    Customize or rebind keyboard shortcuts for all features in the app. Click <strong>Edit Key</strong> on any action, then press your desired key or combination (e.g., <kbd class="kbd-key-badge" style="font-size:10px; padding:1px 5px;">Ctrl</kbd> + <kbd class="kbd-key-badge" style="font-size:10px; padding:1px 5px;">S</kbd>). All bindings persist automatically.
+                    Customize active keyboard shortcuts. Click <strong>Edit</strong> on any action, then press your desired key combination. Pressing <kbd class="kbd-key-badge" style="font-size:10px; padding:1px 5px;">Esc</kbd> exits Kiosk Mode.
                 </div>
 
-                <!-- Search & Category Filters -->
+                <!-- Search & Category Filters (Reuses Home Screen Connected Button Group) -->
                 <div class="shortcuts-filter-bar">
                     <div class="shortcuts-search-wrap">
                         <span class="material-symbols-rounded shortcuts-search-icon">search</span>
-                        <input type="text" id="shortcutSearchInput" class="shortcuts-search-input" placeholder="Search features (e.g. Save, Pen, Zoom, Page, Note, Eraser...)" oninput="filterShortcutsList()">
+                        <input type="text" id="shortcutSearchInput" class="shortcuts-search-input" placeholder="Search shortcuts (Save, Pen, Zoom, Page, Note, Eraser...)" oninput="filterShortcutsList()">
                     </div>
                 </div>
 
-                <div class="shortcuts-category-pills" id="shortcutCategoryChips">
-                    <button type="button" class="shortcut-cat-chip active" data-cat="all" onclick="selectShortcutCategory('all', this)">All Features (सभी)</button>
-                    <button type="button" class="shortcut-cat-chip" data-cat="nav" onclick="selectShortcutCategory('nav', this)">📄 Navigation (पेज)</button>
-                    <button type="button" class="shortcut-cat-chip" data-cat="tools" onclick="selectShortcutCategory('tools', this)">✏️ Tools & Drawing (टूल्स)</button>
-                    <button type="button" class="shortcut-cat-chip" data-cat="notes" onclick="selectShortcutCategory('notes', this)">📝 Notes & Boxes (नोट्स)</button>
-                    <button type="button" class="shortcut-cat-chip" data-cat="view" onclick="selectShortcutCategory('view', this)">🔍 Zoom & View (व्यू)</button>
-                    <button type="button" class="shortcut-cat-chip" data-cat="system" onclick="selectShortcutCategory('system', this)">💾 File & System (सिस्टम)</button>
+                <div class="btn-group" id="shortcutCategoryChips" style="overflow-x:auto; max-width:100%;">
+                    <button type="button" class="tool-btn active" data-cat="all" onclick="selectShortcutCategory('all', this)"><span class="label">All</span></button>
+                    <button type="button" class="tool-btn" data-cat="nav" onclick="selectShortcutCategory('nav', this)"><span class="label">Navigation</span></button>
+                    <button type="button" class="tool-btn" data-cat="tools" onclick="selectShortcutCategory('tools', this)"><span class="label">Tools</span></button>
+                    <button type="button" class="tool-btn" data-cat="notes" onclick="selectShortcutCategory('notes', this)"><span class="label">Notes</span></button>
+                    <button type="button" class="tool-btn" data-cat="view" onclick="selectShortcutCategory('view', this)"><span class="label">View</span></button>
+                    <button type="button" class="tool-btn" data-cat="system" onclick="selectShortcutCategory('system', this)"><span class="label">System</span></button>
                 </div>
 
                 <!-- Shortcuts Cards Grid -->
@@ -6635,14 +6525,17 @@
                         <span>PDF to PNG Exporter</span>
                         <span>Render & download all pages with annotations in HD PNG format (ZIP)</span>
                     </div>
-                    <button class="export-btn-m3" onclick="exportAllPagesToPNGZip()">
-                        <span class="material-symbols-rounded">folder_zip</span> Export PNGs (ZIP)
-                    </button>
+                    <div class="btn-group">
+                        <button type="button" class="tool-btn" onclick="exportAllPagesToPNGZip()">
+                            <span class="material-symbols-rounded">folder_zip</span>
+                            <span class="label">Export PNGs (ZIP)</span>
+                        </button>
+                    </div>
                 </div>
             </div>
 
             <!-- SECTION 6: GITHUB DEVELOPER PROFILE & ACCOUNT INTEGRATION -->
-            <div class="settings-section-card" id="sec-github" style="border: 1.5px solid rgba(245, 0, 255, 0.35); background: linear-gradient(135deg, rgba(245, 0, 255, 0.05), rgba(18, 10, 22, 0.8));">
+            <div class="settings-section-card" id="sec-github" style="border: 1.5px solid var(--glass-border-glow);">
                 <div class="settings-section-header">
                     <div class="title-left">
                         <svg height="20" width="20" viewBox="0 0 16 16" fill="currentColor" style="color:var(--md-sys-color-primary); flex-shrink:0;">
@@ -6650,21 +6543,21 @@
                         </svg>
                         <span>GitHub Account & Developer Integration</span>
                     </div>
-                    <span style="font-size:11px; padding:3px 10px; border-radius:9999px; background:rgba(0, 230, 118, 0.15); color:#00E676; border:1px solid rgba(0, 230, 118, 0.3); font-weight:700; display:flex; align-items:center; gap:4px;">
-                        <span style="width:6px; height:6px; border-radius:50%; background:#00E676; display:inline-block;"></span> Connected & Active
+                    <span style="font-size:11px; padding:3px 10px; border-radius:9999px; background:rgba(0, 245, 255, 0.14); color:var(--md-sys-color-tertiary); border:1px solid rgba(0, 245, 255, 0.35); font-weight:700; display:flex; align-items:center; gap:4px;">
+                        <span style="width:6px; height:6px; border-radius:50%; background:var(--md-sys-color-tertiary); display:inline-block;"></span> Connected & Active
                     </span>
                 </div>
 
                 <div style="display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; padding:6px 2px;">
                     <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
-                        <img id="github-avatar-img" src="github-avatar.png" alt="Tillu Sarkar Avatar" onerror="this.onerror=null; this.src='https://avatars.githubusercontent.com/theadarshvish6510';" style="width:56px; height:56px; border-radius:50%; border:2.5px solid var(--md-sys-color-primary); object-fit:cover; box-shadow:0 4px 14px rgba(245,0,255,0.3); flex-shrink:0;">
+                        <img id="github-avatar-img" src="github-avatar.png" alt="Tillu Sarkar Avatar" onerror="this.onerror=null; this.src='https://avatars.githubusercontent.com/theadarshvish6510';" style="width:56px; height:56px; border-radius:50%; border:2.5px solid var(--md-sys-color-primary); object-fit:cover; box-shadow:0 4px 14px var(--glass-border-glow); flex-shrink:0;">
                         <div>
                             <div style="display:flex; align-items:center; gap:8px;">
                                 <div style="display:flex; flex-direction:column;"><span style="font-size:16px; font-weight:900; color:var(--md-sys-color-on-surface);">Tillu Sarkar</span><span style="font-size:12px; font-weight:700; color:var(--md-sys-color-primary);" id="github-profile-display">@theadarshvish6510</span></div>
-                                <span style="font-size:10px; padding:1px 6px; border-radius:6px; background:rgba(255,255,255,0.1); color:#E0E0E0; font-family:var(--md-sys-font-family); font-weight:700;">Verified</span>
+                                <span style="font-size:10px; padding:1px 6px; border-radius:6px; background:rgba(255,255,255,0.1); color:var(--md-sys-color-on-surface); font-family:var(--md-sys-font-family); font-weight:700;">Verified</span>
                             </div>
                             <div style="font-size:12px; color:var(--md-sys-color-secondary); margin-top:2px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                                <span>📧 thetilludoggy6510@gmail.com</span>
+                                <span>thetilludoggy6510@gmail.com</span>
                                 <span>•</span>
                                 <a id="github-profile-link" href="https://github.com/theadarshvish6510" target="_blank" rel="noopener noreferrer" style="color:var(--md-sys-color-primary); text-decoration:none; font-weight:600; display:inline-flex; align-items:center; gap:3px;">
                                     github.com/theadarshvish6510 <span class="material-symbols-rounded" style="font-size:14px;">open_in_new</span>
@@ -6674,17 +6567,20 @@
                     </div>
 
                     <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                        <div style="display:flex; align-items:center; background:rgba(255,255,255,0.06); border:1px solid var(--md-sys-color-outline-variant); border-radius:12px; padding:2px 8px;">
+                        <div style="display:flex; align-items:center; background:var(--md-sys-color-surface-container); border:1px solid var(--md-sys-color-outline-variant); border-radius:20px; padding:2px 10px;">
                             <span style="font-size:12px; opacity:0.6; font-family:var(--md-sys-font-family); font-weight:700; margin-right:4px;">@</span>
                             <input type="text" id="github-username-input" value="theadarshvish6510" placeholder="GitHub username" style="background:transparent; border:none; outline:none; color:var(--md-sys-color-on-surface); font-size:12px; font-family:var(--md-sys-font-family); font-weight:600; width:140px; padding:6px 0;" onkeydown="if(event.key==='Enter') saveGitHubUsername()">
-                            <button onclick="saveGitHubUsername()" style="background:transparent; border:none; cursor:pointer; color:var(--md-sys-color-primary); font-size:11px; font-weight:700; padding:4px 6px;" title="Save Handle">Save</button>
                         </div>
-                        <a href="https://github.com/theadarshvish6510" target="_blank" rel="noopener noreferrer" class="export-btn-m3" style="background:var(--md-sys-color-primary); color:var(--md-sys-color-on-primary); font-weight:700; border:none; padding:8px 16px; border-radius:12px; display:inline-flex; align-items:center; gap:6px; text-decoration:none;">
-                            <svg height="16" width="16" viewBox="0 0 16 16" fill="currentColor">
-                                <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"></path>
-                            </svg>
-                            <span>Open GitHub Profile</span>
-                        </a>
+                        <div class="btn-group group-2">
+                            <button type="button" class="tool-btn" onclick="saveGitHubUsername()" title="Save Handle">
+                                <span class="material-symbols-rounded">save</span>
+                                <span class="label">Save</span>
+                            </button>
+                            <a href="https://github.com/theadarshvish6510" target="_blank" rel="noopener noreferrer" class="tool-btn" style="text-decoration:none;">
+                                <span class="material-symbols-rounded">open_in_new</span>
+                                <span class="label">Open Profile</span>
+                            </a>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -6713,7 +6609,7 @@
                     [ Press keys on your keyboard... ]
                 </div>
                 <div style="font-size:11.5px; opacity:0.75;" id="recordedKeyHelp">
-                    Supports combinations like Ctrl, Alt, Shift + any letter/number, or standalone keys (F1-F12, Space, Arrows, Home, End)
+                    Supports combinations like Ctrl, Alt, Shift + any letter/number, or standalone keys (F1-F11, Arrows, Home, End)
                 </div>
             </div>
 
@@ -6724,15 +6620,19 @@
             </div>
 
             <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:4px;">
-                <button type="button" class="export-btn-m3" onclick="clearRecordedShortcutKey()" style="background:transparent; border:1px solid var(--md-sys-color-outline-variant); color:var(--md-sys-color-secondary);">
-                    <span class="material-symbols-rounded" style="font-size:16px;">backspace</span> Clear Key
-                </button>
-                <div style="display:flex; align-items:center; gap:8px;">
-                    <button type="button" class="export-btn-m3" onclick="closeKeyRecorderModal()" style="background:var(--md-sys-color-surface-container-high); border:1px solid var(--md-sys-color-outline-variant);">
-                        Cancel
+                <div class="btn-group">
+                    <button type="button" class="tool-btn" onclick="clearRecordedShortcutKey()">
+                        <span class="material-symbols-rounded">backspace</span>
+                        <span class="label">Clear Key</span>
                     </button>
-                    <button type="button" class="export-btn-m3" id="saveRecordedShortcutBtn" onclick="saveRecordedShortcutKey()" style="background:var(--md-sys-color-primary); color:var(--md-sys-color-on-primary); font-weight:800; border:none; padding:8px 18px;">
-                        <span class="material-symbols-rounded" style="font-size:16px;">check</span> Save Shortcut
+                </div>
+                <div class="btn-group group-2">
+                    <button type="button" class="tool-btn" onclick="closeKeyRecorderModal()">
+                        <span class="label">Cancel</span>
+                    </button>
+                    <button type="button" class="tool-btn" id="saveRecordedShortcutBtn" onclick="saveRecordedShortcutKey()">
+                        <span class="material-symbols-rounded">check</span>
+                        <span class="label">Save Shortcut</span>
                     </button>
                 </div>
             </div>
@@ -6835,86 +6735,10 @@
         });
 
         /* --- 1. LOCALSTORAGE STATE & SETTINGS SYSTEM --- */
-        const M3_SYSTEM_THEMES = {
-            'light': {
-                primary: '#472C61', onPrimary: '#FFFFFF', primaryContainer: '#5F437A', onPrimaryContainer: '#FFFFFF',
-                secondary: '#675971', onSecondary: '#FFFFFF', secondaryContainer: '#EBD9F6', onSecondaryContainer: '#50435B',
-                tertiary: '#5E253B', onTertiary: '#FFFFFF', tertiaryContainer: '#7A3B52', onTertiaryContainer: '#FFFFFF',
-                error: '#BA1A1A', onError: '#FFFFFF', background: '#FFF7FD', onBackground: '#1D1A20'
-            },
-            'light-medium-contrast': {
-                primary: '#452A5F', onPrimary: '#FFFFFF', primaryContainer: '#5F437A', onPrimaryContainer: '#FFFFFF',
-                secondary: '#3D3148', onSecondary: '#FFFFFF', secondaryContainer: '#70627B', onSecondaryContainer: '#FFFFFF',
-                tertiary: '#5B2239', onTertiary: '#FFFFFF', tertiaryContainer: '#7A3B52', onTertiaryContainer: '#FFFFFF',
-                error: '#BA1A1A', onError: '#FFFFFF', background: '#FFF7FD', onBackground: '#1D1A20'
-            },
-            'light-high-contrast': {
-                primary: '#3A1F54', onPrimary: '#FFFFFF', primaryContainer: '#5C4077', onPrimaryContainer: '#FFFFFF',
-                secondary: '#33283D', onSecondary: '#FFFFFF', secondaryContainer: '#53465D', onSecondaryContainer: '#FFFFFF',
-                tertiary: '#4F182E', onTertiary: '#FFFFFF', tertiaryContainer: '#76384F', onTertiaryContainer: '#FFFFFF',
-                error: '#4E0002', onError: '#FFFFFF', background: '#FFF7FD', onBackground: '#1D1A20'
-            },
-            'dark': {
-                primary: '#DBB9F9', onPrimary: '#3E2458', primaryContainer: '#5F437A', onPrimaryContainer: '#FFFFFF',
-                secondary: '#D1C0DD', onSecondary: '#372C41', secondaryContainer: '#51445B', onSecondaryContainer: '#E4D2EE',
-                tertiary: '#FFB0C9', onTertiary: '#541D33', tertiaryContainer: '#7A3B52', onTertiaryContainer: '#FFFFFF',
-                error: '#FFB4AB', onError: '#690005', background: '#151216', onBackground: '#E8E0E8'
-            },
-            'dark-medium-contrast': {
-                primary: '#ECD3FF', onPrimary: '#2F1548', primaryContainer: '#9877B5', onPrimaryContainer: '#000000',
-                secondary: '#E8D6F3', onSecondary: '#271C30', secondaryContainer: '#93849D', onSecondaryContainer: '#000000',
-                tertiary: '#FFD0DD', onTertiary: '#461126', tertiaryContainer: '#BA708A', onTertiaryContainer: '#000000',
-                error: '#FFB4AB', onError: '#690005', background: '#151216', onBackground: '#E8E0E8'
-            },
-            'dark-high-contrast': {
-                primary: '#F9EBFF', onPrimary: '#000000', primaryContainer: '#D7B5F5', onPrimaryContainer: '#1C0434',
-                secondary: '#F9EBFF', onSecondary: '#000000', secondaryContainer: '#CDBCD8', onSecondaryContainer: '#160C1E',
-                tertiary: '#FFEBEF', onTertiary: '#000000', tertiaryContainer: '#F9A2BC', onTertiaryContainer: '#270112',
-                error: '#FFE7E6', onError: '#000000', background: '#151216', onBackground: '#FFFFFF'
-            }
-        };
-
-        const THEME_PALETTES = {
-            'system': {
-                name: '💜 M3 Plum (System)',
-                isSystem: true
-            },
-            'cyber_magenta': {
-                name: '⚡ Cyber Magenta',
-                primary: '#F500FF',
-                secondary: '#8A2BE2',
-                tertiary: '#FF2D55'
-            },
-            'electric_cyan': {
-                name: '🌊 Electric Cyan',
-                primary: '#00E5FF',
-                secondary: '#00CEC9',
-                tertiary: '#6C5CE7'
-            },
-            'emerald_green': {
-                name: '🍃 Emerald Green',
-                primary: '#00E676',
-                secondary: '#10B981',
-                tertiary: '#F59E0B'
-            },
-            'amber_gold': {
-                name: '🌅 Amber Gold',
-                primary: '#FF9100',
-                secondary: '#E67E22',
-                tertiary: '#E84118'
-            },
-            'rose_punch': {
-                name: '🌸 Rose Punch',
-                primary: '#FF2D55',
-                secondary: '#E056FD',
-                tertiary: '#FF7675'
-            },
-            'clean_white': {
-                name: '⚪ Minimal Pro',
-                primary: '#FFFFFF',
-                secondary: '#CBD5E1',
-                tertiary: '#94A3B8'
-            }
+        const DEFAULT_THEME_COLORS = {
+            primary: '#8A2BE2',   // rgb(138, 43, 226)
+            secondary: '#364468', // rgb(54, 68, 104)
+            tertiary: '#00F5FF'   // rgb(0, 245, 255) Battery / Accent
         };
 
         const safeGetStorage = (key, fallback = null) => {
@@ -6930,6 +6754,22 @@
                 localStorage.setItem(key, value);
             } catch (e) {}
         };
+
+        // One-time migration so legacy presets / old default colors migrate cleanly to exact new RGB defaults
+        (function migrateThemeDefaultsV3() {
+            if (safeGetStorage('pdf_theme_defaults_v3') === '1') return;
+            const oldPreset = safeGetStorage('pdf_theme_preset');
+            const oldPri = safeGetStorage('pdf_primary_color');
+            const legacyDefaults = ['#F500FF', '#472C61', '#DBB9F9', '#00FF66', '#452A5F', '#3A1F54'];
+            if (!oldPri || oldPreset === 'system' || legacyDefaults.includes(String(oldPri).toUpperCase())) {
+                safeSetStorage('pdf_primary_color', DEFAULT_THEME_COLORS.primary);
+                safeSetStorage('pdf_secondary_color', DEFAULT_THEME_COLORS.secondary);
+                safeSetStorage('pdf_tertiary_color', DEFAULT_THEME_COLORS.tertiary);
+                safeSetStorage('pdf_custom_color', DEFAULT_THEME_COLORS.primary);
+            }
+            safeSetStorage('pdf_theme_preset', 'custom');
+            safeSetStorage('pdf_theme_defaults_v3', '1');
+        })();
 
         // Extreme Resilience Global Exception Guards
         window.addEventListener('error', (e) => {
@@ -6953,22 +6793,18 @@
             console.warn('[Unhandled Rejection Guard]', e.reason || e);
         });
 
-        const _savedColor = safeGetStorage('pdf_custom_color');
         const AppState = {
             mode: safeGetStorage('pdf_mode', 'light'),
-            contrast: safeGetStorage('pdf_contrast', 'normal'),
-            shapeDensity: safeGetStorage('pdf_shape_density', 'full'),
             pureDark: safeGetStorage('pdf_puredark') === 'true',
             blurMode: safeGetStorage('pdf_blur_mode', 'true') === 'true',
             hideBottomNav: safeGetStorage('pdf_hide_bottom_nav') === 'true',
             showPdfScrollbars: safeGetStorage('pdf_show_scrollbars', 'true') === 'true',
             headerBtnFill: safeGetStorage('pdf_header_btn_fill', 'true') !== 'false',
             tabTextColor: safeGetStorage('pdf_tab_text_color', '#FFFFFF'),
-            themePreset: safeGetStorage('pdf_theme_preset', 'custom'),
-            customColor: (_savedColor && _savedColor !== '#00FF66') ? _savedColor : '#8A2BE2',
-            primaryColor: safeGetStorage('pdf_primary_color', '#8A2BE2'),
-            secondaryColor: safeGetStorage('pdf_secondary_color', '#364468'),
-            tertiaryColor: safeGetStorage('pdf_tertiary_color', '#00F5FF'),
+            primaryColor: safeGetStorage('pdf_primary_color', DEFAULT_THEME_COLORS.primary),
+            secondaryColor: safeGetStorage('pdf_secondary_color', DEFAULT_THEME_COLORS.secondary),
+            tertiaryColor: safeGetStorage('pdf_tertiary_color', DEFAULT_THEME_COLORS.tertiary),
+            customColor: safeGetStorage('pdf_primary_color', DEFAULT_THEME_COLORS.primary),
             font: safeGetStorage('pdf_font_v2', "'Google Sans Flex', sans-serif")
         };
 
@@ -7036,11 +6872,7 @@
             return `rgba(${(num >> 16) & 255}, ${(num >> 8) & 255}, ${num & 255}, ${alpha})`;
         }
 
-        function getActiveSystemTokens() {
-            const contrastSuffix = AppState.contrast === 'high' ? '-high-contrast' : (AppState.contrast === 'medium' ? '-medium-contrast' : '');
-            const key = (AppState.mode === 'light' ? 'light' : 'dark') + contrastSuffix;
-            return M3_SYSTEM_THEMES[key] || M3_SYSTEM_THEMES['dark'];
-        }
+
 
         const pureDarkRow = document.getElementById('pure-dark-row');
 
@@ -7073,13 +6905,7 @@
         ];
         window.availableFontsList = availableFontsList;
 
-        var shapeDensityMap = window.shapeDensityMap || {
-            'full': 'Full Pill & Dynamic Morph (9999px)',
-            'large': 'M3 Large Rounded (16px)',
-            'medium': 'M3 Medium Rounded (12px)',
-            'small': 'M3 Compact Minimal (8px)'
-        };
-        window.shapeDensityMap = shapeDensityMap;
+
 
         function renderFontDropdownItems() {
             const card = document.getElementById('fontDropdownMenuCard');
@@ -7154,105 +6980,25 @@
             showToast(`🔤 Font: ${fontLabel}`);
         };
 
-        function syncShapeDensityUI() {
-            const cur = (typeof AppState !== 'undefined' && AppState.shapeDensity) || 'full';
-            const map = (typeof window !== 'undefined' && window.shapeDensityMap) || (typeof shapeDensityMap !== 'undefined' && shapeDensityMap) || {};
-            const labelEl = document.getElementById('currentShapeDensityLabel');
-            if (labelEl && map[cur]) {
-                labelEl.textContent = map[cur];
+        window.scrollSettingsSection = function(sectionId, btn) {
+            const target = document.getElementById(sectionId);
+            if (target) {
+                target.scrollIntoView({ behavior: 'smooth', block: 'start' });
             }
-            const shapeSel = document.getElementById('shape-density-select');
-            if (shapeSel) shapeSel.value = cur;
-
-            ['full', 'large', 'medium', 'small'].forEach(key => {
-                const item = document.getElementById(`shape-item-${key}`);
-                const check = document.getElementById(`check-shape-${key}`);
-                if (item) item.classList.toggle('active', key === cur);
-                if (check) check.textContent = (key === cur) ? '✓' : '';
-            });
-        }
-        window.syncShapeDensityUI = syncShapeDensityUI;
-
-        window.toggleShapeDensityDropdownMenu = function(e) {
-            if (e && e.stopPropagation) e.stopPropagation();
-            const card = document.getElementById('shapeDensityDropdownMenuCard');
-            const chevron = document.getElementById('shapeDensityDropdownChevron');
-            const trigger = document.getElementById('shapeDensityDropdownTrigger');
-            if (!card) return;
-            const isClosed = (card.style.display === 'none' || !card.style.display);
-            if (isClosed) {
-                syncShapeDensityUI();
-                card.style.display = 'flex';
-                if (chevron) chevron.textContent = 'expand_less';
-                if (trigger) trigger.classList.add('open');
-            } else {
-                card.style.display = 'none';
-                if (chevron) chevron.textContent = 'expand_more';
-                if (trigger) trigger.classList.remove('open');
+            const nav = document.getElementById('settingsNavPanel');
+            if (nav && btn) {
+                nav.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
             }
-        };
-
-        window.applyShapeDensity = function(val, label, badge) {
-            AppState.shapeDensity = val;
-            const labelEl = document.getElementById('currentShapeDensityLabel');
-            if (labelEl) labelEl.textContent = label;
-            const shapeSel = document.getElementById('shape-density-select');
-            if (shapeSel) shapeSel.value = val;
-
-            const card = document.getElementById('shapeDensityDropdownMenuCard');
-            const chevron = document.getElementById('shapeDensityDropdownChevron');
-            const trigger = document.getElementById('shapeDensityDropdownTrigger');
-            if (card) card.style.display = 'none';
-            if (chevron) chevron.textContent = 'expand_more';
-            if (trigger) trigger.classList.remove('open');
-
-            syncShapeDensityUI();
-            applySettings();
-            showToast(`📐 Shape: ${label}`);
         };
 
         function applySettings() {
             document.documentElement.setAttribute('data-mode', AppState.mode);
-            document.documentElement.setAttribute('data-contrast', AppState.contrast);
+            document.documentElement.removeAttribute('data-contrast');
             document.documentElement.setAttribute('data-puredark', AppState.pureDark ? 'true' : 'false');
             document.documentElement.setAttribute('data-blurmode', AppState.blurMode ? 'true' : 'false');
-            
-            // Sync theme class name on root element
-            const contrastSuffix = AppState.contrast === 'high' ? '-high-contrast' : (AppState.contrast === 'medium' ? '-medium-contrast' : '');
-            const rootThemeClass = (AppState.mode === 'light' ? 'light' : 'dark') + contrastSuffix;
-            document.documentElement.className = rootThemeClass;
+            document.documentElement.className = (AppState.mode === 'light' ? 'light' : 'dark');
 
-            // Apply Corner Shape Density Tokens across all buttons, dialogs, popovers, and cards
-            if (AppState.shapeDensity === 'large') {
-                document.documentElement.style.setProperty('--border-radius-pill', '16px');
-                document.documentElement.style.setProperty('--md-sys-shape-corner-medium', '14px');
-                document.documentElement.style.setProperty('--md-dialog-shape', '16px');
-                document.documentElement.style.setProperty('--popover-border-radius', '16px');
-                document.documentElement.style.setProperty('--card-border-radius', '14px');
-                document.documentElement.style.setProperty('--trigger-border-radius', '12px');
-            } else if (AppState.shapeDensity === 'medium') {
-                document.documentElement.style.setProperty('--border-radius-pill', '12px');
-                document.documentElement.style.setProperty('--md-sys-shape-corner-medium', '10px');
-                document.documentElement.style.setProperty('--md-dialog-shape', '12px');
-                document.documentElement.style.setProperty('--popover-border-radius', '12px');
-                document.documentElement.style.setProperty('--card-border-radius', '10px');
-                document.documentElement.style.setProperty('--trigger-border-radius', '10px');
-            } else if (AppState.shapeDensity === 'small') {
-                document.documentElement.style.setProperty('--border-radius-pill', '8px');
-                document.documentElement.style.setProperty('--md-sys-shape-corner-medium', '6px');
-                document.documentElement.style.setProperty('--md-dialog-shape', '8px');
-                document.documentElement.style.setProperty('--popover-border-radius', '8px');
-                document.documentElement.style.setProperty('--card-border-radius', '8px');
-                document.documentElement.style.setProperty('--trigger-border-radius', '6px');
-            } else {
-                document.documentElement.style.setProperty('--border-radius-pill', '20px');
-                document.documentElement.style.setProperty('--md-sys-shape-corner-medium', '12px');
-                document.documentElement.style.setProperty('--md-dialog-shape', '28px');
-                document.documentElement.style.setProperty('--popover-border-radius', '22px');
-                document.documentElement.style.setProperty('--card-border-radius', '18px');
-                document.documentElement.style.setProperty('--trigger-border-radius', '14px');
-            }
-            
             const pureDarkDivider = document.getElementById('pure-dark-divider');
             if (pureDarkRow) {
                 const isDark = (AppState.mode === 'dark');
@@ -7277,22 +7023,10 @@
                 }
             }
 
-            // Apply Material 3 Color Roles
-            const sysTokens = getActiveSystemTokens();
-            let effectivePrimary = AppState.primaryColor;
-            let effectiveSecondary = AppState.secondaryColor;
-            let effectiveTertiary = AppState.tertiaryColor;
-
-            if (AppState.themePreset === 'system') {
-                // If using pure system tokens, track the active contrast & mode values
-                effectivePrimary = sysTokens.primary;
-                effectiveSecondary = sysTokens.secondary;
-                effectiveTertiary = sysTokens.tertiary;
-                AppState.primaryColor = effectivePrimary;
-                AppState.secondaryColor = effectiveSecondary;
-                AppState.tertiaryColor = effectiveTertiary;
-                AppState.customColor = effectivePrimary;
-            }
+            // Apply Custom Primary, Secondary, and Tertiary / Battery Accent Color Roles
+            const effectivePrimary = AppState.primaryColor || DEFAULT_THEME_COLORS.primary;
+            const effectiveSecondary = AppState.secondaryColor || DEFAULT_THEME_COLORS.secondary;
+            const effectiveTertiary = AppState.tertiaryColor || DEFAULT_THEME_COLORS.tertiary;
 
             document.documentElement.style.setProperty('--md-sys-color-primary', effectivePrimary);
             document.documentElement.style.setProperty('--md-sys-color-primary-container', hexToRgba(effectivePrimary, 0.25));
@@ -7300,6 +7034,8 @@
             document.documentElement.style.setProperty('--md-sys-color-secondary-container', hexToRgba(effectiveSecondary, 0.25));
             document.documentElement.style.setProperty('--md-sys-color-tertiary', effectiveTertiary);
             document.documentElement.style.setProperty('--md-sys-color-tertiary-container', hexToRgba(effectiveTertiary, 0.25));
+            document.documentElement.style.setProperty('--md-sys-color-accent', effectiveTertiary);
+            document.documentElement.style.setProperty('--md-sys-color-battery-accent', effectiveTertiary);
 
             document.documentElement.style.setProperty('--md-sys-color-outline', hexToRgba(effectivePrimary, 0.35));
             document.documentElement.style.setProperty('--glow-primary', hexToRgba(effectivePrimary, 0.35));
@@ -7325,9 +7061,9 @@
             const pPicker = document.getElementById('primary-role-picker');
             const sPicker = document.getElementById('secondary-role-picker');
             const tPicker = document.getElementById('tertiary-role-picker');
-            if (pPicker) pPicker.value = effectivePrimary.startsWith('#') ? effectivePrimary : '#DBB9F9';
-            if (sPicker) sPicker.value = effectiveSecondary.startsWith('#') ? effectiveSecondary : '#D1C0DD';
-            if (tPicker) tPicker.value = effectiveTertiary.startsWith('#') ? effectiveTertiary : '#FFB0C9';
+            if (pPicker) pPicker.value = effectivePrimary.startsWith('#') ? effectivePrimary : DEFAULT_THEME_COLORS.primary;
+            if (sPicker) sPicker.value = effectiveSecondary.startsWith('#') ? effectiveSecondary : DEFAULT_THEME_COLORS.secondary;
+            if (tPicker) tPicker.value = effectiveTertiary.startsWith('#') ? effectiveTertiary : DEFAULT_THEME_COLORS.tertiary;
 
             const tabPickerEl = document.getElementById('tab-color-picker');
             const tabHexLabelEl = document.getElementById('tab-color-hex-label');
@@ -7337,33 +7073,18 @@
             const pLabel = document.getElementById('primary-hex-label');
             const sLabel = document.getElementById('secondary-hex-label');
             const tLabel = document.getElementById('tertiary-hex-label');
-            if (pLabel) pLabel.innerText = effectivePrimary;
-            if (sLabel) sLabel.innerText = effectiveSecondary;
-            if (tLabel) tLabel.innerText = effectiveTertiary;
-
-            const priVal = document.getElementById('inspect-pri-val');
-            const secVal = document.getElementById('inspect-sec-val');
-            const terVal = document.getElementById('inspect-ter-val');
-            if (priVal) priVal.innerText = effectivePrimary;
-            if (secVal) secVal.innerText = effectiveSecondary;
-            if (terVal) terVal.innerText = effectiveTertiary;
-
-            // Highlight active preset card
-            document.querySelectorAll('.theme-preset-card').forEach(card => card.classList.remove('active'));
-            const activePresetCard = document.getElementById(`preset-${AppState.themePreset.replace('_', '-')}`);
-            if (activePresetCard) activePresetCard.classList.add('active');
+            if (pLabel) pLabel.innerText = effectivePrimary.toUpperCase();
+            if (sLabel) sLabel.innerText = effectiveSecondary.toUpperCase();
+            if (tLabel) tLabel.innerText = effectiveTertiary.toUpperCase();
 
             // Save to localStorage safely
             safeSetStorage('pdf_mode', AppState.mode);
-            safeSetStorage('pdf_contrast', AppState.contrast);
-            safeSetStorage('pdf_shape_density', AppState.shapeDensity);
             safeSetStorage('pdf_puredark', AppState.pureDark);
             safeSetStorage('pdf_blur_mode', AppState.blurMode);
             safeSetStorage('pdf_hide_bottom_nav', AppState.hideBottomNav);
             safeSetStorage('pdf_show_scrollbars', AppState.showPdfScrollbars);
             safeSetStorage('pdf_header_btn_fill', AppState.headerBtnFill);
             safeSetStorage('pdf_tab_text_color', AppState.tabTextColor);
-            safeSetStorage('pdf_theme_preset', AppState.themePreset);
             safeSetStorage('pdf_custom_color', effectivePrimary);
             safeSetStorage('pdf_primary_color', effectivePrimary);
             safeSetStorage('pdf_secondary_color', effectiveSecondary);
@@ -7371,15 +7092,9 @@
             safeSetStorage('pdf_font', AppState.font);
             safeSetStorage('pdf_font_v2', AppState.font);
 
-            document.querySelectorAll('#mode-segmented .segmented-btn').forEach(btn => {
+            document.querySelectorAll('#mode-segmented .tool-btn').forEach(btn => {
                 btn.classList.toggle('active', btn.dataset.mode === AppState.mode);
             });
-            document.querySelectorAll('#contrast-segmented .segmented-btn').forEach(btn => {
-                btn.classList.toggle('active', btn.dataset.contrast === AppState.contrast);
-            });
-            const shapeDensityEl = document.getElementById('shape-density-select');
-            if (shapeDensityEl) shapeDensityEl.value = AppState.shapeDensity;
-            if (typeof syncShapeDensityUI === 'function') syncShapeDensityUI();
 
             const fontEl = document.getElementById('font-select');
             if (fontEl) fontEl.value = AppState.font;
@@ -7418,7 +7133,6 @@
         };
 
         window.setCustomRoleColor = function(role, hex) {
-            AppState.themePreset = 'custom';
             if (role === 'primary') {
                 AppState.primaryColor = hex;
                 AppState.customColor = hex;
@@ -7428,31 +7142,16 @@
                 AppState.tertiaryColor = hex;
             }
             applySettings();
-            showToast(`🎨 ${role.charAt(0).toUpperCase() + role.slice(1)} role color updated to ${hex}`);
-        };
-
-        window.applyThemePalettePreset = function(presetKey) {
-            const preset = THEME_PALETTES[presetKey];
-            if (!preset) return;
-            AppState.themePreset = presetKey;
-            if (preset.isSystem) {
-                const sysTokens = getActiveSystemTokens();
-                AppState.primaryColor = sysTokens.primary;
-                AppState.secondaryColor = sysTokens.secondary;
-                AppState.tertiaryColor = sysTokens.tertiary;
-                AppState.customColor = sysTokens.primary;
-            } else {
-                AppState.primaryColor = preset.primary;
-                AppState.secondaryColor = preset.secondary;
-                AppState.tertiaryColor = preset.tertiary;
-                AppState.customColor = preset.primary;
-            }
-            applySettings();
-            showToast(`✨ ${preset.name} Theme Activated!`);
+            showToast(`🎨 ${role.charAt(0).toUpperCase() + role.slice(1)} color updated to ${hex}`);
         };
 
         window.resetToM3SystemTheme = function() {
-            window.applyThemePalettePreset('system');
+            AppState.primaryColor = DEFAULT_THEME_COLORS.primary;
+            AppState.secondaryColor = DEFAULT_THEME_COLORS.secondary;
+            AppState.tertiaryColor = DEFAULT_THEME_COLORS.tertiary;
+            AppState.customColor = DEFAULT_THEME_COLORS.primary;
+            applySettings();
+            showToast('🎨 Default theme colors restored!');
         };
         applySettings();
 
@@ -7534,18 +7233,11 @@
             }
         };
 
-        window.setContrastMode = function(contrast) {
-            AppState.contrast = contrast;
-            applySettings();
-            showToast(`Contrast: ${contrast === 'normal' ? 'Standard' : (contrast === 'medium' ? 'Medium Contrast' : 'High Contrast')}`);
-        };
-
         const settingsOverlay = document.getElementById('settings-overlay');
         function toggleSettings(open) {
             if (!settingsOverlay) return;
             if (open) {
                 if (typeof syncFontUI === 'function') syncFontUI();
-                if (typeof syncShapeDensityUI === 'function') syncShapeDensityUI();
                 if (typeof syncGitHubUI === 'function') syncGitHubUI();
                 if (window.StudioCustomShortcuts && typeof window.StudioCustomShortcuts.renderUI === 'function') window.StudioCustomShortcuts.renderUI();
                 settingsOverlay.classList.add('open');
@@ -7554,10 +7246,6 @@
                 if (fontCard) fontCard.style.display = 'none';
                 const fontChev = document.getElementById('fontDropdownChevron');
                 if (fontChev) fontChev.textContent = 'expand_more';
-                const shapeCard = document.getElementById('shapeDensityDropdownMenuCard');
-                if (shapeCard) shapeCard.style.display = 'none';
-                const shapeChev = document.getElementById('shapeDensityDropdownChevron');
-                if (shapeChev) shapeChev.textContent = 'expand_more';
                 settingsOverlay.classList.remove('open');
             }
         }
@@ -7603,30 +7291,13 @@
             });
         }
 
-        document.querySelectorAll('#mode-segmented .segmented-btn').forEach(btn => {
+        document.querySelectorAll('#mode-segmented .tool-btn').forEach(btn => {
             btn.addEventListener('click', () => {
                 AppState.mode = btn.dataset.mode;
                 applySettings();
-                showToast(`Mode: ${btn.textContent}`);
+                showToast(`Mode: ${btn.textContent.trim()}`);
             });
         });
-
-        document.querySelectorAll('#contrast-segmented .segmented-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                AppState.contrast = btn.dataset.contrast;
-                applySettings();
-                showToast(`Contrast: ${btn.textContent}`);
-            });
-        });
-
-        const shapeDensitySelectEl = document.getElementById('shape-density-select');
-        if (shapeDensitySelectEl) {
-            shapeDensitySelectEl.addEventListener('change', (e) => {
-                AppState.shapeDensity = e.target.value;
-                applySettings();
-                showToast("Corner Shape Density Updated!");
-            });
-        }
 
         const pureDarkToggleEl = document.getElementById('pure-dark-toggle');
         if (pureDarkToggleEl) {
@@ -8622,6 +8293,15 @@
             const file = event.target.files && event.target.files[0];
             if (file) {
                 event.target.value = '';
+                try {
+                    const resolvedPath = (window.electronAPI && typeof window.electronAPI.getPathForFile === 'function')
+                        ? window.electronAPI.getPathForFile(file)
+                        : (file.path || '');
+                    if (resolvedPath) {
+                        file.nativePath = resolvedPath;
+                        window.currentNativeFilePath = resolvedPath;
+                    }
+                } catch (e) {}
                 if (typeof window.processAndMountPdfFile === 'function') {
                     await window.processAndMountPdfFile(file, false);
                     return;
@@ -9426,46 +9106,64 @@
             }
         }
 
-        function toggleFullscreen() { 
+        async function enterKioskMode() {
             const docEl = document.documentElement;
-            const isNativeFs = !!(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement);
-            const isClassFs = document.body.classList.contains('is-fullscreen');
-            const isCurrentlyFs = isNativeFs || isClassFs;
-
-            if (!isCurrentlyFs) { 
+            if (window.electronAPI && typeof window.electronAPI.setKioskMode === 'function') {
+                try {
+                    await window.electronAPI.setKioskMode(true);
+                } catch (e) {}
+            } else {
                 const canRequestNativeFs = (!navigator.userActivation || navigator.userActivation.isActive) && document.fullscreenEnabled !== false;
                 if (canRequestNativeFs) {
                     try {
                         let p = null;
-                        if (docEl.requestFullscreen) { p = docEl.requestFullscreen(); }
-                        else if (docEl.webkitRequestFullscreen) { p = docEl.webkitRequestFullscreen(); }
-                        else if (docEl.mozRequestFullScreen) { p = docEl.mozRequestFullScreen(); }
-                        else if (docEl.msRequestFullscreen) { p = docEl.msRequestFullscreen(); }
-                        if (p && typeof p.catch === 'function') {
-                            p.catch(() => {});
-                        }
+                        if (docEl.requestFullscreen) p = docEl.requestFullscreen();
+                        else if (docEl.webkitRequestFullscreen) p = docEl.webkitRequestFullscreen();
+                        else if (docEl.mozRequestFullScreen) p = docEl.mozRequestFullScreen();
+                        else if (docEl.msRequestFullscreen) p = docEl.msRequestFullscreen();
+                        if (p && typeof p.catch === 'function') p.catch(() => {});
                     } catch (e) {}
                 }
-                syncFullscreenState(true);
-            } else { 
-                if (isNativeFs) {
-                    try {
-                        let p = null;
-                        if (document.exitFullscreen) { p = document.exitFullscreen(); }
-                        else if (document.webkitExitFullscreen) { p = document.webkitExitFullscreen(); }
-                        else if (document.mozCancelFullScreen) { p = document.mozCancelFullScreen(); }
-                        else if (document.msExitFullscreen) { p = document.msExitFullscreen(); }
-                        if (p && typeof p.catch === 'function') {
-                            p.catch(() => {});
-                        }
-                    } catch (e) {}
-                }
-                syncFullscreenState(false);
-            } 
+            }
+            syncFullscreenState(true);
         }
-        
+        window.enterKioskMode = enterKioskMode;
+
+        async function exitKioskMode() {
+            const isNativeFs = !!(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement);
+            if (window.electronAPI && typeof window.electronAPI.setKioskMode === 'function') {
+                try {
+                    await window.electronAPI.setKioskMode(false);
+                } catch (e) {}
+            }
+            if (isNativeFs) {
+                try {
+                    let p = null;
+                    if (document.exitFullscreen) p = document.exitFullscreen();
+                    else if (document.webkitExitFullscreen) p = document.webkitExitFullscreen();
+                    else if (document.mozCancelFullScreen) p = document.mozCancelFullScreen();
+                    else if (document.msExitFullscreen) p = document.msExitFullscreen();
+                    if (p && typeof p.catch === 'function') p.catch(() => {});
+                } catch (e) {}
+            }
+            syncFullscreenState(false);
+        }
+        window.exitKioskMode = exitKioskMode;
+
+        function toggleFullscreen() {
+            const isNativeFs = !!(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement);
+            const isClassFs = document.body.classList.contains('is-fullscreen');
+            const isCurrentlyFs = isNativeFs || isClassFs;
+
+            if (!isCurrentlyFs) {
+                enterKioskMode();
+            } else {
+                exitKioskMode();
+            }
+        }
+
         ['fullscreenchange', 'webkitfullscreenchange', 'mozfullscreenchange', 'MSFullscreenChange'].forEach(ev => {
-            document.addEventListener(ev, () => { 
+            document.addEventListener(ev, () => {
                 const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement);
                 syncFullscreenState(isFs);
             });
@@ -9480,7 +9178,6 @@
             { id: 'prev_page', name: 'Previous Page (पिछला पेज)', desc: 'Go to previous PDF page', category: 'nav', icon: 'arrow_back', defaultKey: 'ArrowLeft', altKey: 'PageUp', run: () => { if (typeof prevPage === 'function') prevPage(); } },
             { id: 'first_page', name: 'First Page (पहला पेज)', desc: 'Jump directly to the first page (Page 1)', category: 'nav', icon: 'first_page', defaultKey: 'Home', run: () => { if (pdfDoc) { pageNum = 1; const w = document.getElementById('pdfWrapper-1'); if (w) w.scrollIntoView({ behavior: 'smooth', block: 'start' }); updatePageIndicators(1); } } },
             { id: 'last_page', name: 'Last Page (अंतिम पेज)', desc: 'Jump directly to the last PDF page', category: 'nav', icon: 'last_page', defaultKey: 'End', run: () => { if (pdfDoc) { pageNum = pdfDoc.numPages; const w = document.getElementById(`pdfWrapper-${pdfDoc.numPages}`); if (w) w.scrollIntoView({ behavior: 'smooth', block: 'start' }); updatePageIndicators(pdfDoc.numPages); } } },
-            { id: 'jump_page', name: 'Jump to Page (पेज नंबर भरें)', desc: 'Focus page number box to jump', category: 'nav', icon: 'pin', defaultKey: 'Ctrl+G', run: () => { const inp = document.getElementById('bottomPageInput') || document.getElementById('pageNumberInput') || document.getElementById('jumpPageInput'); if (inp && inp.offsetParent !== null) { inp.focus(); if (inp.select) inp.select(); } else if (typeof openPageJumpModal === 'function') { openPageJumpModal(); } } },
 
             // 2. Tools & Drawing (टूल्स और ड्रॉइंग)
             { id: 'tool_select', name: 'Select Tool (सेलेक्ट / कर्सर टूल)', desc: 'Pointer mode to select text, click & drag notes', category: 'tools', icon: 'arrow_selector_tool', defaultKey: 'V', run: () => { setMode('select', document.getElementById('btnSelectMode')); showToast("👆 Select Tool Active (V)"); } },
@@ -9491,20 +9188,14 @@
             { id: 'tool_underline', name: 'Underline Text (अंडरलाइन)', desc: 'Underline selected text', category: 'tools', icon: 'format_underlined', defaultKey: 'U', run: () => { if (typeof triggerUnderlineTool === 'function') triggerUnderlineTool(); } },
             { id: 'tool_strike', name: 'Strikethrough (स्ट्राइकथ्रू)', desc: 'Strikethrough selected text', category: 'tools', icon: 'format_strikethrough', defaultKey: 'K', run: () => { if (typeof triggerStrikethroughTool === 'function') triggerStrikethroughTool(); } },
             { id: 'tool_eraser', name: 'Eraser White-out (इरेज़र टूल)', desc: 'Erase or white-out selected rectangle region', category: 'tools', icon: 'ink_eraser', defaultKey: 'E', run: () => { switchTab('comment'); setMode('remove_area'); showToast("🧹 Eraser Active (E)"); } },
-            { id: 'tool_shape_line', name: 'Straight Line (सीधी रेखा)', desc: 'Draw straight line with angle snapping', category: 'tools', icon: 'horizontal_rule', defaultKey: 'L', run: () => { setMode('shape_line'); showToast("📏 Straight Line Tool Active (L)"); } },
-            { id: 'tool_shape_rect', name: 'Rectangle Box (आयत बॉक्स)', desc: 'Draw geometric rectangle outline box', category: 'tools', icon: 'rectangle', defaultKey: 'R', run: () => { setMode('shape_rect'); showToast("⬜ Rectangle Box Active (R)"); } },
-            { id: 'tool_shape_circle', name: 'Circle / Oval (गोलाकार)', desc: 'Draw circle or oval shape', category: 'tools', icon: 'circle', defaultKey: 'C', run: () => { setMode('shape_circle'); showToast("⭕ Circle Tool Active (C)"); } },
-            { id: 'tool_shape_arrow', name: 'Arrow Pointer (तीर निशान)', desc: 'Draw directional arrow pointer', category: 'tools', icon: 'arrow_right_alt', defaultKey: 'A', run: () => { setMode('shape_arrow'); showToast("➡️ Arrow Tool Active (A)"); } },
-            { id: 'tool_snip', name: 'Snip / Screenshot (स्निप टूल)', desc: 'Snip and copy selected box region as image', category: 'tools', icon: 'crop', defaultKey: 'X', run: () => { setMode('snip'); showToast("✂️ Snip / Crop Tool Active (X)"); } },
+            { id: 'tool_snip', name: 'Cropper / Snip (क्रॉपर टूल)', desc: 'Crop selected region and auto-save directly to PDF folder', category: 'tools', icon: 'crop', defaultKey: 'X', run: () => { switchTab('tools'); setMode('snip'); showToast("✂️ Cropper Active — drag to auto-save (X)"); } },
+            { id: 'tool_page_down', name: 'Page Down (Current Page Save)', desc: 'Silently save the currently visible full page to PDF folder', category: 'tools', icon: 'download_for_offline', defaultKey: 'Alt+Shift+D', run: () => { if (typeof downloadCurrentVisiblePageSilently === 'function') downloadCurrentVisiblePageSilently(); } },
 
             // 3. Notes & Annotations (नोट्स और बॉक्स)
-            { id: 'add_sticky', name: 'Add Sticky Note (स्टिकी नोट जोड़ें)', desc: 'Place sticky note at current visible laptop screen', category: 'notes', icon: 'sticky_note_2', defaultKey: 'Alt+S', run: () => { switchTab('comment'); addStickyNote(); } },
-            { id: 'add_text_box', name: 'Add Text Box (टेक्स्ट बॉक्स जोड़ें)', desc: 'Insert floating formatted text box at visible area', category: 'notes', icon: 'text_fields', defaultKey: 'T', run: () => { if (typeof openM3CustomTextDialog === 'function') openM3CustomTextDialog(); else if (typeof addCustomText === 'function') addCustomText(); } },
-            { id: 'add_callout', name: 'Add Callout Note (कॉलआउट नोट)', desc: 'Insert stylish callout speech bubble at visible area', category: 'notes', icon: 'chat_bubble', defaultKey: 'N', run: () => { if (typeof openM3CalloutDialog === 'function') openM3CalloutDialog(); else if (typeof addCallOutPrompt === 'function') addCallOutPrompt(); } },
+            { id: 'add_sticky', name: 'Add Sticky Note (स्टिकी नोट जोड़ें)', desc: 'Place sticky note at current visible screen', category: 'notes', icon: 'sticky_note_2', defaultKey: 'Alt+S', run: () => { switchTab('comment'); addStickyNote(); } },
             { id: 'box_concept', name: 'Conceptual Box (कॉन्सेप्ट बॉक्स)', desc: 'Insert Conceptual Question study box', category: 'notes', icon: 'lightbulb', defaultKey: 'Alt+C', run: () => { switchTab('tools'); const b = document.getElementById('btnConceptBox') || document.querySelector('button[onclick*="Conceptual Question"]'); setNeetBoxMode('Conceptual Question', b); showToast("🧠 Conceptual Box Mode Active (Alt+C)"); } },
             { id: 'box_dpp', name: 'DPP Question Box (डीपीपी बॉक्स)', desc: 'Insert Daily Practice Problem study box', category: 'notes', icon: 'quiz', defaultKey: 'Alt+D', run: () => { switchTab('tools'); const b = document.getElementById('btnDppBox') || document.querySelector('button[onclick*="DPP Question"]'); setNeetBoxMode('DPP Question', b); showToast("📝 DPP Box Mode Active (Alt+D)"); } },
             { id: 'box_revision', name: 'Revision Box (रिवीजन बॉक्स)', desc: 'Insert High-Yield Revision study box', category: 'notes', icon: 'auto_stories', defaultKey: 'Alt+R', run: () => { switchTab('tools'); const b = document.getElementById('btnRevBox') || document.querySelector('button[onclick*="Revision Question"]'); setNeetBoxMode('Revision Question', b); showToast("📖 Revision Box Mode Active (Alt+R)"); } },
-            { id: 'clear_annotations', name: 'Clear Page Annotations (पेज साफ करें)', desc: 'Clear all annotations & drawings on current page', category: 'notes', icon: 'cleaning_services', defaultKey: 'Ctrl+Alt+C', run: () => { if (typeof executeClearCurrentPageAnnotations === 'function') executeClearCurrentPageAnnotations(); else if (typeof openClearAnnotationsModal === 'function') openClearAnnotationsModal(); } },
 
             // 4. Zoom & View Modes (ज़ूम और व्यू मोड)
             { id: 'zoom_in', name: 'Zoom In (ज़ूम इन)', desc: 'Increase PDF magnification scale', category: 'view', icon: 'zoom_in', defaultKey: 'Ctrl+=', altKey: 'Ctrl++', run: () => { const newScale = Math.min(5.0, (window.currentRenderedScale || 1.0) + 0.15); updateZoomScaler(newScale); showToast(`Zoom: ${Math.round(newScale * 100)}%`); } },
@@ -9512,8 +9203,7 @@
             { id: 'zoom_reset', name: 'Reset Zoom 100% (रीसेट ज़ूम)', desc: 'Reset zoom level back to 100%', category: 'view', icon: 'restart_alt', defaultKey: 'Ctrl+0', run: () => { updateZoomScaler(1.0); showToast("Zoom Reset: 100%"); } },
             { id: 'fit_width', name: 'Fit to Width (पेज चौड़ाई फिट)', desc: 'Match PDF width exactly to viewer width', category: 'view', icon: 'fit_screen', defaultKey: 'Ctrl+9', run: () => { if (typeof adjustPdfWidth === 'function') adjustPdfWidth(); } },
             { id: 'fit_height', name: 'Fit to Height (पेज ऊंचाई फिट)', desc: 'Match PDF height to screen height', category: 'view', icon: 'height', defaultKey: 'Ctrl+8', run: () => { if (typeof adjustPdfHeight === 'function') adjustPdfHeight(); } },
-            { id: 'rotate_page', name: 'Rotate 90° Clockwise (पेज घुमाएं)', desc: 'Rotate PDF page 90 degrees clockwise', category: 'view', icon: 'rotate_right', defaultKey: 'Ctrl+R', run: () => { if (typeof rotatePage === 'function') rotatePage(); } },
-            { id: 'fullscreen', name: 'Toggle Fullscreen (फुलस्क्रीन)', desc: 'Enter or exit distraction-free fullscreen', category: 'view', icon: 'fullscreen', defaultKey: 'F11', altKey: 'F12', run: () => { toggleFullscreen(); } },
+            { id: 'fullscreen', name: 'Toggle Kiosk / Fullscreen (फुलस्क्रीन)', desc: 'Enter or exit distraction-free Kiosk Mode (Esc to exit)', category: 'view', icon: 'fullscreen', defaultKey: 'F11', run: () => { toggleFullscreen(); } },
             { id: 'theme_warm', name: 'Eye Protection Mode (आंख सुरक्षा)', desc: 'Toggle soft sage green eye protection theme', category: 'view', icon: 'nature_people', defaultKey: 'Alt+E', run: () => { setVisualTheme(currentActiveThemeMode === 'sage' || currentActiveThemeMode === 'warm' ? 'default' : 'sage'); } },
             { id: 'theme_parchment', name: 'Parchment Theme (कागज मोड)', desc: 'Toggle warm book parchment theme', category: 'view', icon: 'menu_book', defaultKey: 'Alt+P', run: () => { setVisualTheme(currentActiveThemeMode === 'parchment' ? 'default' : 'parchment'); } },
             { id: 'theme_oled', name: 'OLED Pure Black (ओलेड ब्लैक)', desc: 'Toggle pitch black OLED mode (#000000)', category: 'view', icon: 'dark_mode', defaultKey: 'Alt+O', run: () => { setVisualTheme(currentActiveThemeMode === 'oled' ? 'default' : 'oled'); } },
@@ -9525,12 +9215,9 @@
             { id: 'file_open', name: 'Open PDF Document (पीडीएफ खोलें)', desc: 'Open PDF file from device storage', category: 'system', icon: 'file_open', defaultKey: 'Ctrl+O', run: () => { if (typeof openSystemPdfWithFileHandle === 'function') openSystemPdfWithFileHandle(); else document.getElementById('pdfUploader')?.click(); } },
             { id: 'file_save', name: 'Direct Fast Save (तुरंत सेव करें)', desc: 'Fast save PDF without quality loss', category: 'system', icon: 'save', defaultKey: 'Ctrl+S', run: () => { if (typeof directSaveCurrentPdf === 'function') directSaveCurrentPdf(); } },
             { id: 'file_download', name: 'Download PDF (डाउनलोड करें)', desc: 'Export annotated PDF file with original clarity', category: 'system', icon: 'download', defaultKey: 'Ctrl+Shift+S', run: () => { if (typeof saveRealHDPDF === 'function') saveRealHDPDF(); } },
-            { id: 'file_print', name: 'Print PDF (प्रिंट करें)', desc: 'Print active PDF document', category: 'system', icon: 'print', defaultKey: 'Ctrl+P', run: () => { window.print(); } },
-            { id: 'doc_manager', name: 'Documents Manager (दस्तावेज़ प्रबंधक)', desc: 'Open multi-PDF switcher and manager', category: 'system', icon: 'folder_open', defaultKey: 'Ctrl+M', run: () => { if (typeof openMultiPdfDialog === 'function') openMultiPdfDialog(null, document.getElementById('btnMultiDoc')); } },
             { id: 'search_find', name: 'Find in PDF (सर्च / खोजें)', desc: 'Open search and text finding bar', category: 'system', icon: 'search', defaultKey: 'Ctrl+F', run: () => { if (typeof toggleSearch === 'function') toggleSearch(); } },
             { id: 'undo', name: 'Undo Action (पूर्ववत / अनडू)', desc: 'Undo last drawing or annotation', category: 'system', icon: 'undo', defaultKey: 'Ctrl+Z', run: () => { if (typeof undo === 'function') undo(); } },
             { id: 'redo', name: 'Redo Action (रीडू)', desc: 'Redo previously undone action', category: 'system', icon: 'redo', defaultKey: 'Ctrl+Y', altKey: 'Ctrl+Shift+Z', run: () => { if (typeof redo === 'function') redo(); } },
-            { id: 'study_timer', name: 'Study Timer Play/Pause (टाइमर)', desc: 'Start or pause focus study timer', category: 'system', icon: 'timer', defaultKey: 'Space', run: () => { if (typeof timerInterval !== 'undefined' && timerInterval) { if (typeof stopTimer === 'function') stopTimer(); showToast("⏸️ Study Timer Paused"); } else { if (typeof startTimer === 'function') startTimer(); showToast("▶️ Study Timer Started"); } } },
             { id: 'settings_open', name: 'Open Settings (सेटिंग्स खोलें)', desc: 'Open customization and settings sheet', category: 'system', icon: 'settings', defaultKey: 'Ctrl+,', run: () => { toggleSettings(true); } }
         ];
 
@@ -9552,7 +9239,13 @@
             loadBindings() {
                 try {
                     const raw = localStorage.getItem(STUDIO_SHORTCUT_STORAGE_KEY);
-                    this.customBindings = raw ? JSON.parse(raw) : {};
+                    const parsed = raw ? JSON.parse(raw) : {};
+                    const validIds = new Set(this.registry.map(s => s.id));
+                    const cleaned = {};
+                    Object.keys(parsed || {}).forEach(k => {
+                        if (validIds.has(k)) cleaned[k] = parsed[k];
+                    });
+                    this.customBindings = cleaned;
                 } catch (e) {
                     this.customBindings = {};
                 }
@@ -9689,12 +9382,12 @@
                                 <div style="display:flex; align-items:center; gap:3px;">
                                     ${this.formatKeyBadges(activeKey)}
                                 </div>
-                                <button type="button" class="shortcut-action-btn" onclick="openKeyRecorderModal('${item.id}')" title="Change or customize shortcut">
-                                    <span class="material-symbols-rounded" style="font-size:14px;">edit</span> Edit
+                                <button type="button" class="tool-btn" style="height:30px; min-height:30px; padding:0 10px; font-size:11.5px;" onclick="openKeyRecorderModal('${item.id}')" title="Change or customize shortcut">
+                                    <span class="material-symbols-rounded" style="font-size:15px;">edit</span><span class="label">Edit</span>
                                 </button>
                                 ${isCustom ? `
-                                    <button type="button" class="shortcut-action-btn reset-btn" onclick="StudioCustomShortcuts.resetSingle('${item.id}')" title="Reset to default (${item.defaultKey})">
-                                        <span class="material-symbols-rounded" style="font-size:14px;">restart_alt</span>
+                                    <button type="button" class="tool-btn" style="height:30px; min-height:30px; padding:0 8px;" onclick="StudioCustomShortcuts.resetSingle('${item.id}')" title="Reset to default (${item.defaultKey})">
+                                        <span class="material-symbols-rounded" style="font-size:15px;">restart_alt</span>
                                     </button>
                                 ` : ''}
                             </div>
@@ -9706,25 +9399,23 @@
             },
 
             normalizeEventKey(e) {
-                // If pressing modifier alone, ignore as final key
                 if (['Control', 'Alt', 'Shift', 'Meta'].includes(e.key)) {
                     return null;
                 }
 
                 const parts = [];
+                const isZoomPlus = (e.ctrlKey || e.metaKey) && (e.key === '+' || e.key === '=' || e.code === 'Equal' || e.code === 'NumpadAdd');
                 if (e.ctrlKey || e.metaKey) parts.push('Ctrl');
                 if (e.altKey) parts.push('Alt');
-                if (e.shiftKey) parts.push('Shift');
+                if (e.shiftKey && !isZoomPlus) parts.push('Shift');
 
                 let k = e.key;
-                if (e.code === 'Space' || k === ' ') k = 'Space';
+                if (isZoomPlus) k = '=';
+                else if (e.code === 'NumpadSubtract' || k === 'Subtract') k = '-';
+                else if (e.code === 'Space' || k === ' ') k = 'Space';
                 else if (e.code && e.code.startsWith('Key')) k = e.code.replace('Key', '').toUpperCase();
                 else if (e.code && e.code.startsWith('Digit')) k = e.code.replace('Digit', '');
                 else if (k.length === 1) k = k.toUpperCase();
-
-                // Clean symbols mapping
-                if (k === 'Add') k = '+';
-                if (k === 'Subtract') k = '-';
 
                 parts.push(k);
                 return parts.join('+');
@@ -9741,7 +9432,16 @@
                     // If shortcut recorder modal is active, let recorder handle it
                     if (this.recordingActionId) return;
 
-                    // If typing inside an input or textarea, don't hijack typing keys (allow standard editing)
+                    // If built-in Calculator is open, allow physical keyboard input directly in Calculator
+                    const calcEl = document.getElementById('calcWidget');
+                    const isCalcOpen = !!(calcEl && window.getComputedStyle(calcEl).display !== 'none');
+                    if (isCalcOpen && !isTyping && typeof window.handleCalculatorKeydown === 'function') {
+                        if (window.handleCalculatorKeydown(e)) {
+                            return;
+                        }
+                    }
+
+                    // If typing inside an input or textarea, allow standard editing
                     if (isTyping) {
                         if (e.key === 'Escape') {
                             try { document.activeElement.blur(); } catch (err) {}
@@ -9750,21 +9450,44 @@
                         return;
                     }
 
-                    // Global Escape handler
+                    // Global Escape handler: close open popovers/settings/search, and ALWAYS exit Kiosk Mode when in Kiosk/Fullscreen
                     if (e.key === 'Escape') {
+                        const settingsEl = document.getElementById('settings-overlay');
+                        const isSettingsOpen = !!(settingsEl && settingsEl.classList.contains('open'));
+                        const searchEl = document.getElementById('searchBar');
+                        const isSearchOpen = !!(searchEl && searchEl.style.display === 'flex');
+
                         if (typeof closeAllAnchoredPopovers === 'function') closeAllAnchoredPopovers();
-                        toggleSettings(false);
+                        if (isSettingsOpen) {
+                            toggleSettings(false);
+                            return;
+                        }
+                        if (isSearchOpen && typeof toggleSearch === 'function') {
+                            toggleSearch(false);
+                            return;
+                        }
+
+                        const isInKioskOrFs = !!(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement || document.body.classList.contains('is-fullscreen'));
+                        if (isInKioskOrFs) {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            exitKioskMode();
+                            showToast('🖥️ Normal Mode');
+                        }
                         return;
                     }
+
+                    // Do not trigger canvas/navigation shortcuts while Settings overlay is open
+                    const settingsEl = document.getElementById('settings-overlay');
+                    if (settingsEl && settingsEl.classList.contains('open')) return;
 
                     const normalized = this.normalizeEventKey(e);
                     if (!normalized) return;
 
-                    // Find matching shortcut in registry
                     for (let i = 0; i < this.registry.length; i++) {
                         const item = this.registry[i];
                         const activeKey = this.getActiveKey(item.id);
-                        
+
                         const matchPrimary = activeKey && activeKey.toLowerCase() === normalized.toLowerCase();
                         const matchAlt = !this.isCustomized(item.id) && item.altKey && item.altKey.toLowerCase() === normalized.toLowerCase();
 
@@ -9794,16 +9517,14 @@
             StudioCustomShortcuts.activeCategory = cat;
             const container = document.getElementById('shortcutCategoryChips');
             if (container) {
-                container.querySelectorAll('.shortcut-cat-chip').forEach(c => c.classList.remove('active'));
+                container.querySelectorAll('.tool-btn').forEach(c => c.classList.remove('active'));
             }
             if (btn) btn.classList.add('active');
             StudioCustomShortcuts.renderUI();
         }
 
         function resetAllShortcutsToDefaults() {
-            if (confirm("Are you sure you want to reset all keyboard shortcuts to factory defaults?")) {
-                StudioCustomShortcuts.resetAll();
-            }
+            StudioCustomShortcuts.resetAll();
         }
 
         // --- KEY RECORDER MODAL HANDLERS ---
@@ -12182,17 +11903,20 @@
 
         /* --- 15. CALCULATOR & ROUGH PAD --- */
         let calcVal = ""; let isRad = true;
-        function toggleCalculator() { 
-            const w = document.getElementById('calcWidget'); 
+        function toggleCalculator() {
+            const w = document.getElementById('calcWidget');
             if (!w) return;
             const isVisible = window.getComputedStyle(w).display !== 'none';
-            w.style.display = isVisible ? 'none' : 'flex'; 
+            w.style.display = isVisible ? 'none' : 'flex';
+            if (!isVisible) {
+                setTimeout(() => { try { w.focus(); } catch (e) {} }, 20);
+            }
         }
         function toggleRadDeg() { isRad = !isRad; document.getElementById('btnRadDeg').innerText = isRad ? "Rad" : "Deg"; }
-        
+
         function calcFunc(func) {
             try {
-                let v = eval(calcVal.replace(/×/g, '*').replace(/÷/g, '/').replace(/π/g, 'Math.PI')) || 0;
+                let v = eval((calcVal || '0').replace(/×/g, '*').replace(/÷/g, '/').replace(/π/g, 'Math.PI')) || 0;
                 if (func === 'sq') v = Math.pow(v, 2);
                 if (func === 'cb') v = Math.pow(v, 3);
                 if (func === 'sqrt') v = Math.sqrt(v);
@@ -12202,23 +11926,110 @@
                     if (func === 'sin') v = Math.sin(rad);
                     if (func === 'cos') v = Math.cos(rad);
                     if (func === 'tan') v = Math.tan(rad);
-                    v = parseFloat(v.toFixed(10)); 
+                    v = parseFloat(v.toFixed(10));
                 }
-                calcVal = v.toString(); document.getElementById('calcOutput').innerText = calcVal;
-            } catch(e) { document.getElementById('calcOutput').innerText = "Error"; calcVal = ""; }
+                if (!Number.isFinite(v)) throw new Error('Invalid');
+                calcVal = v.toString();
+                document.getElementById('calcOutput').innerText = calcVal;
+            } catch(e) {
+                document.getElementById('calcOutput').innerText = "Error";
+                calcVal = "";
+            }
         }
-        function calcApp(v) { 
-            if(v === 'C') { calcVal = ""; } else if(v === 'del') { calcVal = calcVal.slice(0, -1); } else { calcVal += v; } 
-            document.getElementById('calcOutput').innerText = calcVal || "0"; 
+        function calcApp(v) {
+            if (v === 'C') {
+                calcVal = "";
+            } else if (v === 'del') {
+                calcVal = calcVal.slice(0, -1);
+            } else if (v === '.') {
+                const currentNum = calcVal.split(/[+\-*/×÷()]/).pop() || '';
+                if (currentNum.includes('.')) return;
+                calcVal += currentNum === '' ? '0.' : '.';
+            } else {
+                calcVal += v;
+            }
+            const out = document.getElementById('calcOutput');
+            if (out) out.innerText = calcVal || "0";
         }
-        function calcEval() { 
-            try { 
-                calcVal = eval(calcVal.replace(/×/g, '*').replace(/÷/g, '/').replace(/π/g, 'Math.PI')).toString(); 
-                document.getElementById('calcOutput').innerText = calcVal; 
-            } catch(e) { 
-                document.getElementById('calcOutput').innerText = "Error"; calcVal = ""; 
-            } 
+        function calcEval() {
+            const out = document.getElementById('calcOutput');
+            if (!calcVal || !calcVal.trim()) {
+                if (out) out.innerText = "0";
+                return;
+            }
+            try {
+                const expr = calcVal.replace(/×/g, '*').replace(/÷/g, '/').replace(/π/g, 'Math.PI');
+                const result = eval(expr);
+                if (typeof result !== 'number' || !Number.isFinite(result)) {
+                    throw new Error('Math Error');
+                }
+                calcVal = parseFloat(result.toFixed(12)).toString();
+                if (out) out.innerText = calcVal;
+            } catch(e) {
+                if (out) out.innerText = "Error";
+                calcVal = "";
+            }
         }
+
+        // Full Physical Keyboard Support for Built-in Calculator (0-9, Numpad, ., +, -, *, /, (, ), Enter/=, Backspace, Escape/Clear)
+        window.handleCalculatorKeydown = function(e) {
+            if (e.ctrlKey || e.metaKey || e.altKey) return false;
+            const k = e.key;
+            const code = e.code || '';
+
+            if ((k >= '0' && k <= '9') || /^Numpad[0-9]$/.test(code)) {
+                e.preventDefault();
+                e.stopPropagation();
+                const digit = (k >= '0' && k <= '9') ? k : code.replace('Numpad', '');
+                calcApp(digit);
+                return true;
+            }
+            if (k === '.' || code === 'NumpadDecimal') {
+                e.preventDefault();
+                e.stopPropagation();
+                calcApp('.');
+                return true;
+            }
+            if (k === '+' || k === '-' || k === '*' || k === '/' || k === '(' || k === ')') {
+                e.preventDefault();
+                e.stopPropagation();
+                calcApp(k);
+                return true;
+            }
+            if (code === 'NumpadAdd') { e.preventDefault(); e.stopPropagation(); calcApp('+'); return true; }
+            if (code === 'NumpadSubtract') { e.preventDefault(); e.stopPropagation(); calcApp('-'); return true; }
+            if (code === 'NumpadMultiply') { e.preventDefault(); e.stopPropagation(); calcApp('*'); return true; }
+            if (code === 'NumpadDivide') { e.preventDefault(); e.stopPropagation(); calcApp('/'); return true; }
+            if (k === 'Enter' || k === '=' || code === 'NumpadEnter') {
+                e.preventDefault();
+                e.stopPropagation();
+                calcEval();
+                return true;
+            }
+            if (k === 'Backspace') {
+                e.preventDefault();
+                e.stopPropagation();
+                calcApp('del');
+                return true;
+            }
+            if (k === 'Delete' || k === 'c' || k === 'C') {
+                e.preventDefault();
+                e.stopPropagation();
+                calcApp('C');
+                return true;
+            }
+            if (k === 'Escape') {
+                e.preventDefault();
+                e.stopPropagation();
+                if (calcVal && calcVal.length > 0) {
+                    calcApp('C');
+                } else {
+                    toggleCalculator();
+                }
+                return true;
+            }
+            return false;
+        };
 
         /* Rough Pad Engine */
         let rColor = '#111111';
@@ -13407,31 +13218,45 @@
                 pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
 
                 if (cMode === 'snip') {
-                    const snipCanvas = document.createElement('canvas');
-                    snipCanvas.width = w; snipCanvas.height = h;
-                    const snipCtx = snipCanvas.getContext('2d');
                     const cPDF = document.getElementById(`pdfCanvas-${pageIndex}`);
                     const snipScale = (cPDF && dCanvas && dCanvas.width > 0) ? (cPDF.width / dCanvas.width) : (typeof getOptimalRenderScale === 'function' ? getOptimalRenderScale() : HD_OUTPUT_SCALE);
-                    
-                    if (cPDF) snipCtx.drawImage(cPDF, x * snipScale, y * snipScale, w * snipScale, h * snipScale, 0, 0, w, h);
-                    snipCtx.drawImage(dCanvas, x, y, w, h, 0, 0, w, h);
-                    
+                    const outW = Math.max(1, Math.round(w * snipScale));
+                    const outH = Math.max(1, Math.round(h * snipScale));
+
+                    const snipCanvas = document.createElement('canvas');
+                    snipCanvas.width = outW;
+                    snipCanvas.height = outH;
+                    const snipCtx = snipCanvas.getContext('2d');
+                    if (cPDF) snipCtx.drawImage(cPDF, x * snipScale, y * snipScale, w * snipScale, h * snipScale, 0, 0, outW, outH);
+                    snipCtx.drawImage(dCanvas, x, y, w, h, 0, 0, outW, outH);
+
                     const dataURL = snipCanvas.toDataURL('image/png');
-                    const dl = document.createElement('a');
-                    dl.download = `PDF_Snip_Page${pageIndex}_${Date.now()}.png`;
-                    dl.href = dataURL;
-                    dl.click();
+                    const baseName = ((typeof originalFileName !== 'undefined' && originalFileName) ? originalFileName : 'Document').replace(/\.pdf$/i, '').replace(/[<>:"/\\|?*]+/g, '_');
+                    const fileName = `${baseName}_Crop_Page${pageIndex}_${Date.now()}.png`;
+
+                    if (typeof window.saveImageSilentlyToPdfFolder === 'function') {
+                        window.saveImageSilentlyToPdfFolder(dataURL, fileName).then((savedRes) => {
+                            if (savedRes && savedRes.savedDirect) {
+                                showToast(`✂️ Cropped image saved to PDF folder: ${savedRes.fileName}`);
+                            } else {
+                                showToast(`✂️ Cropped image saved: ${fileName}`);
+                            }
+                        });
+                    } else {
+                        const dl = document.createElement('a');
+                        dl.download = fileName;
+                        dl.href = dataURL;
+                        dl.click();
+                        showToast(`✂️ Cropped image saved: ${fileName}`);
+                    }
 
                     snipCanvas.toBlob(blob => {
+                        if (!blob || !navigator.clipboard || typeof ClipboardItem === 'undefined') return;
                         try {
-                            navigator.clipboard.write([new ClipboardItem({'image/png': blob})]).then(() => {
-                                showToast("📸 Snip Downloaded & Copied to Clipboard!");
-                            });
-                        } catch(err) {
-                            showToast("📸 Snip Image Downloaded!");
-                        }
+                            navigator.clipboard.write([new ClipboardItem({'image/png': blob})]).catch(() => {});
+                        } catch (err) {}
                     });
-                    setMode('select', document.getElementById('btnSelectMode')); 
+                    setMode('select', document.getElementById('btnSelectMode'));
                 }
                 else if (cMode === 'highlight_area') {
                     let hl = document.createElement('div');
@@ -14055,15 +13880,139 @@
         e.preventDefault();
         if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
           const file = e.dataTransfer.files[0];
-          if (file.type === 'application/pdf') {
+          if (file.type === 'application/pdf' || /\.pdf$/i.test(file.name || '')) {
+            try {
+              const droppedPath = (window.electronAPI && typeof window.electronAPI.getPathForFile === 'function')
+                ? window.electronAPI.getPathForFile(file)
+                : (file.path || '');
+              if (droppedPath) {
+                file.nativePath = droppedPath;
+                window.currentNativeFilePath = droppedPath;
+              }
+            } catch (err) {}
             processAndMountPdfFile(file);
           }
         }
       });
 
+      function getActivePdfNativePath() {
+        const list = window.openDocumentsList || [];
+        const activeDoc = list.find(d => d.id === window.activeDocId);
+        return (activeDoc && (activeDoc.nativePath || activeDoc.desktopPath))
+          || window.currentNativeFilePath
+          || window.currentDesktopFilePath
+          || '';
+      }
+      window.getActivePdfNativePath = getActivePdfNativePath;
+
+      async function saveImageSilentlyToPdfFolder(pngDataUrl, fileName) {
+        if (window.electronAPI && typeof window.electronAPI.saveImageToSourceFolder === 'function') {
+          try {
+            const pdfFilePath = getActivePdfNativePath();
+            const res = await window.electronAPI.saveImageToSourceFolder({
+              pdfFilePath,
+              fileName,
+              pngDataUrl
+            });
+            if (res && res.success) {
+              return { savedDirect: true, savedPath: res.savedPath, folder: res.folder, fileName: res.fileName || fileName };
+            }
+          } catch (err) {
+            console.warn('[Silent Auto-Save IPC Warning]', err);
+          }
+        }
+        // Web browser fallback: immediate silent download without confirmation dialog
+        const a = document.createElement('a');
+        a.download = fileName;
+        a.href = pngDataUrl;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        return { savedDirect: false, fileName };
+      }
+      window.saveImageSilentlyToPdfFolder = saveImageSilentlyToPdfFolder;
+
+      function getCurrentlyVisiblePageNumber() {
+        const ws = document.getElementById('workspace');
+        if (!ws) return (typeof pageNum !== 'undefined' && pageNum) ? pageNum : 1;
+        const wsRect = ws.getBoundingClientRect();
+        const midY = wsRect.top + wsRect.height * 0.45;
+        const wrappers = document.querySelectorAll('.pdf-wrapper');
+        let bestPage = (typeof pageNum !== 'undefined' && pageNum) ? pageNum : 1;
+        let bestDist = Infinity;
+        for (let i = 0; i < wrappers.length; i++) {
+          const wrap = wrappers[i];
+          const r = wrap.getBoundingClientRect();
+          const p = parseInt(wrap.dataset.page, 10) || (i + 1);
+          if (r.top <= midY && r.bottom >= midY) {
+            return p;
+          }
+          const centerY = (r.top + r.bottom) / 2;
+          const dist = Math.abs(centerY - midY);
+          if (dist < bestDist) {
+            bestDist = dist;
+            bestPage = p;
+          }
+        }
+        return bestPage;
+      }
+
+      window.downloadCurrentVisiblePageSilently = async function() {
+        if (typeof pdfDoc === 'undefined' || !pdfDoc) {
+          showToast('📄 Open a PDF first to save the current page.');
+          return;
+        }
+        const targetPage = getCurrentlyVisiblePageNumber();
+        showToast(`📥 Saving Page ${targetPage}...`, 1500);
+        try {
+          let dataUrl = '';
+          if (typeof bakePageFast === 'function') {
+            const baked = await bakePageFast(targetPage);
+            if (baked && baked.canvas) {
+              dataUrl = baked.canvas.toDataURL('image/png');
+            }
+          }
+          if (!dataUrl) {
+            const cPDF = document.getElementById(`pdfCanvas-${targetPage}`);
+            const dCanvas = document.getElementById(`drawCanvas-${targetPage}`);
+            if (!cPDF) throw new Error('Current page canvas is not rendered yet.');
+            const out = document.createElement('canvas');
+            out.width = cPDF.width;
+            out.height = cPDF.height;
+            const ctx = out.getContext('2d');
+            ctx.drawImage(cPDF, 0, 0);
+            if (dCanvas) ctx.drawImage(dCanvas, 0, 0, out.width, out.height);
+            dataUrl = out.toDataURL('image/png');
+          }
+          const baseName = ((typeof originalFileName !== 'undefined' && originalFileName) ? originalFileName : 'Document').replace(/\.pdf$/i, '').replace(/[<>:"/\\|?*]+/g, '_');
+          const fileName = `${baseName}_Page_${targetPage}.png`;
+          const res = await saveImageSilentlyToPdfFolder(dataUrl, fileName);
+          if (res && res.savedDirect) {
+            showToast(`✅ Page ${targetPage} saved to PDF folder: ${res.fileName}`);
+          } else {
+            showToast(`✅ Page ${targetPage} downloaded: ${fileName}`);
+          }
+        } catch (err) {
+          console.error('[Page Down Silent Save Error]', err);
+          showToast('❌ Could not save current page: ' + (err.message || 'Unknown error'));
+        }
+      };
+
       async function processAndMountPdfFile(file, isRehydration = false) {
         window.isFileLaunchedFromOS = true;
         window._isRenderingPdfPage = true;
+        const resolvedNativePath = file.nativePath || file.desktopPath || file.path || (
+          (window.electronAPI && typeof window.electronAPI.getPathForFile === 'function')
+            ? (() => { try { return window.electronAPI.getPathForFile(file); } catch (e) { return ''; } })()
+            : ''
+        );
+        if (resolvedNativePath) {
+          file.nativePath = resolvedNativePath;
+          window.currentNativeFilePath = resolvedNativePath;
+          if (window.electronAPI && typeof window.electronAPI.watchFolderForPdfs === 'function') {
+            window.electronAPI.watchFolderForPdfs(resolvedNativePath).catch(() => {});
+          }
+        }
         document.getElementById('loadingMsg').innerText = `Loading ${file.name}...`;
         document.getElementById('loadingOverlay').style.display = 'flex';
 
@@ -14223,31 +14172,20 @@
           window._isRenderingPdfPage = false;
           showToast(`⚡ ${file.name} is opened`);
 
-          // Automatically trigger F12 button upon PDF import as requested by user
+          // Automatically enter Kiosk Mode (fullscreen) whenever a PDF is opened; press Esc to exit to Normal Mode
           setTimeout(() => {
             try {
-              const isAlreadyFs = !!(document.fullscreenElement || document.webkitFullscreenElement || document.body.classList.contains('is-fullscreen'));
-              if (!isAlreadyFs) {
-                const f12Ev = new KeyboardEvent('keydown', {
-                  key: 'F12',
-                  code: 'F12',
-                  keyCode: 123,
-                  which: 123,
-                  bubbles: true,
-                  cancelable: true
-                });
-                window.dispatchEvent(f12Ev);
-
-                if (!document.body.classList.contains('is-fullscreen') && typeof syncFullscreenState === 'function') {
-                  syncFullscreenState(true);
-                }
+              if (typeof enterKioskMode === 'function') {
+                enterKioskMode();
+              } else if (typeof syncFullscreenState === 'function') {
+                syncFullscreenState(true);
               }
-            } catch (f12Err) {
-              console.warn('[Auto F12 Trigger Warning]', f12Err);
+            } catch (kioskErr) {
+              console.warn('[Auto Kiosk Trigger Warning]', kioskErr);
             }
           }, 120);
 
-          // Register in Multi-Document Manager with un-detached buffer
+          // Register in Multi-Document Manager with un-detached buffer and source folder path
           if (typeof window.registerLoadedDocumentInSession === 'function') {
             window.registerLoadedDocumentInSession({
               id: currentDocumentChecksum,
@@ -14256,7 +14194,8 @@
               numPages: pdfDoc.numPages,
               byteLength: safeStorageBuffer.byteLength,
               fileHandle: file.fileHandle || window.currentFileHandle || null,
-              desktopPath: file.desktopPath || window.currentDesktopFilePath || null
+              desktopPath: file.desktopPath || window.currentDesktopFilePath || null,
+              nativePath: file.nativePath || window.currentNativeFilePath || null
             });
           }
 
@@ -15455,6 +15394,7 @@
             byteLength: docInfo.byteLength || (docInfo.arrayBuffer ? docInfo.arrayBuffer.byteLength : 0),
             fileHandle: docInfo.fileHandle || window.currentFileHandle || null,
             desktopPath: docInfo.desktopPath || window.currentDesktopFilePath || null,
+            nativePath: docInfo.nativePath || window.currentNativeFilePath || null,
             canvasStates: {},
             annotationsStore: {},
             lastPageNum: 1,
@@ -15466,10 +15406,12 @@
           item.numPages = docInfo.numPages || item.numPages;
           if (docInfo.fileHandle) item.fileHandle = docInfo.fileHandle;
           if (docInfo.desktopPath) item.desktopPath = docInfo.desktopPath;
+          if (docInfo.nativePath) item.nativePath = docInfo.nativePath;
         }
 
         window.activeDocId = docInfo.id;
         if (item.desktopPath) window.currentDesktopFilePath = item.desktopPath;
+        if (item.nativePath) window.currentNativeFilePath = item.nativePath;
         if (item.fileHandle) window.currentFileHandle = item.fileHandle;
 
         updateMultiDocBadge();
@@ -15632,7 +15574,9 @@
           const file = new File([targetDoc.arrayBuffer], targetDoc.filename, { type: 'application/pdf' });
           file.fileHandle = targetDoc.fileHandle;
           file.desktopPath = targetDoc.desktopPath;
-          window.currentDesktopFilePath = targetDoc.desktopPath;
+          file.nativePath = targetDoc.nativePath || targetDoc.desktopPath || null;
+          window.currentDesktopFilePath = targetDoc.desktopPath || null;
+          window.currentNativeFilePath = targetDoc.nativePath || targetDoc.desktopPath || null;
           window.currentFileHandle = targetDoc.fileHandle;
 
           if (targetDoc.canvasStates && typeof pageCanvasStates !== 'undefined') {
@@ -15953,7 +15897,7 @@
       window.addEventListener('DOMContentLoaded', () => {
         updateMultiDocBadge();
 
-        // High-Speed Electron Native Startup Hooks
+        // High-Speed Electron Native Startup, Kiosk Sync, and Background Watcher Hooks
         if (window.electronAPI) {
           window.electronAPI.getStartupFile().then(filePath => {
             if (filePath && typeof loadPdfFromNativePath === 'function') {
@@ -15966,6 +15910,24 @@
               loadPdfFromNativePath(filePath);
             }
           });
+
+          if (typeof window.electronAPI.onKioskModeChanged === 'function') {
+            window.electronAPI.onKioskModeChanged((isKiosk) => {
+              if (typeof syncFullscreenState === 'function') {
+                syncFullscreenState(Boolean(isKiosk));
+              }
+            });
+          }
+
+          if (typeof window.electronAPI.onNewPdfDetected === 'function') {
+            window.electronAPI.onNewPdfDetected((info) => {
+              if (!info || !info.filePath) return;
+              // Show subtle in-app notification fallback if app wasn't hidden
+              if (typeof showToast === 'function') {
+                showToast(`📄 New PDF detected: ${info.fileName || 'Document.pdf'}`, 3500);
+              }
+            });
+          }
         }
       });
     })();
@@ -16019,7 +15981,7 @@
         let hoverTimer = null;
         let activeTarget = null;
 
-        // Default shortcut associations and action ID mapping
+        // Default shortcut associations and action ID mapping (clean, active bindings only)
         const DEFAULT_SHORTCUT_MAP = {
             'btnSavePDF': 'Ctrl+S',
             'btnSearchPdf': 'Ctrl+F',
@@ -16028,11 +15990,9 @@
             'btnSelectMode': 'V',
             'btnDrawTool': 'P',
             'btnHlTool': 'Shift+H',
-            'btnMultiDoc': 'Ctrl+M',
             'btnSettings': 'Ctrl+,',
             'btnAdjustWidth': 'Ctrl+9',
-            'btnNextPage': 'ArrowRight',
-            'btnPrevPage': 'ArrowLeft'
+            'btnPageDownTool': 'Alt+Shift+D'
         };
         const ELEMENT_TO_ACTION_ID = {
             'btnSavePDF': 'file_save',
@@ -16042,11 +16002,9 @@
             'btnSelectMode': 'tool_select',
             'btnDrawTool': 'tool_pen',
             'btnHlTool': 'tool_free_hl',
-            'btnMultiDoc': 'doc_manager',
             'btnSettings': 'settings_open',
             'btnAdjustWidth': 'fit_width',
-            'btnNextPage': 'next_page',
-            'btnPrevPage': 'prev_page'
+            'btnPageDownTool': 'tool_page_down'
         };
 
         function getShortcutForElement(el) {

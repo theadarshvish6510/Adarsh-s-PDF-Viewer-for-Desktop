@@ -39,6 +39,7 @@ interface HeaderProps {
   onToggleTimer: () => void;
   onToggleCalculator: () => void;
   onToggleMiniPreview: () => void;
+  onPageDown: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -77,7 +78,8 @@ export const Header: React.FC<HeaderProps> = ({
   onToggleRoughPad,
   onToggleTimer,
   onToggleCalculator,
-  onToggleMiniPreview
+  onToggleMiniPreview,
+  onPageDown
 }) => {
   const [showPenMenu, setShowPenMenu] = useState(false);
   const [showHlMenu, setShowHlMenu] = useState(false);
@@ -687,17 +689,25 @@ export const Header: React.FC<HeaderProps> = ({
 
             <div className="h-5 w-px bg-white/10 mx-1"></div>
 
-            {/* Cropper / Snip */}
+            {/* Cropper / Snip & Page Down (Current Page Silent Download) */}
             <div className="flex items-center bg-[#221027] rounded-full p-0.5 border border-white/10">
               <button
                 onClick={() => setToolMode('snip')}
                 className={`flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold transition ${
                   toolMode === 'snip' ? 'bg-emerald-500 text-black shadow' : 'text-white hover:bg-white/10'
                 }`}
-                title="Snip / Crop Image Area"
+                title="Cropper — auto-saves cropped area directly to PDF folder"
               >
                 <span className="material-symbols-rounded text-emerald-400">crop</span>
                 <span>Cropper</span>
+              </button>
+              <button
+                onClick={onPageDown}
+                className="flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold text-white hover:bg-white/10 transition"
+                title="Page Down — silently save currently visible full page to PDF folder"
+              >
+                <span className="material-symbols-rounded text-[var(--md-sys-color-tertiary)]">download_for_offline</span>
+                <span>Page Down</span>
               </button>
             </div>
 

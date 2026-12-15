@@ -10,7 +10,6 @@ import { RoughPad } from './components/Dialogs/RoughPad';
 import { Calculator } from './components/Dialogs/Calculator';
 import { PomodoroTimer } from './components/Dialogs/PomodoroTimer';
 import { MiniPreview } from './components/Dialogs/MiniPreview';
-import { SnipModal } from './components/Dialogs/SnipModal';
 
 import { pdfService } from './services/pdfService';
 import { storageService } from './services/storage';
@@ -91,7 +90,7 @@ export const App: React.FC = () => {
   const [isCalculatorOpen, setIsCalculatorOpen] = useState(false);
   const [isTimerOpen, setIsTimerOpen] = useState(false);
   const [isMiniPreviewOpen, setIsMiniPreviewOpen] = useState(false);
-  const [snippedImage, setSnippedImage] = useState<string | null>(null);
+  const activePdfNativePathRef = useRef<string>('');
 
   // Toast message
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -109,26 +108,39 @@ export const App: React.FC = () => {
   useEffect(() => {
     const root = document.documentElement;
     root.setAttribute('data-mode', settings.mode);
-    root.setAttribute('data-contrast', settings.contrast);
+    root.removeAttribute('data-contrast');
     root.setAttribute('data-puredark', settings.pureDark ? 'true' : 'false');
     root.setAttribute('data-blurmode', settings.blurMode ? 'true' : 'false');
 
     root.style.setProperty('--md-sys-color-primary', settings.primaryColor);
     root.style.setProperty('--md-sys-color-secondary', settings.secondaryColor);
     root.style.setProperty('--md-sys-color-tertiary', settings.tertiaryColor);
+    root.style.setProperty('--md-sys-color-accent', settings.tertiaryColor);
+    root.style.setProperty('--md-sys-color-battery-accent', settings.tertiaryColor);
     root.style.setProperty('--glass-border-glow', `${settings.primaryColor}55`);
     root.style.setProperty('--md-sys-font-family', settings.font);
-
-    if (settings.shapeDensity === 'small') {
-      root.style.setProperty('--border-radius-pill', '8px');
-    } else if (settings.shapeDensity === 'medium') {
-      root.style.setProperty('--border-radius-pill', '12px');
-    } else if (settings.shapeDensity === 'large') {
-      root.style.setProperty('--border-radius-pill', '16px');
-    } else {
-      root.style.setProperty('--border-radius-pill', '9999px');
-    }
   }, [settings]);
+
+  // Global Esc handler to exit Kiosk / Fullscreen Mode
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      if (isCalculatorOpen) return;
+      if (isSettingsOpen) {
+        setIsSettingsOpen(false);
+        return;
+      }
+      const api = (window as any).electronAPI;
+      if (api?.setKioskMode) {
+        api.setKioskMode(false).catch(() => {});
+      }
+      if (document.fullscreenElement) {
+        document.exitFullscreen().catch(() => {});
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isCalculatorOpen, isSettingsOpen]);
 
   // Load document list from IndexedDB on initial mount
   useEffect(() => {
@@ -198,6 +210,14 @@ export const App: React.FC = () => {
       setPageStates(loadedStates);
       setHistoryStack([]);
       setRedoStack([]);
+
+      // Auto-launch Kiosk Mode whenever a PDF is opened
+      const api = (window as any).electronAPI;
+      if (api?.setKioskMode) {
+        api.setKioskMode(true).catch(() => {});
+      } else if (!document.fullscreenElement && document.fullscreenEnabled) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      }
 
       showToast(`Loaded "${docRecord.filename}" (${loadedPdf.numPages} pages)`);
     } catch (e) {
@@ -320,6 +340,12 @@ export const App: React.FC = () => {
 
     try {
       showToast(`Importing ${file.name}...`);
+      const api = (window as any).electronAPI;
+      const nativePath = api?.getPathForFile ? api.getPathForFile(file) : ((file as any).path || '');
+      if (nativePath) {
+        activePdfNativePathRef.current = nativePath;
+        api?.watchFolderForPdfs?.(nativePath).catch(() => {});
+      }
       const rawBuffer = await file.arrayBuffer();
       const safeBuffer = rawBuffer.slice(0);
       const uint8 = new Uint8Array(rawBuffer.slice(0));
@@ -605,8 +631,34 @@ export const App: React.FC = () => {
     }
   };
 
-  // Snip selection capture (crops actual rendered PDF & drawing canvases)
-  const handleSnipComplete = (rect: { x: number; y: number; width: number; height: number }) => {
+  const savePngSilentlyToPdfFolder = async (pngDataUrl: string, fileName: string) => {
+    const api = (window as any).electronAPI;
+    if (api?.saveImageToSourceFolder) {
+      try {
+        const res = await api.saveImageToSourceFolder({
+          pdfFilePath: activePdfNativePathRef.current || '',
+          fileName,
+          pngDataUrl
+        });
+        if (res?.success) {
+          showToast(`Saved directly to PDF folder: ${res.fileName || fileName}`);
+          return;
+        }
+      } catch (err) {
+        console.warn('Silent save IPC warning:', err);
+      }
+    }
+    const a = document.createElement('a');
+    a.download = fileName;
+    a.href = pngDataUrl;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    showToast(`Saved: ${fileName}`);
+  };
+
+  // Cropper selection capture — silently saves directly to PDF's source folder (zero Save As prompt)
+  const handleSnipComplete = async (rect: { x: number; y: number; width: number; height: number }) => {
     const canvas = document.createElement('canvas');
     const dpr = window.devicePixelRatio || 1;
     canvas.width = Math.max(1, Math.floor(rect.width * dpr));
@@ -647,8 +699,44 @@ export const App: React.FC = () => {
       }
     }
     const dataUrl = canvas.toDataURL('image/png');
-    setSnippedImage(dataUrl);
+    const baseName = (currentDocName || 'Document').replace(/\.pdf$/i, '').replace(/[<>:"/\\|?*]+/g, '_');
+    const fileName = `${baseName}_Crop_Page${currentPage}_${Date.now()}.png`;
     setToolMode('select');
+    await savePngSilentlyToPdfFolder(dataUrl, fileName);
+  };
+
+  // Page Down — silently captures and saves ONLY the currently visible full page into the PDF's source folder
+  const handlePageDown = async () => {
+    const pageEl = document.querySelector(`[data-page-number="${currentPage}"]`) as HTMLElement | null;
+    if (!pageEl) {
+      showToast('No visible PDF page to save');
+      return;
+    }
+    const canvases = Array.from(pageEl.querySelectorAll('canvas'));
+    if (canvases.length === 0) {
+      showToast('Current page is still rendering');
+      return;
+    }
+    const primaryCanvas = canvases[0];
+    const out = document.createElement('canvas');
+    out.width = primaryCanvas.width || 1200;
+    out.height = primaryCanvas.height || 1600;
+    const ctx = out.getContext('2d');
+    if (ctx) {
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, out.width, out.height);
+      canvases.forEach((c) => {
+        try {
+          ctx.drawImage(c, 0, 0, out.width, out.height);
+        } catch (err) {
+          console.warn('Page Down canvas merge error:', err);
+        }
+      });
+    }
+    const dataUrl = out.toDataURL('image/png');
+    const baseName = (currentDocName || 'Document').replace(/\.pdf$/i, '').replace(/[<>:"/\\|?*]+/g, '_');
+    const fileName = `${baseName}_Page_${currentPage}.png`;
+    await savePngSilentlyToPdfFolder(dataUrl, fileName);
   };
 
   const currentDocName = documents.find((d) => d.id === activeDocId)?.filename || '';
@@ -705,6 +793,7 @@ export const App: React.FC = () => {
         onToggleTimer={() => setIsTimerOpen(!isTimerOpen)}
         onToggleCalculator={() => setIsCalculatorOpen(!isCalculatorOpen)}
         onToggleMiniPreview={() => setIsMiniPreviewOpen(!isMiniPreviewOpen)}
+        onPageDown={handlePageDown}
       />
 
       {/* Full Workspace with Continuous Pages */}
@@ -793,26 +882,6 @@ export const App: React.FC = () => {
         pdfDoc={pdfDoc}
         currentPage={currentPage}
         onPageSelect={handleJumpToPage}
-      />
-
-      <SnipModal
-        imageSrc={snippedImage}
-        onClose={() => setSnippedImage(null)}
-        onInsertAsAnnotation={(src) => {
-          const newImg: ImageAnnotationItem = {
-            id: `snip_${Date.now()}`,
-            pageNumber: currentPage,
-            type: 'image',
-            src,
-            x: 80,
-            y: 100,
-            width: 200,
-            height: 140
-          };
-          const cur = pageStates[currentPage] || { strokes: [], annotations: [] };
-          handleUpdatePageState(currentPage, { ...cur, annotations: [...cur.annotations, newImg] });
-        }}
-        onToast={showToast}
       />
 
       {/* Toast Feedback */}
