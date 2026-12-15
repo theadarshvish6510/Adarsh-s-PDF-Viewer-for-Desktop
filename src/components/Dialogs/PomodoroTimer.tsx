@@ -62,28 +62,38 @@ export const PomodoroTimer: React.FC<PomodoroTimerProps> = ({ isOpen, onClose })
           <span className="material-symbols-rounded text-base">timer</span>
           <span>Pixel Focus Timer</span>
         </div>
-        <button onClick={onClose} className="p-1 rounded text-gray-400 hover:text-white">
-          ✕
+        <button
+          onClick={onClose}
+          className="w-7 h-7 rounded-full bg-[var(--md-sys-color-primary)] hover:bg-[var(--md-sys-color-secondary)] text-white flex items-center justify-center transition-all duration-300"
+          title="Close"
+        >
+          <span className="material-symbols-rounded text-sm">close</span>
         </button>
       </div>
 
-      {/* Mode Switches */}
-      <div className="flex bg-[#221027] p-1 rounded-xl border border-white/10 text-[10px] font-bold text-gray-300 mb-4">
+      {/* Mode Switches — only buttons styled with Home screen button design */}
+      <div className="flex items-center gap-0.5 text-[11px] font-bold mb-4">
         <button
           onClick={() => setTimerPreset('pomodoro')}
-          className={`flex-1 py-1 rounded-lg transition ${mode === 'pomodoro' ? 'bg-rose-500 text-white shadow' : 'hover:text-white'}`}
+          className={`flex-1 py-1.5 rounded-l-full rounded-r-lg transition-all duration-300 hover:bg-[var(--md-sys-color-secondary)] hover:rounded-full text-white ${
+            mode === 'pomodoro' ? 'bg-[var(--md-sys-color-secondary)] rounded-full shadow' : 'bg-[var(--md-sys-color-primary)]'
+          }`}
         >
           25m Focus
         </button>
         <button
           onClick={() => setTimerPreset('sprint')}
-          className={`flex-1 py-1 rounded-lg transition ${mode === 'sprint' ? 'bg-rose-500 text-white shadow' : 'hover:text-white'}`}
+          className={`flex-1 py-1.5 rounded-lg transition-all duration-300 hover:bg-[var(--md-sys-color-secondary)] hover:rounded-full text-white ${
+            mode === 'sprint' ? 'bg-[var(--md-sys-color-secondary)] rounded-full shadow' : 'bg-[var(--md-sys-color-primary)]'
+          }`}
         >
           60m Sprint
         </button>
         <button
           onClick={() => setTimerPreset('full_exam')}
-          className={`flex-1 py-1 rounded-lg transition ${mode === 'full_exam' ? 'bg-rose-500 text-white shadow' : 'hover:text-white'}`}
+          className={`flex-1 py-1.5 rounded-r-full rounded-l-lg transition-all duration-300 hover:bg-[var(--md-sys-color-secondary)] hover:rounded-full text-white ${
+            mode === 'full_exam' ? 'bg-[var(--md-sys-color-secondary)] rounded-full shadow' : 'bg-[var(--md-sys-color-primary)]'
+          }`}
         >
           NTA 3h
         </button>
@@ -99,19 +109,19 @@ export const PomodoroTimer: React.FC<PomodoroTimerProps> = ({ isOpen, onClose })
         </div>
       </div>
 
-      {/* Buttons: Start/Pause, Reset */}
-      <div className="flex items-center gap-2">
+      {/* Buttons: Start/Pause, Reset — only buttons styled with Home screen button design */}
+      <div className="flex items-center gap-1">
         <button
           onClick={() => setIsRunning(!isRunning)}
-          className={`flex-1 py-2.5 rounded-xl font-bold text-xs text-white shadow-lg transition active:scale-95 ${
-            isRunning ? 'bg-amber-500 hover:bg-amber-600' : 'bg-rose-500 hover:bg-rose-600'
+          className={`flex-1 py-2.5 rounded-l-full rounded-r-lg font-bold text-xs text-white transition-all duration-300 hover:bg-[var(--md-sys-color-secondary)] hover:rounded-full active:opacity-90 ${
+            isRunning ? 'bg-[var(--md-sys-color-secondary)] rounded-full shadow' : 'bg-[var(--md-sys-color-primary)]'
           }`}
         >
           {isRunning ? 'Pause' : 'Start Focus'}
         </button>
         <button
           onClick={() => setTimerPreset(mode)}
-          className="p-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white transition"
+          className="px-3.5 py-2.5 rounded-r-full rounded-l-lg bg-[var(--md-sys-color-primary)] hover:bg-[var(--md-sys-color-secondary)] hover:rounded-full text-white transition-all duration-300 active:opacity-90 flex items-center justify-center"
           title="Reset Timer"
         >
           <span className="material-symbols-rounded text-base">restart_alt</span>

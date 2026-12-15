@@ -2144,13 +2144,45 @@
             cursor: move; user-select: none; flex-shrink: 0;
         }
         .mini-nav-btn {
-            background: var(--md-sys-color-surface-container); border: 1px solid var(--md-sys-color-outline-variant);
-            color: var(--md-sys-color-on-background); border-radius: 4px; width: 22px; height: 22px;
-            display: inline-flex; align-items: center; justify-content: center; text-align: center; vertical-align: middle; cursor: pointer; transition: all 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+            background: var(--md-sys-color-primary); border: none;
+            color: var(--md-sys-color-on-primary); border-radius: 20px; width: 24px; height: 24px;
+            display: inline-flex; align-items: center; justify-content: center; text-align: center; vertical-align: middle; cursor: pointer;
+            transition: all 0.68s cubic-bezier(0.22, 1, 0.36, 1);
+            font-family: var(--md-sys-font-family);
             -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: geometricPrecision; backface-visibility: hidden;
+            transform: none !important;
         }
-        .mini-nav-btn:hover { background: var(--md-sys-color-secondary) !important; color: var(--md-sys-color-on-secondary) !important; border-radius: 9999px !important; }
-        .mini-nav-btn.active-mode { background: var(--md-sys-color-secondary) !important; color: var(--md-sys-color-on-secondary) !important; border-radius: 9999px !important; }
+        .mini-nav-btn .material-symbols-rounded { color: var(--md-sys-color-on-primary) !important; transition: color 0.68s cubic-bezier(0.22, 1, 0.36, 1); }
+        .mini-nav-btn:hover,
+        .mini-nav-btn.active-mode {
+            background: var(--md-sys-color-secondary) !important;
+            color: var(--md-sys-color-on-secondary) !important;
+            border-radius: 20px !important;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25) !important;
+        }
+        .mini-nav-btn:hover .material-symbols-rounded,
+        .mini-nav-btn.active-mode .material-symbols-rounded { color: var(--md-sys-color-on-secondary) !important; }
+        .mini-nav-btn:active { opacity: 0.92; }
+        .mini-go-btn {
+            background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); border: none;
+            height: 24px; padding: 0 10px; border-radius: 20px; font-weight: 700; font-size: 10.5px;
+            font-family: var(--md-sys-font-family); cursor: pointer;
+            display: inline-flex; align-items: center; justify-content: center; gap: 3px;
+            transition: all 0.68s cubic-bezier(0.22, 1, 0.36, 1);
+            -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: geometricPrecision; backface-visibility: hidden;
+            transform: none !important;
+        }
+        .mini-go-btn:hover {
+            background: var(--md-sys-color-secondary) !important;
+            color: var(--md-sys-color-on-secondary) !important;
+            border-radius: 20px !important;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25) !important;
+        }
+        .mini-go-btn:active { opacity: 0.92; }
+        .mini-btn-group { display: inline-flex; align-items: center; gap: 3px; }
+        .mini-btn-group > button:first-child:not(:last-child) { border-radius: 20px 8px 8px 20px; }
+        .mini-btn-group > button:not(:first-child):not(:last-child) { border-radius: 8px; }
+        .mini-btn-group > button:last-child:not(:first-child) { border-radius: 8px 20px 20px 8px; }
         
         .mini-preview-body {
             flex: 1; overflow: auto; background: #0b0f19; padding: 10px; position: relative;
@@ -2194,20 +2226,31 @@
             border-radius: 4px; outline: none; background: var(--md-sys-color-surface-container);
         }
         .mini-tool-icon-btn {
-            background: var(--md-sys-color-surface-container); border: 1px solid var(--md-sys-color-outline-variant);
-            color: var(--md-sys-color-on-background); border-radius: 4px; width: 22px; height: 22px;
-            display: inline-flex; align-items: center; justify-content: center; text-align: center; vertical-align: middle; cursor: pointer; transition: all 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+            background: var(--md-sys-color-primary); border: none;
+            color: var(--md-sys-color-on-primary); border-radius: 20px; width: 24px; height: 24px;
+            display: inline-flex; align-items: center; justify-content: center; text-align: center; vertical-align: middle; cursor: pointer;
+            transition: all 0.68s cubic-bezier(0.22, 1, 0.36, 1);
+            font-family: var(--md-sys-font-family);
             -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: geometricPrecision; backface-visibility: hidden;
+            transform: none !important;
         }
-        .mini-tool-icon-btn span { font-size: 14px; line-height: 1; display: inline-flex; align-items: center; justify-content: center; }
-        .mini-tool-icon-btn:hover { background: var(--md-sys-color-secondary) !important; color: var(--md-sys-color-on-secondary) !important; border-radius: 9999px !important; }
+        .mini-tool-icon-btn span { font-size: 14px; line-height: 1; display: inline-flex; align-items: center; justify-content: center; color: var(--md-sys-color-on-primary) !important; transition: color 0.68s cubic-bezier(0.22, 1, 0.36, 1); }
+        .mini-tool-icon-btn:hover { background: var(--md-sys-color-secondary) !important; color: var(--md-sys-color-on-secondary) !important; border-radius: 20px !important; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25) !important; }
+        .mini-tool-icon-btn:hover span { color: var(--md-sys-color-on-secondary) !important; }
+        .mini-tool-icon-btn:active { opacity: 0.92; }
         .mini-tool-text-btn {
-            background: var(--md-sys-color-surface-container); border: 1px solid var(--md-sys-color-outline-variant);
-            color: var(--md-sys-color-on-background); border-radius: 4px; padding: 2px 8px; font-size: 9px; font-weight: 800;
-            display: inline-flex; align-items: center; justify-content: center; text-align: center; vertical-align: middle; gap: 3px; cursor: pointer; transition: all 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+            background: var(--md-sys-color-primary); border: none;
+            color: var(--md-sys-color-on-primary); border-radius: 20px; height: 24px; padding: 0 9px; font-size: 10px; font-weight: 700;
+            font-family: var(--md-sys-font-family);
+            display: inline-flex; align-items: center; justify-content: center; text-align: center; vertical-align: middle; gap: 3px; cursor: pointer;
+            transition: all 0.68s cubic-bezier(0.22, 1, 0.36, 1);
             -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: geometricPrecision; backface-visibility: hidden;
+            transform: none !important;
         }
-        .mini-tool-text-btn:hover { background: var(--md-sys-color-secondary) !important; color: var(--md-sys-color-on-secondary) !important; border-radius: 9999px !important; }
+        .mini-tool-text-btn .material-symbols-rounded { font-size: 14px; color: var(--md-sys-color-on-primary) !important; transition: color 0.68s cubic-bezier(0.22, 1, 0.36, 1); }
+        .mini-tool-text-btn:hover { background: var(--md-sys-color-secondary) !important; color: var(--md-sys-color-on-secondary) !important; border-radius: 20px !important; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25) !important; }
+        .mini-tool-text-btn:hover .material-symbols-rounded { color: var(--md-sys-color-on-secondary) !important; }
+        .mini-tool-text-btn:active { opacity: 0.92; }
         .mini-zoom-val {
             font-size: 8.5px; font-weight: 900; color: var(--md-sys-color-primary);
             min-width: 32px; text-align: center; user-select: none;
@@ -2267,31 +2310,65 @@
             text-shadow: 0 0 15px var(--glass-border-glow); line-height: 1; 
         }
         
+        .pomo-icon-btn {
+            background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); border: none;
+            width: 28px; height: 28px; border-radius: 20px; cursor: pointer;
+            display: inline-flex; align-items: center; justify-content: center;
+            transition: all 0.68s cubic-bezier(0.22, 1, 0.36, 1);
+            -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: geometricPrecision; backface-visibility: hidden;
+            transform: none !important;
+        }
+        .pomo-icon-btn .material-symbols-rounded { font-size: 16px; color: var(--md-sys-color-on-primary) !important; transition: color 0.68s cubic-bezier(0.22, 1, 0.36, 1); }
+        .pomo-icon-btn:hover { background: var(--md-sys-color-secondary) !important; color: var(--md-sys-color-on-secondary) !important; border-radius: 20px !important; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25) !important; }
+        .pomo-icon-btn:hover .material-symbols-rounded { color: var(--md-sys-color-on-secondary) !important; }
+        .pomo-icon-btn:active { opacity: 0.92; }
+        .pomo-header-group { display: inline-flex; align-items: center; gap: 3px; }
+        .pomo-header-group .pomo-icon-btn:first-child:not(:last-child) { border-radius: 20px 8px 8px 20px; }
+        .pomo-header-group .pomo-icon-btn:last-child:not(:first-child) { border-radius: 8px 20px 20px 8px; }
+
         .pomo-inputs { display: flex; gap: 8px; margin-bottom: 14px; align-items: center; }
         .pomo-inputs input { width: 80px; padding: 8px; border: 2px solid var(--md-sys-color-outline); border-radius: 14px; font-weight: 800; text-align: center; outline: none; font-size: 14px; background: var(--md-sys-color-surface-container); color: var(--md-sys-color-on-background);}
         .pomo-inputs button { 
-            background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); border: none; padding: 8px 14px; border-radius: 14px; font-weight: 800; cursor: pointer; 
-            transition: all 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
-            display: inline-flex; align-items: center; justify-content: center; text-align: center; vertical-align: middle;
-            -webkit-font-smoothing: antialiased;
-            -moz-osx-font-smoothing: grayscale;
-            text-rendering: geometricPrecision;
-            backface-visibility: hidden;
+            background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); border: none; height: 38px; padding: 0 14px; border-radius: 20px; font-size: 12px; font-weight: 700; letter-spacing: 0.2px; cursor: pointer; 
+            font-family: var(--md-sys-font-family);
+            transition: all 0.68s cubic-bezier(0.22, 1, 0.36, 1);
+            display: inline-flex; align-items: center; justify-content: center; text-align: center; vertical-align: middle; gap: 6px;
+            -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: geometricPrecision; backface-visibility: hidden;
             transform: none !important;
         }
-        .pomo-inputs button:hover { background: var(--md-sys-color-secondary) !important; color: var(--md-sys-color-on-secondary) !important; border-radius: 9999px !important; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); transform: none !important; }
+        .pomo-inputs button:hover { background: var(--md-sys-color-secondary) !important; color: var(--md-sys-color-on-secondary) !important; border-radius: 20px !important; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25) !important; transform: none !important; }
+        .pomo-inputs button:active { opacity: 0.92; }
+
+        .nta-pace-group { display: inline-flex; align-items: center; gap: 3px; }
+        .nta-pace-group button {
+            background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); border: none;
+            height: 34px; padding: 0 14px; font-size: 12px; font-weight: 700; cursor: pointer;
+            font-family: var(--md-sys-font-family);
+            display: inline-flex; align-items: center; justify-content: center;
+            transition: all 0.68s cubic-bezier(0.22, 1, 0.36, 1);
+            -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: geometricPrecision; backface-visibility: hidden;
+            transform: none !important;
+        }
+        .nta-pace-group button:first-child { border-radius: 20px 8px 8px 20px; }
+        .nta-pace-group button:not(:first-child):not(:last-child) { border-radius: 8px; }
+        .nta-pace-group button:last-child { border-radius: 8px 20px 20px 8px; }
+        .nta-pace-group button:hover { background: var(--md-sys-color-secondary) !important; color: var(--md-sys-color-on-secondary) !important; border-radius: 20px !important; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25) !important; }
+        .nta-pace-group button:active { opacity: 0.92; }
         
-        .pomodoro-controls { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-bottom: 10px;}
+        .pomodoro-controls { display: flex; gap: 3px; flex-wrap: wrap; justify-content: center; margin-bottom: 10px;}
         .pomodoro-controls button { 
-            background: var(--md-sys-color-surface-container-high); border: 1px solid var(--md-sys-color-outline-variant); padding: 8px 14px; border-radius: 50px; cursor: pointer; font-weight: 800; color: var(--md-sys-color-on-background); 
-            transition: all 0.28s cubic-bezier(0.34, 1.56, 0.64, 1); display: inline-flex; align-items: center; justify-content: center; text-align: center; vertical-align: middle; gap: 4px;
-            -webkit-font-smoothing: antialiased;
-            -moz-osx-font-smoothing: grayscale;
-            text-rendering: geometricPrecision;
-            backface-visibility: hidden;
+            background: var(--md-sys-color-primary); border: none; height: 36px; padding: 0 12px; border-radius: 8px; cursor: pointer; font-size: 12px; font-weight: 700; letter-spacing: 0.2px; color: var(--md-sys-color-on-primary); 
+            font-family: var(--md-sys-font-family);
+            transition: all 0.68s cubic-bezier(0.22, 1, 0.36, 1); display: inline-flex; align-items: center; justify-content: center; text-align: center; vertical-align: middle; gap: 5px;
+            -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: geometricPrecision; backface-visibility: hidden;
             transform: none !important;
         }
-        .pomodoro-controls button:hover { background: var(--md-sys-color-secondary) !important; color: var(--md-sys-color-on-secondary) !important; border-radius: 9999px !important; border-color: transparent !important; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); transform: none !important;}
+        .pomodoro-controls button:first-child { border-radius: 20px 8px 8px 20px; }
+        .pomodoro-controls button:last-child { border-radius: 8px 20px 20px 8px; }
+        .pomodoro-controls button .material-symbols-rounded { font-size: 17px; color: var(--md-sys-color-on-primary) !important; transition: color 0.68s cubic-bezier(0.22, 1, 0.36, 1); }
+        .pomodoro-controls button:hover { background: var(--md-sys-color-secondary) !important; color: var(--md-sys-color-on-secondary) !important; border-radius: 20px !important; border-color: transparent !important; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25) !important; transform: none !important; z-index: 2; }
+        .pomodoro-controls button:hover .material-symbols-rounded { color: var(--md-sys-color-on-secondary) !important; }
+        .pomodoro-controls button:active { opacity: 0.92; }
         
         .pomo-records-container { width: 100%; max-height: 100px; overflow-y: auto; border-top: 1px solid var(--md-sys-color-outline-variant); padding-top: 8px; margin-top:4px;}
         .pomo-records-container ul { list-style: none; padding: 0; margin: 0; font-size: 12.5px; color: var(--md-sys-color-on-background); }
@@ -2322,21 +2399,54 @@
         }
         .widget-head { background: var(--md-sys-color-surface-container-high); color: var(--md-sys-color-primary); padding: 12px 16px; cursor: move; display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 14px; border-bottom: 1px solid var(--md-sys-color-outline);}
         .calc-display { font-size: 34px; text-align: right; padding: 14px; color: var(--md-sys-color-primary); font-weight: 900; background: var(--md-sys-color-surface-container); border-radius: 16px; margin: 12px; overflow: hidden; word-break: break-all; min-height: 70px; display:flex; align-items:flex-end; justify-content:flex-end; border: 1px solid var(--md-sys-color-outline-variant);}
-        .calc-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; padding: 0 12px 14px 12px; }
-        .calc-grid button { 
-            border: 1px solid var(--md-sys-color-outline-variant); padding: 10px 0; border-radius: 50px; font-size: 14px; font-weight: 800; background: var(--md-sys-color-surface-container-high); color: var(--md-sys-color-on-background); cursor: pointer; 
-            transition: all 0.28s cubic-bezier(0.34, 1.56, 0.64, 1); 
-            display: inline-flex; align-items: center; justify-content: center; text-align: center; vertical-align: middle;
-            -webkit-font-smoothing: antialiased;
-            -moz-osx-font-smoothing: grayscale;
-            text-rendering: geometricPrecision;
-            backface-visibility: hidden;
+        .calc-close-btn {
+            background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); border: none;
+            width: 28px; height: 28px; border-radius: 20px; cursor: pointer;
+            display: inline-flex; align-items: center; justify-content: center;
+            transition: all 0.68s cubic-bezier(0.22, 1, 0.36, 1);
+            -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: geometricPrecision; backface-visibility: hidden;
             transform: none !important;
         }
-        .calc-grid button:hover { background: var(--md-sys-color-secondary) !important; color: var(--md-sys-color-on-secondary) !important; border-radius: 9999px !important; border-color: transparent !important; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); transform: none !important; }
-        .calc-grid button.op { background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); border-color: var(--md-sys-color-primary); }
-        .calc-grid button.sci-btn { background: var(--md-sys-color-surface-container); color: var(--md-sys-color-secondary); font-size: 12px;}
-        .calc-grid button.eq { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); }
+        .calc-close-btn .material-symbols-rounded { font-size: 16px; color: var(--md-sys-color-on-primary) !important; transition: color 0.68s cubic-bezier(0.22, 1, 0.36, 1); }
+        .calc-close-btn:hover { background: var(--md-sys-color-secondary) !important; color: var(--md-sys-color-on-secondary) !important; border-radius: 20px !important; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25) !important; }
+        .calc-close-btn:hover .material-symbols-rounded { color: var(--md-sys-color-on-secondary) !important; }
+        .calc-close-btn:active { opacity: 0.92; }
+        .calc-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px 3px; padding: 0 12px 14px 12px; }
+        .calc-grid button { 
+            border: none; height: 38px; padding: 0 6px; border-radius: 8px; font-size: 13.5px; font-weight: 700; letter-spacing: 0.2px;
+            font-family: var(--md-sys-font-family);
+            background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); cursor: pointer; 
+            transition: all 0.68s cubic-bezier(0.22, 1, 0.36, 1); 
+            display: inline-flex; align-items: center; justify-content: center; text-align: center; vertical-align: middle;
+            -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: geometricPrecision; backface-visibility: hidden;
+            transform: none !important;
+        }
+        /* Home screen connected M3 button geometry per row */
+        .calc-grid button:nth-child(1),
+        .calc-grid button:nth-child(6),
+        .calc-grid button:nth-child(11),
+        .calc-grid button:nth-child(16),
+        .calc-grid button:nth-child(21),
+        .calc-grid button:nth-child(26) { border-radius: 20px 8px 8px 20px; }
+        .calc-grid button:nth-child(5),
+        .calc-grid button:nth-child(10),
+        .calc-grid button:nth-child(15),
+        .calc-grid button:nth-child(20),
+        .calc-grid button:nth-child(25),
+        .calc-grid button:nth-child(29) { border-radius: 8px 20px 20px 8px; }
+        .calc-grid button:hover {
+            background: var(--md-sys-color-secondary) !important;
+            color: var(--md-sys-color-on-secondary) !important;
+            border-radius: 20px !important;
+            border-color: transparent !important;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25) !important;
+            transform: none !important;
+            z-index: 2;
+        }
+        .calc-grid button:active { opacity: 0.92; }
+        .calc-grid button.op { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
+        .calc-grid button.sci-btn { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); font-size: 12px; }
+        .calc-grid button.eq { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); font-size: 16px; font-weight: 900; }
 
         .rough-pad {
             position: fixed; top: 140px; right: 50px; width: 380px; height: 480px; 
@@ -6026,9 +6136,11 @@
                     <option value="1">1</option>
                 </select>
                 <button class="mini-nav-btn" onclick="nextMiniPreviewPage()" title="Next Page in Mini Preview"><span class="material-symbols-rounded" style="font-size:14px;">chevron_right</span></button>
-                <button id="btnMiniPreviewGo" onclick="gotoMiniPreviewPage()" style="background:var(--md-sys-color-primary); color:var(--md-sys-color-on-primary); border:none; padding:2px 8px; border-radius:4px; font-weight:800; font-size:10px; cursor:pointer; display:flex; align-items:center; gap:2px; box-shadow:0 0 6px rgba(0,255,102,0.25);" title="Jump Main Workspace to this Previewed Page">Go 🚀</button>
-                <button class="mini-nav-btn" onclick="hideMiniPreview()" title="Hide Mini Preview"><span class="material-symbols-rounded" style="font-size:14px;">visibility_off</span></button>
-                <span class="material-symbols-rounded" style="cursor:pointer; font-size:16px; color:var(--md-sys-color-on-background); margin-left:2px;" onclick="closeMiniPreview()" title="Close">close</span>
+                <button id="btnMiniPreviewGo" class="mini-go-btn" onclick="gotoMiniPreviewPage()" title="Jump Main Workspace to this Previewed Page">Go 🚀</button>
+                <div class="mini-btn-group">
+                    <button class="mini-nav-btn" onclick="hideMiniPreview()" title="Hide Mini Preview"><span class="material-symbols-rounded" style="font-size:14px;">visibility_off</span></button>
+                    <button class="mini-nav-btn" onclick="closeMiniPreview()" title="Close"><span class="material-symbols-rounded" style="font-size:14px;">close</span></button>
+                </div>
             </div>
         </div>
         <div class="mini-preview-body" id="miniPreviewBody">
@@ -6048,10 +6160,12 @@
                 <div style="display:flex; align-items:center; gap:3px;">
                     <button class="mini-tool-icon-btn" onclick="zoomOutMiniPreview()" title="Zoom Out (-)"><span class="material-symbols-rounded">remove</span></button>
                     <span id="miniPreviewZoomBadge" class="mini-zoom-val">100%</span>
-                    <button class="mini-tool-icon-btn" onclick="zoomInMiniPreview()" title="Zoom In (+)"><span class="material-symbols-rounded">add</span></button>
-                    <button class="mini-tool-icon-btn" onclick="resetMiniPreviewZoom()" title="Reset Full Page Fit"><span class="material-symbols-rounded">restart_alt</span></button>
+                    <div class="mini-btn-group">
+                        <button class="mini-tool-icon-btn" onclick="zoomInMiniPreview()" title="Zoom In (+)"><span class="material-symbols-rounded">add</span></button>
+                        <button class="mini-tool-icon-btn" onclick="resetMiniPreviewZoom()" title="Reset Full Page Fit"><span class="material-symbols-rounded">restart_alt</span></button>
+                    </div>
                 </div>
-                <div style="display:flex; align-items:center; gap:4px;">
+                <div class="mini-btn-group">
                     <button class="mini-tool-text-btn" onclick="fitMiniPreviewHalf('top')" title="Inspect Top Half (Questions)"><span class="material-symbols-rounded">vertical_align_top</span> Top</button>
                     <button class="mini-tool-text-btn" onclick="fitMiniPreviewHalf('bottom')" title="Inspect Bottom Half (Answers)"><span class="material-symbols-rounded">vertical_align_bottom</span> Bot</button>
                 </div>
@@ -6062,36 +6176,38 @@
     <!-- GOOGLE PIXEL UI / MATERIAL YOU TIMER WIDGET -->
     <div class="pomodoro-widget" id="pomodoro">
         <div class="pomo-header" id="pomoHeader">
-            <span class="material-symbols-rounded" style="cursor:pointer; color: var(--md-sys-color-on-background); font-size:18px;" onclick="togglePomoMini(this)" title="Pixel Mini Mode">minimize</span>
+            <button type="button" class="pomo-icon-btn" onclick="togglePomoMini(this)" title="Pixel Mini Mode"><span class="material-symbols-rounded">minimize</span></button>
             <div class="drag-handle">
                 <span class="material-symbols-rounded" style="font-size:15px; color:var(--md-sys-color-primary);">schedule</span>
                 <span id="pomoModeTitle" style="color:var(--md-sys-color-primary); font-size:11px; font-weight:900; letter-spacing:1px;">PIXEL TIMER</span>
             </div>
-            <span class="material-symbols-rounded" style="cursor:pointer; color: var(--md-sys-color-on-background); font-size:18px; margin-right: 6px;" onclick="switchPomoMode()" title="Switch Mode">swap_horiz</span>
-            <span class="material-symbols-rounded" style="cursor:pointer; color: var(--md-sys-color-on-background); font-size:18px;" onclick="togglePomodoro()">close</span>
+            <div class="pomo-header-group">
+                <button type="button" class="pomo-icon-btn" onclick="switchPomoMode()" title="Switch Mode"><span class="material-symbols-rounded">swap_horiz</span></button>
+                <button type="button" class="pomo-icon-btn" onclick="togglePomodoro()" title="Close"><span class="material-symbols-rounded">close</span></button>
+            </div>
         </div>
         <div class="pomodoro-content">
             <div class="pomodoro-time" id="pomoTime">25:00</div>
             
             <div class="pomo-inputs" id="pomoInputs">
                 <input type="number" id="pomoCustomTime" value="25" min="1" max="180" title="Minutes">
-                <button onclick="setCustomPomo()">Set Time</button>
+                <button type="button" onclick="setCustomPomo()">Set Time</button>
             </div>
             
             <div class="nta-simulation" id="ntaSimulation" style="display:none; flex-direction:column; align-items:center; width:100%; margin-bottom:12px; border-bottom:1px dashed var(--md-sys-color-outline); padding-bottom:10px;">
                 <span style="font-size:10px; font-weight:900; margin-bottom:6px; color:#e55039; text-transform:uppercase; letter-spacing:1px;">NTA Pace Target</span>
-                <div style="display:flex; gap:6px;">
-                    <button onclick="startNTAPace(30)" style="padding:5px 10px; border-radius:10px; border:none; background:#ff7675; color:white; font-weight:800; cursor:pointer;">30s</button>
-                    <button onclick="startNTAPace(60)" style="padding:5px 10px; border-radius:10px; border:none; background:#d63031; color:white; font-weight:800; cursor:pointer;">60s</button>
-                    <button onclick="startNTAPace(90)" style="padding:5px 10px; border-radius:10px; border:none; background:#c0392b; color:white; font-weight:800; cursor:pointer;">90s</button>
+                <div class="nta-pace-group">
+                    <button type="button" onclick="startNTAPace(30)">30s</button>
+                    <button type="button" onclick="startNTAPace(60)">60s</button>
+                    <button type="button" onclick="startNTAPace(90)">90s</button>
                 </div>
                 <div id="ntaAlertText" style="color:red; font-size:10.5px; font-weight:800; margin-top:6px; display:none; background: rgba(255,0,0,0.15); padding:5px 10px; border-radius:8px;">⚠️ Time limit crossed!</div>
             </div>
             <div class="pomodoro-controls">
-                <button onclick="startTimer()" class="hide-mini"><span class="material-symbols-rounded" style="color:#27ae60;">play_circle</span> Start</button>
-                <button onclick="stopTimer()" class="hide-mini"><span class="material-symbols-rounded" style="color:#e67e22;">pause_circle</span> Pause</button>
-                <button onclick="resetTimer()" class="hide-mini"><span class="material-symbols-rounded" style="color:#34495e;">refresh</span> Reset</button>
-                <button onclick="recordTime()" class="record-btn" style="background:var(--md-sys-color-primary); color:var(--md-sys-color-on-primary); padding: 8px 16px; box-shadow:0 0 12px var(--glass-border-glow);"><span class="material-symbols-rounded" style="font-size:16px;">radio_button_checked</span> Record</button>
+                <button type="button" onclick="startTimer()" class="hide-mini"><span class="material-symbols-rounded">play_circle</span> Start</button>
+                <button type="button" onclick="stopTimer()" class="hide-mini"><span class="material-symbols-rounded">pause_circle</span> Pause</button>
+                <button type="button" onclick="resetTimer()" class="hide-mini"><span class="material-symbols-rounded">refresh</span> Reset</button>
+                <button type="button" onclick="recordTime()" class="record-btn"><span class="material-symbols-rounded">radio_button_checked</span> Record</button>
             </div>
             <div class="pomo-records-container">
                 <ul id="pomoRecords"></ul>
@@ -6143,7 +6259,8 @@
     <!-- Scientific M3 Calculator -->
     <div class="m3-calc" id="calcWidget" tabindex="-1">
         <div class="widget-head" id="calcHeader">
-            <span>Scientific Calculator</span> <span class="material-symbols-rounded" style="cursor:pointer;" onclick="toggleCalculator()">close</span>
+            <span>Scientific Calculator</span>
+            <button type="button" class="calc-close-btn" onclick="toggleCalculator()" title="Close"><span class="material-symbols-rounded">close</span></button>
         </div>
         <div class="calc-display" id="calcOutput">0</div>
         <div class="calc-grid">
@@ -6151,7 +6268,7 @@
             <button onclick="calcFunc('sin')" class="op sci-btn">sin</button>
             <button onclick="calcFunc('cos')" class="op sci-btn">cos</button>
             <button onclick="calcFunc('tan')" class="op sci-btn">tan</button>
-            <button onclick="calcApp('C')" class="op" style="background:#e84118; color:white;">C</button>
+            <button onclick="calcApp('C')" class="op">C</button>
             
             <button onclick="calcFunc('sq')" class="op sci-btn">x²</button>
             <button onclick="calcFunc('cb')" class="op sci-btn">x³</button>
@@ -11800,7 +11917,8 @@
         function togglePomoMini(btn) { 
             const w = document.getElementById('pomodoro');
             w.classList.toggle('mini-mode'); 
-            btn.innerText = w.classList.contains('mini-mode') ? 'open_in_full' : 'minimize';
+            const iconEl = btn && btn.querySelector('.material-symbols-rounded') ? btn.querySelector('.material-symbols-rounded') : btn;
+            if (iconEl) iconEl.innerText = w.classList.contains('mini-mode') ? 'open_in_full' : 'minimize';
         }
         
         function switchPomoMode() {

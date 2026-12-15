@@ -56,18 +56,24 @@ export const MiniPreview: React.FC<MiniPreviewProps> = ({
           <span className="material-symbols-rounded text-base">preview</span>
           <span>Mini Preview (P.{currentPage})</span>
         </div>
-        <button onClick={onClose} className="p-1 rounded text-gray-400 hover:text-white">✕</button>
+        <button
+          onClick={onClose}
+          className="w-6 h-6 rounded-full bg-[var(--md-sys-color-primary)] hover:bg-[var(--md-sys-color-secondary)] text-white flex items-center justify-center transition-all duration-300"
+          title="Close"
+        >
+          <span className="material-symbols-rounded text-sm">close</span>
+        </button>
       </div>
 
       <div className="bg-white/5 rounded-xl p-2 flex items-center justify-center border border-white/10 overflow-auto max-h-[360px]">
         <canvas ref={canvasRef} className="block rounded shadow flex-shrink-0" style={{ width: 'auto', height: 'auto', maxWidth: 'none', maxHeight: 'none' }} />
       </div>
 
-      <div className="flex items-center justify-between mt-2 pt-1.5 border-t border-white/10 text-[10px] text-gray-400 font-bold">
+      <div className="flex items-center justify-between mt-2 pt-1.5 border-t border-white/10 text-[10px] text-gray-400 font-bold gap-1">
         <button
           onClick={() => onPageSelect(Math.max(1, currentPage - 1))}
           disabled={currentPage <= 1}
-          className="hover:text-white disabled:opacity-30"
+          className="px-2.5 py-1 rounded-full bg-[var(--md-sys-color-primary)] hover:bg-[var(--md-sys-color-secondary)] text-white disabled:opacity-35 transition-all duration-300"
         >
           ◀ Prev
         </button>
@@ -75,7 +81,7 @@ export const MiniPreview: React.FC<MiniPreviewProps> = ({
         <button
           onClick={() => onPageSelect(Math.min(pdfDoc?.numPages || 1, currentPage + 1))}
           disabled={!pdfDoc || currentPage >= pdfDoc.numPages}
-          className="hover:text-white disabled:opacity-30"
+          className="px-2.5 py-1 rounded-full bg-[var(--md-sys-color-primary)] hover:bg-[var(--md-sys-color-secondary)] text-white disabled:opacity-35 transition-all duration-300"
         >
           Next ▶
         </button>

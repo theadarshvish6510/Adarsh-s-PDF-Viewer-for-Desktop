@@ -142,6 +142,12 @@ export const Calculator: React.FC<CalculatorProps> = ({ isOpen, onClose }) => {
     }
   };
 
+  const btnBase =
+    'p-2 bg-[var(--md-sys-color-primary)] text-white hover:bg-[var(--md-sys-color-secondary)] hover:rounded-full hover:shadow-md transition-all duration-300 active:opacity-90 flex items-center justify-center';
+  const leftBtn = `${btnBase} rounded-l-full rounded-r-lg`;
+  const midBtn = `${btnBase} rounded-lg`;
+  const rightBtn = `${btnBase} rounded-r-full rounded-l-lg`;
+
   return (
     <div className="fixed top-20 right-6 z-50 w-72 bg-[#1A0E20]/95 backdrop-blur-xl border border-white/20 rounded-2xl shadow-2xl p-4 select-none animate-popover">
       {/* Head */}
@@ -150,8 +156,12 @@ export const Calculator: React.FC<CalculatorProps> = ({ isOpen, onClose }) => {
           <span className="material-symbols-rounded text-base">calculate</span>
           <span>Scientific Calculator</span>
         </div>
-        <button onClick={onClose} className="p-1 rounded text-gray-400 hover:text-white">
-          ✕
+        <button
+          onClick={onClose}
+          className="w-7 h-7 rounded-full bg-[var(--md-sys-color-primary)] hover:bg-[var(--md-sys-color-secondary)] text-white flex items-center justify-center transition-all duration-300"
+          title="Close"
+        >
+          <span className="material-symbols-rounded text-sm">close</span>
         </button>
       </div>
 
@@ -160,47 +170,44 @@ export const Calculator: React.FC<CalculatorProps> = ({ isOpen, onClose }) => {
         {display}
       </div>
 
-      {/* Keypad Grid */}
-      <div className="grid grid-cols-5 gap-1.5 text-xs font-bold text-white">
-        <button
-          onClick={() => setIsRad(!isRad)}
-          className="p-2 rounded-lg bg-[#221027] hover:bg-[#2e1635] text-[10px] text-[var(--md-sys-color-tertiary)]"
-        >
+      {/* Keypad Grid — only buttons styled with Home screen button design */}
+      <div className="grid grid-cols-5 gap-1 text-xs font-bold text-white">
+        <button onClick={() => setIsRad(!isRad)} className={`${leftBtn} text-[11px]`}>
           {isRad ? 'Rad' : 'Deg'}
         </button>
-        <button onClick={() => applyFunc('sin')} className="p-2 rounded-lg bg-[#221027] hover:bg-[#2e1635]">sin</button>
-        <button onClick={() => applyFunc('cos')} className="p-2 rounded-lg bg-[#221027] hover:bg-[#2e1635]">cos</button>
-        <button onClick={() => applyFunc('tan')} className="p-2 rounded-lg bg-[#221027] hover:bg-[#2e1635]">tan</button>
-        <button onClick={clear} className="p-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-white">C</button>
+        <button onClick={() => applyFunc('sin')} className={midBtn}>sin</button>
+        <button onClick={() => applyFunc('cos')} className={midBtn}>cos</button>
+        <button onClick={() => applyFunc('tan')} className={midBtn}>tan</button>
+        <button onClick={clear} className={rightBtn}>C</button>
 
-        <button onClick={() => applyFunc('sq')} className="p-2 rounded-lg bg-[#221027] hover:bg-[#2e1635]">x²</button>
-        <button onClick={() => applyFunc('cb')} className="p-2 rounded-lg bg-[#221027] hover:bg-[#2e1635]">x³</button>
-        <button onClick={() => applyFunc('sqrt')} className="p-2 rounded-lg bg-[#221027] hover:bg-[#2e1635]">√</button>
-        <button onClick={() => applyFunc('log')} className="p-2 rounded-lg bg-[#221027] hover:bg-[#2e1635]">log</button>
-        <button onClick={() => append('÷')} className="p-2 rounded-lg bg-[var(--md-sys-color-primary-container)] hover:bg-[var(--md-sys-color-primary)] text-white">÷</button>
+        <button onClick={() => applyFunc('sq')} className={leftBtn}>x²</button>
+        <button onClick={() => applyFunc('cb')} className={midBtn}>x³</button>
+        <button onClick={() => applyFunc('sqrt')} className={midBtn}>√</button>
+        <button onClick={() => applyFunc('log')} className={midBtn}>log</button>
+        <button onClick={() => append('÷')} className={rightBtn}>÷</button>
 
-        <button onClick={() => append('π')} className="p-2 rounded-lg bg-[#221027] hover:bg-[#2e1635]">π</button>
-        <button onClick={() => append('7')} className="p-2 rounded-lg bg-white/10 hover:bg-white/15">7</button>
-        <button onClick={() => append('8')} className="p-2 rounded-lg bg-white/10 hover:bg-white/15">8</button>
-        <button onClick={() => append('9')} className="p-2 rounded-lg bg-white/10 hover:bg-white/15">9</button>
-        <button onClick={() => append('×')} className="p-2 rounded-lg bg-[var(--md-sys-color-primary-container)] hover:bg-[var(--md-sys-color-primary)] text-white">×</button>
+        <button onClick={() => append('π')} className={leftBtn}>π</button>
+        <button onClick={() => append('7')} className={midBtn}>7</button>
+        <button onClick={() => append('8')} className={midBtn}>8</button>
+        <button onClick={() => append('9')} className={midBtn}>9</button>
+        <button onClick={() => append('×')} className={rightBtn}>×</button>
 
-        <button onClick={() => append('(')} className="p-2 rounded-lg bg-[#221027] hover:bg-[#2e1635]">(</button>
-        <button onClick={() => append('4')} className="p-2 rounded-lg bg-white/10 hover:bg-white/15">4</button>
-        <button onClick={() => append('5')} className="p-2 rounded-lg bg-white/10 hover:bg-white/15">5</button>
-        <button onClick={() => append('6')} className="p-2 rounded-lg bg-white/10 hover:bg-white/15">6</button>
-        <button onClick={() => append('-')} className="p-2 rounded-lg bg-[var(--md-sys-color-primary-container)] hover:bg-[var(--md-sys-color-primary)] text-white">-</button>
+        <button onClick={() => append('(')} className={leftBtn}>(</button>
+        <button onClick={() => append('4')} className={midBtn}>4</button>
+        <button onClick={() => append('5')} className={midBtn}>5</button>
+        <button onClick={() => append('6')} className={midBtn}>6</button>
+        <button onClick={() => append('-')} className={rightBtn}>-</button>
 
-        <button onClick={() => append(')')} className="p-2 rounded-lg bg-[#221027] hover:bg-[#2e1635]">)</button>
-        <button onClick={() => append('1')} className="p-2 rounded-lg bg-white/10 hover:bg-white/15">1</button>
-        <button onClick={() => append('2')} className="p-2 rounded-lg bg-white/10 hover:bg-white/15">2</button>
-        <button onClick={() => append('3')} className="p-2 rounded-lg bg-white/10 hover:bg-white/15">3</button>
-        <button onClick={() => append('+')} className="p-2 rounded-lg bg-[var(--md-sys-color-primary-container)] hover:bg-[var(--md-sys-color-primary)] text-white">+</button>
+        <button onClick={() => append(')')} className={leftBtn}>)</button>
+        <button onClick={() => append('1')} className={midBtn}>1</button>
+        <button onClick={() => append('2')} className={midBtn}>2</button>
+        <button onClick={() => append('3')} className={midBtn}>3</button>
+        <button onClick={() => append('+')} className={rightBtn}>+</button>
 
-        <button onClick={backspace} className="p-2 rounded-lg bg-[#221027] hover:bg-[#2e1635]">⌫</button>
-        <button onClick={() => append('0')} className="p-2 rounded-lg bg-white/10 hover:bg-white/15 col-span-2">0</button>
-        <button onClick={() => append('.')} className="p-2 rounded-lg bg-white/10 hover:bg-white/15">.</button>
-        <button onClick={calculate} className="p-2 rounded-lg bg-[var(--md-sys-color-tertiary)] hover:opacity-90 text-black font-extrabold">=</button>
+        <button onClick={backspace} className={leftBtn}>⌫</button>
+        <button onClick={() => append('0')} className={`${midBtn} col-span-2`}>0</button>
+        <button onClick={() => append('.')} className={midBtn}>.</button>
+        <button onClick={calculate} className={`${rightBtn} font-extrabold`}>=</button>
       </div>
     </div>
   );
