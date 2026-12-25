@@ -2,16 +2,16 @@ import * as pdfjsLib from 'pdfjs-dist';
 import { PDFDocument, rgb } from 'pdf-lib';
 import { PageAnnotationState } from '../types';
 
-// Set up worker source
+// Set up offline-first local worker source (bundled locally so PDFs always open without internet/CDN cache)
 if (typeof window !== 'undefined') {
-  pdfjsLib.GlobalWorkerOptions.workerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjsLib.version || '2.16.105'}/pdf.worker.min.js`;
+  pdfjsLib.GlobalWorkerOptions.workerSrc = './pdf.worker.min.js';
 }
 
 export class PdfService {
   async loadDocument(data: Uint8Array | ArrayBuffer): Promise<pdfjsLib.PDFDocumentProxy> {
     const loadingTask = pdfjsLib.getDocument({
       data: data instanceof Uint8Array ? data : new Uint8Array(data),
-      cMapUrl: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/cmaps/',
+      cMapUrl: './cmaps/',
       cMapPacked: true
     });
     return loadingTask.promise;

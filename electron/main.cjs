@@ -1,4 +1,5 @@
-const { app, BrowserWindow, ipcMain, dialog, Tray, Menu, nativeImage, Notification, screen } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, Tray, Menu, nativeImage, Notification, screen, shell } = require('electron');
+const { execFile } = require('child_process');
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
@@ -16,7 +17,7 @@ process.on('unhandledRejection', (reason) => {
   console.error('[Electron Unhandled Rejection]', reason);
 });
 
-const APP_VERSION = '2.3.2';
+const APP_VERSION = '2.3.5';
 let mainWindow = null;
 let tray = null;
 let isQuitting = false;
@@ -316,23 +317,43 @@ function showInteractivePdfToast(filePath) {
       }
     });
 
+    let autoCloseTimer = null;
+    const clearAutoClose = () => {
+      if (autoCloseTimer) {
+        clearTimeout(autoCloseTimer);
+        autoCloseTimer = null;
+      }
+    };
+
+    const scheduleAutoClose = (delayMs = 2000) => {
+      clearAutoClose();
+      autoCloseTimer = setTimeout(() => {
+        closeToast();
+      }, delayMs);
+    };
+
     toastWin.once('ready-to-show', () => {
       if (!toastWin.isDestroyed()) {
         toastWin.showInactive();
+        // Auto-dismiss strictly after 2 seconds once shown
+        scheduleAutoClose(2000);
       }
     });
 
     toastWin.on('closed', () => {
+      clearAutoClose();
       activeToastWindows.delete(toastWin);
     });
 
     toastWin.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(html)}#${toastId}`);
 
-    setTimeout(() => {
-      closeToast();
-    }, 22000);
+    // Fallback safety timer in case ready-to-show is delayed
+    scheduleAutoClose(2500);
 
-    return closeToast;
+    return () => {
+      clearAutoClose();
+      closeToast();
+    };
   } catch (err) {
     console.warn('[Electron Toast] Interactive toast fallback error:', err);
     return () => {};
@@ -348,7 +369,7 @@ function triggerNewPdfNotification(filePath) {
     closeInteractiveToast = showInteractivePdfToast(filePath);
   }
 
-  // Trigger OS-native System Notification with Open and Dismiss actions
+  // Trigger OS-native System Notification with Open and Dismiss actions (auto-closes after 2 seconds)
   try {
     if (Notification.isSupported()) {
       const notification = new Notification({
@@ -363,12 +384,26 @@ function triggerNewPdfNotification(filePath) {
         ]
       });
 
+      let nativeCloseTimer = setTimeout(() => {
+        try { notification.close(); } catch (e) {}
+        nativeCloseTimer = null;
+      }, 2000);
+
+      const clearNativeTimer = () => {
+        if (nativeCloseTimer) {
+          clearTimeout(nativeCloseTimer);
+          nativeCloseTimer = null;
+        }
+      };
+
       notification.on('click', () => {
+        clearNativeTimer();
         closeInteractiveToast();
         openPdfInMainWindow(filePath);
       });
 
       notification.on('action', (_event, index) => {
+        clearNativeTimer();
         closeInteractiveToast();
         if (index === 0) {
           openPdfInMainWindow(filePath);
@@ -376,7 +411,7 @@ function triggerNewPdfNotification(filePath) {
       });
 
       notification.on('close', () => {
-        // User dismissed native notification
+        clearNativeTimer();
       });
 
       notification.show();
@@ -603,6 +638,7 @@ if (!gotTheLock) {
 
   app.whenReady().then(() => {
     setAutoStartupEnabled(true);
+    ensureDefaultPdfAssociationWindows();
     createSystemTray();
     createWindow();
     startDefaultBackgroundPdfWatchers();
@@ -699,9 +735,119 @@ ipcMain.handle('get-startup-file', () => {
   return file;
 });
 
+// Keep HKCU Windows .pdf ProgID & OpenWithProgids registered so PDF files default cleanly to this app
+function ensureDefaultPdfAssociationWindows() {
+  if (process.platform !== 'win32' || !app.isPackaged) return false;
+  try {
+    const exePath = process.execPath;
+    const progId = 'AdarshPdfStudio.PDF';
+    const exeName = path.basename(exePath);
+    const cmds = [
+      ['add', `HKCU\\Software\\Classes\\${progId}`, '/ve', '/d', "PDF Document (Adarsh's PDF Studio)", '/f'],
+      ['add', `HKCU\\Software\\Classes\\${progId}`, '/v', 'FriendlyTypeName', '/d', 'PDF Document', '/f'],
+      ['add', `HKCU\\Software\\Classes\\${progId}\\DefaultIcon`, '/ve', '/d', `"${exePath}",0`, '/f'],
+      ['add', `HKCU\\Software\\Classes\\${progId}\\shell\\open\\command`, '/ve', '/d', `"${exePath}" "%1"`, '/f'],
+      ['add', 'HKCU\\Software\\Classes\\.pdf', '/ve', '/d', progId, '/f'],
+      ['add', 'HKCU\\Software\\Classes\\.pdf', '/v', 'Content Type', '/d', 'application/pdf', '/f'],
+      ['add', 'HKCU\\Software\\Classes\\.pdf\\OpenWithProgids', '/v', progId, '/d', '', '/f'],
+      ['add', 'HKCU\\Software\\AdarshPdfStudio\\Capabilities', '/v', 'ApplicationName', '/d', "Adarsh's PDF Studio", '/f'],
+      ['add', 'HKCU\\Software\\AdarshPdfStudio\\Capabilities', '/v', 'ApplicationDescription', '/d', 'High-performance Material Design 3 PDF Viewer and Editor', '/f'],
+      ['add', 'HKCU\\Software\\AdarshPdfStudio\\Capabilities\\FileAssociations', '/v', '.pdf', '/d', progId, '/f'],
+      ['add', 'HKCU\\Software\\RegisteredApplications', '/v', 'AdarshPdfStudio', '/d', 'Software\\AdarshPdfStudio\\Capabilities', '/f'],
+      ['add', `HKCU\\Software\\Classes\\Applications\\${exeName}`, '/v', 'FriendlyAppName', '/d', "Adarsh's PDF Studio", '/f'],
+      ['add', `HKCU\\Software\\Classes\\Applications\\${exeName}\\SupportedTypes`, '/v', '.pdf', '/d', '', '/f'],
+      ['add', `HKCU\\Software\\Classes\\Applications\\${exeName}\\shell\\open\\command`, '/ve', '/d', `"${exePath}" "%1"`, '/f']
+    ];
+    cmds.forEach((args) => {
+      try {
+        execFile('reg.exe', args, { windowsHide: true }, () => {});
+      } catch (e) {}
+    });
+    return true;
+  } catch (err) {
+    console.warn('[Electron PDF Association] Failed registering HKCU ProgID:', err);
+    return false;
+  }
+}
+
 // 1a. Get application version
 ipcMain.handle('get-app-version', () => {
   return app.getVersion() || APP_VERSION;
+});
+
+// 1a-2. Open external link safely in user's default browser (e.g. GitHub release installer download)
+ipcMain.handle('open-external-url', async (_event, targetUrl) => {
+  try {
+    if (!targetUrl || typeof targetUrl !== 'string') return false;
+    const parsed = new URL(targetUrl);
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return false;
+    await shell.openExternal(parsed.toString());
+    return true;
+  } catch (err) {
+    console.warn('[Electron IPC] Failed opening external URL:', err);
+    return false;
+  }
+});
+
+// 1a-3. Check latest GitHub release in main process (avoids renderer CORS limits)
+ipcMain.handle('check-github-update', async (_event, { owner, repo }) => {
+  try {
+    const cleanOwner = encodeURIComponent(String(owner || 'theadarshvish6510').trim());
+    const cleanRepo = String(repo || '').trim();
+    const headers = {
+      'Accept': 'application/vnd.github+json',
+      'User-Agent': `AdarshPdfStudio/${APP_VERSION}`
+    };
+
+    const fetchJson = async (url) => {
+      const resp = await fetch(url, { headers });
+      if (!resp.ok) return null;
+      return resp.json();
+    };
+
+    // If explicit repo provided, query its latest release directly
+    if (cleanRepo) {
+      const rel = await fetchJson(`https://api.github.com/repos/${cleanOwner}/${encodeURIComponent(cleanRepo)}/releases/latest`);
+      if (rel && rel.tag_name) return { ok: true, repo: cleanRepo, release: rel };
+    }
+
+    // Otherwise auto-discover the user's PDF viewer repository and find the newest release
+    const repos = await fetchJson(`https://api.github.com/users/${cleanOwner}/repos?sort=updated&per_page=20`);
+    if (Array.isArray(repos)) {
+      const prioritized = [
+        ...repos.filter((r) => /pdf|adarsh|studio|viewer/i.test(String(r.name || ''))),
+        ...repos.filter((r) => !/pdf|adarsh|studio|viewer/i.test(String(r.name || '')))
+      ];
+      for (const r of prioritized.slice(0, 6)) {
+        if (!r || !r.name) continue;
+        const rel = await fetchJson(`https://api.github.com/repos/${cleanOwner}/${encodeURIComponent(r.name)}/releases/latest`);
+        if (rel && rel.tag_name) {
+          return { ok: true, repo: r.name, release: rel };
+        }
+      }
+    }
+    return { ok: false };
+  } catch (err) {
+    return { ok: false, error: err.message };
+  }
+});
+
+// 1a-4. Re-register .pdf association & open Windows Default Apps settings if needed
+ipcMain.handle('register-pdf-default', () => {
+  return ensureDefaultPdfAssociationWindows();
+});
+
+ipcMain.handle('open-default-apps-settings', async () => {
+  try {
+    ensureDefaultPdfAssociationWindows();
+    if (process.platform === 'win32') {
+      await shell.openExternal('ms-settings:defaultapps');
+      return true;
+    }
+    return false;
+  } catch (err) {
+    return false;
+  }
 });
 
 // 1b. Auto-startup status & toggle IPC handlers

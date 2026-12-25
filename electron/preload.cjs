@@ -2,6 +2,10 @@ const { contextBridge, ipcRenderer, webUtils } = require('electron');
 
 contextBridge.exposeInMainWorld('electronAPI', {
   getAppVersion: () => ipcRenderer.invoke('get-app-version'),
+  openExternalUrl: (url) => ipcRenderer.invoke('open-external-url', url),
+  checkGitHubUpdate: (payload) => ipcRenderer.invoke('check-github-update', payload),
+  registerPdfDefault: () => ipcRenderer.invoke('register-pdf-default'),
+  openDefaultAppsSettings: () => ipcRenderer.invoke('open-default-apps-settings'),
   getStartupFile: () => ipcRenderer.invoke('get-startup-file'),
   getAutoStartup: () => ipcRenderer.invoke('get-auto-startup'),
   setAutoStartup: (enabled) => ipcRenderer.invoke('set-auto-startup', enabled),

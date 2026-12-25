@@ -21,7 +21,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="AM PDF Studio">
     <meta name="application-name" content="AM PDF Studio">
-    <meta name="app-version" content="2.3.2">
+    <meta name="app-version" content="2.3.5">
     <meta name="msapplication-TileColor" content="#09030B">
     <meta name="msapplication-TileImage" content="./icon-512.png">
     <meta name="msapplication-config" content="none">
@@ -73,7 +73,7 @@
         });
 
         // Zero-TDZ Resilient Hoisted Core Objects
-        window.APP_VERSION = '2.3.2';
+        window.APP_VERSION = '2.3.5';
         window.subControllerTimer = null;
         window.headerHideTimer = null;
         window.footerHideTimer = null;
@@ -96,7 +96,7 @@
     </script>
 
     <!-- PDF.js Core & PDFium WebAssembly HD Dual-Engine Rendering -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
+    <script src="./pdf.min.js"></script>
     <script src="./pdfium-engine.js"></script>
     <script src="./pdf-lib.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -115,7 +115,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght,ROND@6..144,1..1000,100&display=swap" rel="stylesheet" />
-    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Cinzel:wght@600&family=Comic+Neue:wght@400;700&family=Fira+Code:wght@500&family=Fredoka:wght@500;600&family=Google+Sans+Flex:opsz,wght,ROND@6..144,1..1000,0..100&family=Inter:wght@400;500;700&family=Kalam:wght@400;700&family=Montserrat:wght@500;700&family=Outfit:wght@400;600;700&family=Playfair+Display:ital,wght@0,600;1,600&family=Plus+Jakarta+Sans:wght@400;600;700&family=Poppins:wght@400;600&family=Roboto+Flex:wght@400;600;800&family=Space+Grotesk:wght@500;700&family=Syne:wght@600;800&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Cinzel:wght@600&family=Comic+Neue:wght@400;700&family=Fira+Code:wght@500&family=Fredoka:wght@500;600&family=Inter:wght@400;500;700&family=Kalam:wght@400;700&family=Montserrat:wght@500;700&family=Outfit:wght@400;600;700&family=Playfair+Display:ital,wght@0,600;1,600&family=Plus+Jakarta+Sans:wght@400;600;700&family=Poppins:wght@400;600&family=Roboto+Flex:wght@400;600;800&family=Space+Grotesk:wght@500;700&family=Syne:wght@600;800&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet" />
 
     <style>
         /* --- OFFLINE-FIRST LOCAL MATERIAL SYMBOLS FONT (ZERO-DELAY & NO RAW TEXT FOUT) --- */
@@ -143,7 +143,7 @@
             direction: ltr;
             font-feature-settings: 'liga' 1;
             -webkit-font-feature-settings: 'liga' 1;
-            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24 !important;
             -webkit-font-smoothing: antialiased;
             -moz-osx-font-smoothing: grayscale;
             user-select: none;
@@ -622,8 +622,9 @@
             font-optical-sizing: auto;
             user-select: none;
         }
-        html, body, *:not(.material-symbols-rounded):not(md-icon):not(.katex):not(.katex *) {
-            font-variation-settings: 'ROND' 100;
+        html, body, *:not(.material-symbols-rounded):not(md-icon):not(.katex):not(.katex *),
+        button:not(.material-symbols-rounded), input, select, textarea {
+            font-variation-settings: 'ROND' 100 !important;
             font-optical-sizing: auto;
         }
         b, strong {
@@ -1899,7 +1900,7 @@
             opacity: 0 !important;
             pointer-events: none !important;
         }
-        .bottom-nav button:not(.bottom-nav-icon-btn) { 
+        .bottom-nav button:not(.bottom-nav-icon-btn):not(.tool-btn) { 
             background: var(--md-sys-color-surface-container-high); border: 1px solid var(--md-sys-color-outline-variant); 
             padding: 8px 16px; border-radius: var(--border-radius-pill); cursor: pointer; display: flex; align-items: center; gap: 6px; 
             font-weight: 700; color: var(--md-sys-color-on-background); transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, border-radius 0.2s ease, box-shadow 0.2s ease; 
@@ -1909,7 +1910,7 @@
             backface-visibility: hidden;
             transform: none !important;
         }
-        .bottom-nav button:hover { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); border-radius: 12px; border-color: var(--md-sys-color-primary); box-shadow: 0 2px 8px rgba(0,0,0,0.25); transform: none !important; }
+        .bottom-nav button:not(.tool-btn):hover { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); border-radius: 12px; border-color: var(--md-sys-color-primary); box-shadow: 0 2px 8px rgba(0,0,0,0.25); transform: none !important; }
         .bottom-nav button:active { opacity: 0.9; }
         .page-info { font-weight: 800; font-size: 14px; color: var(--md-sys-color-on-background); min-width: 110px; text-align: center; white-space: nowrap; cursor: pointer; }
         .page-info:hover { color: var(--md-sys-color-primary); text-decoration: underline; }
@@ -3265,27 +3266,83 @@
         }
         #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-        /* Floating Material 3 Bottom Navigation Bar */
+        /* Floating Material 3 Bottom Navigation Bar — Exact Header Connected Button Design */
         .bottom-nav {
             position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
             background: var(--md-sys-color-surface);
             backdrop-filter: blur(var(--m3-blur-intensity)) saturate(180%);
             -webkit-backdrop-filter: blur(var(--m3-blur-intensity)) saturate(180%);
-            padding: 5px 12px; border-radius: var(--border-radius-pill);
-            display: flex; align-items: center; gap: 6px; z-index: 9000;
+            padding: 6px 10px; border-radius: var(--border-radius-pill);
+            display: flex; align-items: center; gap: 8px; z-index: 9000;
             box-shadow: 0 8px 32px rgba(0,0,0,0.35), 0 0 18px var(--glass-border-glow);
             border: 1.5px solid var(--glass-border-glow);
             transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s ease;
-            max-width: 95vw;
+            max-width: 96vw;
+            overflow-x: auto;
+            scrollbar-width: none;
         }
+        .bottom-nav::-webkit-scrollbar { display: none; }
         .bottom-nav.nav-hidden {
             opacity: 0; pointer-events: none; transform: translateX(-50%) translateY(30px);
         }
         .bottom-nav-group {
-            display: flex; align-items: center; gap: 4px;
+            display: inline-flex; align-items: center; gap: 0; flex-shrink: 0;
         }
         .bottom-nav-divider {
-            width: 1px; height: 22px; background: var(--md-sys-color-outline-variant); margin: 0 4px;
+            width: 1px; height: 22px; background: var(--md-sys-color-outline-variant); margin: 0 2px; flex-shrink: 0; opacity: 0.7;
+        }
+        /* Match header connected .btn-group / .tool-btn geometry & morphing exactly */
+        .bottom-nav .btn-group {
+            display: inline-flex;
+            align-items: center;
+            gap: 0;
+            flex-shrink: 0;
+        }
+        .bottom-nav .btn-group > .tool-btn,
+        .bottom-nav .btn-group > .bottom-nav-page-box,
+        .bottom-nav .btn-group > .bottom-zoom-slider-seg,
+        .bottom-nav .btn-group > .bottom-zoom-badge {
+            height: 38px;
+            margin-right: 3px;
+            border: none;
+            background: var(--md-sys-color-primary);
+            color: var(--md-sys-color-on-primary);
+            transition: all 0.68s cubic-bezier(0.22, 1, 0.36, 1);
+            box-sizing: border-box;
+            flex-shrink: 0;
+            position: relative;
+            z-index: 1;
+        }
+        .bottom-nav .btn-group > *:last-child {
+            margin-right: 0 !important;
+        }
+        .bottom-nav .btn-group > *:first-child:not(:last-child) {
+            border-radius: 20px 8px 8px 20px !important;
+        }
+        .bottom-nav .btn-group > *:not(:first-child):not(:last-child) {
+            border-radius: 8px !important;
+        }
+        .bottom-nav .btn-group > *:last-child:not(:first-child) {
+            border-radius: 8px 20px 20px 8px !important;
+        }
+        .bottom-nav .btn-group > .tool-btn {
+            padding: 0 11px !important;
+            min-width: 38px;
+        }
+        .bottom-nav .btn-group > .tool-btn:hover {
+            background: var(--md-sys-color-secondary) !important;
+            color: var(--md-sys-color-on-secondary) !important;
+            border-radius: 20px !important;
+            padding: 0 11px !important;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25) !important;
+            z-index: 2 !important;
+        }
+        .bottom-nav .btn-group > .tool-btn .material-symbols-rounded {
+            font-size: 19px;
+            color: var(--md-sys-color-on-primary) !important;
+        }
+        .bottom-nav .btn-group > .tool-btn:hover .material-symbols-rounded {
+            color: var(--md-sys-color-on-secondary) !important;
         }
         .bottom-nav-icon-btn {
             background: var(--md-sys-color-surface-container-high);
@@ -3301,84 +3358,110 @@
             display: inline-flex !important;
             align-items: center !important;
             justify-content: center !important;
-            text-align: center !important;
-            vertical-align: middle !important;
             color: var(--md-sys-color-on-surface, var(--md-sys-color-on-background)) !important;
             transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
-            -webkit-font-smoothing: antialiased;
-            -moz-osx-font-smoothing: grayscale;
             box-sizing: border-box !important;
             outline: none !important;
-            transform: none !important;
             flex-shrink: 0;
         }
         .bottom-nav-icon-btn .material-symbols-rounded {
             font-size: 20px !important;
-            width: auto !important;
-            height: auto !important;
             line-height: 1 !important;
-            display: inline-flex !important;
-            align-items: center !important;
-            justify-content: center !important;
-            text-align: center !important;
             color: inherit !important;
             font-family: 'Material Symbols Rounded' !important;
-            font-weight: normal !important;
-            font-style: normal !important;
-            font-feature-settings: 'liga' 1 !important;
-            -webkit-font-feature-settings: 'liga' 1 !important;
             font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20 !important;
             pointer-events: none !important;
         }
-        .bottom-nav-icon-btn:hover {
-            background: var(--md-sys-color-primary) !important;
-            color: var(--md-sys-color-on-primary) !important;
-            border-radius: 9999px !important;
-            border-color: transparent !important;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.3) !important;
-            transform: none !important;
-        }
-        .bottom-nav-icon-btn:active { opacity: 0.92; }
         .bottom-nav-page-box {
-            display: flex; align-items: center; gap: 4px;
-            background: var(--md-sys-color-surface-container-high);
-            border: 1px solid var(--md-sys-color-outline);
-            border-radius: 10px; padding: 3px 8px;
-            transition: border-color 0.18s;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 0 11px;
+            border-radius: 8px;
+            color: var(--md-sys-color-on-primary);
         }
+        .bottom-nav-page-box:hover,
         .bottom-nav-page-box:focus-within {
-            border-color: var(--md-sys-color-primary);
-            box-shadow: 0 0 10px var(--glass-border-glow);
+            background: var(--md-sys-color-secondary) !important;
+            color: var(--md-sys-color-on-secondary) !important;
+            border-radius: 20px !important;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25) !important;
+            z-index: 2 !important;
+        }
+        .bottom-nav-page-box .bottom-page-label {
+            font-size: 11.5px;
+            font-weight: 700;
+            color: inherit;
+            opacity: 0.9;
+            user-select: none;
         }
         .bottom-nav-page-box input {
-            width: 36px; background: transparent; border: none; outline: none;
-            color: var(--md-sys-color-primary); font-weight: 900; font-size: 13px;
-            text-align: center; font-family: inherit; cursor: text;
+            width: 34px;
+            height: 24px;
+            background: rgba(255, 255, 255, 0.18);
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            border-radius: 9999px;
+            outline: none;
+            color: inherit;
+            font-weight: 800;
+            font-size: 12.5px;
+            text-align: center;
+            font-family: inherit;
+            cursor: text;
+        }
+        .bottom-nav-page-box input:focus {
+            background: rgba(255, 255, 255, 0.28);
+            border-color: rgba(255, 255, 255, 0.55);
         }
         .bottom-nav-page-box input::-webkit-outer-spin-button,
         .bottom-nav-page-box input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
         .bottom-page-total {
-            font-size: 12px; font-weight: 700; color: var(--md-sys-color-on-background); opacity: 0.8;
-            white-space: nowrap; user-select: none;
+            font-size: 12px;
+            font-weight: 700;
+            color: inherit;
+            opacity: 0.92;
+            white-space: nowrap;
+            user-select: none;
+        }
+        .bottom-zoom-slider-seg {
+            display: inline-flex;
+            align-items: center;
+            padding: 0 12px;
+        }
+        .bottom-zoom-slider-seg:hover {
+            background: var(--md-sys-color-secondary) !important;
+            border-radius: 20px !important;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25) !important;
+            z-index: 2 !important;
         }
         .bottom-zoom-range {
-            width: 95px; height: 5px; accent-color: var(--md-sys-color-primary); cursor: pointer;
+            width: 92px;
+            height: 4px;
+            accent-color: #FFFFFF;
+            cursor: pointer;
         }
         .bottom-zoom-badge {
-            background: var(--md-sys-color-surface-container-high);
-            border: 1px solid var(--md-sys-color-outline-variant);
-            color: var(--md-sys-color-primary); font-size: 11.5px; font-weight: 900;
-            padding: 4px 9px; border-radius: 8px; min-width: 48px; text-align: center;
-            cursor: pointer; transition: all 0.28s cubic-bezier(0.34, 1.56, 0.64, 1); user-select: none;
-            display: inline-flex; align-items: center; justify-content: center;
-            -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: geometricPrecision; backface-visibility: hidden;
+            font-size: 12px;
+            font-weight: 800;
+            padding: 0 13px;
+            min-width: 58px;
+            text-align: center;
+            cursor: pointer;
+            user-select: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            text-rendering: geometricPrecision;
+            backface-visibility: hidden;
         }
         .bottom-zoom-badge:hover {
             background: var(--md-sys-color-secondary) !important;
             color: var(--md-sys-color-on-secondary) !important;
-            border-radius: 9999px !important;
-            border-color: transparent !important;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.3) !important;
+            border-radius: 20px !important;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25) !important;
+            z-index: 2 !important;
         }
 
         /* Floating Text Selection Quick Highlighter Bar */
@@ -4880,38 +4963,55 @@
         </div>
     </main>
 
-    <!-- Floating Material 3 Bottom Navigation Bar -->
+    <!-- Floating Material 3 Bottom Navigation Bar (Header-Matched Connected Button Groups) -->
     <div class="bottom-nav" id="bottomNav">
-        <div class="bottom-nav-group">
-            <button class="bottom-nav-icon-btn" onclick="goToFirstPage()" title="First Page (Home)"><span class="material-symbols-rounded">first_page</span></button>
-            <button class="bottom-nav-icon-btn" onclick="prevPage()" title="Previous Page (Left Arrow / PageUp)"><span class="material-symbols-rounded">chevron_left</span></button>
-        </div>
-        
-        <div class="bottom-nav-page-box" title="Click or type page number to jump">
-            <span style="font-size:11px; font-weight:700; color:var(--md-sys-color-on-background); opacity:0.7;">Page</span>
-            <input type="number" id="bottomPageInput" value="1" min="1" onchange="jumpToPageInput(this.value)" onkeydown="if(event.key==='Enter') jumpToPageInput(this.value)">
-            <span class="bottom-page-total" id="bottomPageTotal">/ 1</span>
-        </div>
-
-        <div class="bottom-nav-group">
-            <button class="bottom-nav-icon-btn" onclick="nextPage()" title="Next Page (Right Arrow / PageDown)"><span class="material-symbols-rounded">chevron_right</span></button>
-            <button class="bottom-nav-icon-btn" onclick="goToLastPage()" title="Last Page (End)"><span class="material-symbols-rounded">last_page</span></button>
-        </div>
-
-        <div class="bottom-nav-divider"></div>
-
-        <div class="bottom-nav-group">
-            <button class="bottom-nav-icon-btn" onclick="zoomOut()" title="Zoom Out"><span class="material-symbols-rounded">zoom_out</span></button>
-            <input type="range" id="bottomZoomSlider" min="0.4" max="3.5" step="0.05" value="1" oninput="liveZoomPreview(this.value)" onchange="updateZoom(this.value)" class="bottom-zoom-range" title="Adjust Zoom">
-            <button class="bottom-nav-icon-btn" onclick="zoomIn()" title="Zoom In"><span class="material-symbols-rounded">zoom_in</span></button>
-            <div class="bottom-zoom-badge" id="bottomZoomBadge" onclick="adjustPdfWidth(true)" title="Click to Reset / Fit Page to Screen Width">100%</div>
+        <!-- Group 1: First Page + Previous Page + Page Jump + Next Page + Last Page -->
+        <div class="btn-group bottom-nav-group">
+            <button type="button" class="tool-btn" onclick="goToFirstPage()" title="First Page (Home)">
+                <span class="material-symbols-rounded">first_page</span>
+            </button>
+            <button type="button" class="tool-btn" onclick="prevPage()" title="Previous Page (Left Arrow / PageUp)">
+                <span class="material-symbols-rounded">chevron_left</span>
+            </button>
+            <div class="bottom-nav-page-box" title="Click or type page number to jump">
+                <span class="bottom-page-label">Page</span>
+                <input type="number" id="bottomPageInput" value="1" min="1" onchange="jumpToPageInput(this.value)" onkeydown="if(event.key==='Enter') jumpToPageInput(this.value)">
+                <span class="bottom-page-total" id="bottomPageTotal">/ 1</span>
+            </div>
+            <button type="button" class="tool-btn" onclick="nextPage()" title="Next Page (Right Arrow / PageDown)">
+                <span class="material-symbols-rounded">chevron_right</span>
+            </button>
+            <button type="button" class="tool-btn" onclick="goToLastPage()" title="Last Page (End)">
+                <span class="material-symbols-rounded">last_page</span>
+            </button>
         </div>
 
         <div class="bottom-nav-divider"></div>
 
-        <div class="bottom-nav-group">
-            <button class="bottom-nav-icon-btn" id="btnBottomTheme" onclick="cycleThemeMode()" title="Toggle Reading Themes (Default / Eye Care Warm / Parchment / Vivid High-Contrast / OLED Black)"><span class="material-symbols-rounded">palette</span></button>
-            <button class="bottom-nav-icon-btn" onclick="toggleFullscreen()" title="Fullscreen Mode (F12)"><span class="material-symbols-rounded">fullscreen</span></button>
+        <!-- Group 2: Zoom Out + Adjust Zoom + Zoom In + Reset / Fit Page Width -->
+        <div class="btn-group bottom-nav-group">
+            <button type="button" class="tool-btn" onclick="zoomOut()" title="Zoom Out">
+                <span class="material-symbols-rounded">zoom_out</span>
+            </button>
+            <div class="bottom-zoom-slider-seg" title="Adjust Zoom">
+                <input type="range" id="bottomZoomSlider" min="0.4" max="3.5" step="0.05" value="1" oninput="liveZoomPreview(this.value)" onchange="updateZoom(this.value)" class="bottom-zoom-range" title="Adjust Zoom">
+            </div>
+            <button type="button" class="tool-btn" onclick="zoomIn()" title="Zoom In">
+                <span class="material-symbols-rounded">zoom_in</span>
+            </button>
+            <button type="button" class="bottom-zoom-badge" id="bottomZoomBadge" onclick="adjustPdfWidth(true)" title="Click to Reset / Fit Page to Screen Width">100%</button>
+        </div>
+
+        <div class="bottom-nav-divider"></div>
+
+        <!-- Group 3: Toggle Reading Theme + Fullscreen Mode -->
+        <div class="btn-group group-2 bottom-nav-group">
+            <button type="button" class="tool-btn" id="btnBottomTheme" onclick="cycleThemeMode()" title="Toggle Reading Themes (Default / Eye Care Warm / Parchment / Vivid High-Contrast / OLED Black)">
+                <span class="material-symbols-rounded">palette</span>
+            </button>
+            <button type="button" class="tool-btn" onclick="toggleFullscreen()" title="Fullscreen Mode (F12)">
+                <span class="material-symbols-rounded">fullscreen</span>
+            </button>
         </div>
     </div>
 
@@ -5551,7 +5651,7 @@
                 <img src="icon-512.png" onerror="this.onerror=null; this.src='pdf-file-icon-256.png';" alt="AM PDF Studio Official App Icon" style="width:84px; height:84px; border-radius:20px; object-fit:contain; border:2.5px solid var(--md-sys-color-primary); box-shadow:0 6px 20px rgba(245,0,255,0.45); background:#09030B; flex-shrink:0;">
                 <div style="display:flex; flex-direction:column; gap:4px;">
                     <div style="font-size:17px; font-weight:900; color:var(--md-sys-color-on-surface); line-height:1.2;">Adarsh's PDF Viewer</div>
-                    <div style="font-size:12.5px; font-weight:700; color:var(--md-sys-color-primary);">AM PDF Studio • Official App • v2.3.2</div>
+                    <div style="font-size:12.5px; font-weight:700; color:var(--md-sys-color-primary);">AM PDF Studio • Official App • v2.3.5</div>
                     <div style="font-size:11.5px; color:var(--md-sys-color-secondary); opacity:0.9;">
                         आधिकारिक ऐप आइकॉन: <code style="font-family:var(--md-sys-font-family); font-weight:700; background:rgba(255,255,255,0.1); padding:2px 6px; border-radius:4px; color:#00E676;">icon-512.png</code> (512×512 HD)
                     </div>
@@ -6314,8 +6414,8 @@
                 <div class="sheet-title">
                     <span class="material-symbols-rounded" style="color:var(--md-sys-color-primary); font-size:26px;">tune</span>
                     <div>
-                        <div style="line-height:1.2;">Studio Customization & Settings <span style="font-size:12px; font-weight:800; color:var(--md-sys-color-primary); margin-left:6px;">v2.3.2</span></div>
-                        <div style="font-size:12px; font-weight:500; color:var(--md-sys-color-secondary);">Version 2.3.2 • Material Design 3 Tokens • Appearance • Workspace Controls • GitHub Profile</div>
+                        <div style="line-height:1.2;">Studio Customization & Settings <span style="font-size:12px; font-weight:800; color:var(--md-sys-color-primary); margin-left:6px;">v2.3.5</span></div>
+                        <div style="font-size:12px; font-weight:500; color:var(--md-sys-color-secondary);">Version 2.3.5 • Material Design 3 Tokens • Appearance • Workspace Controls • GitHub Profile</div>
                     </div>
                 </div>
                 <button class="tool-btn" style="width:38px; height:38px;" onclick="toggleSettings(false)" title="Close Settings">
@@ -6702,6 +6802,16 @@
                                 <span class="material-symbols-rounded">open_in_new</span>
                                 <span class="label">Open Profile</span>
                             </a>
+                        </div>
+                        <div class="btn-group group-2">
+                            <button type="button" class="tool-btn" onclick="window.checkForGitHubUpdates && window.checkForGitHubUpdates(true)" title="Check GitHub for latest app release">
+                                <span class="material-symbols-rounded">system_update</span>
+                                <span class="label">Check Update</span>
+                            </button>
+                            <button type="button" class="tool-btn" id="setDefaultPdfBtn" onclick="window.registerAsDefaultPdfApp && window.registerAsDefaultPdfApp()" title="Set as default PDF viewer">
+                                <span class="material-symbols-rounded">verified_user</span>
+                                <span class="label">Default PDF App</span>
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -7839,10 +7949,44 @@
         }
 
         /* --- 4. ULTRA-FAST PDFIUM WEBASSEMBLY ENGINE & SEAMLESS CONTINUOUS SCROLLING --- */
-        const pdfjsLib = window.pdfjsLib;
-        if (pdfjsLib && pdfjsLib.GlobalWorkerOptions && !pdfjsLib.GlobalWorkerOptions.workerSrc) {
-            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js';
+        let pdfjsLib = window.pdfjsLib || null;
+        function getPdfJsLib() {
+            if (window.pdfjsLib && typeof window.pdfjsLib.getDocument === 'function') {
+                pdfjsLib = window.pdfjsLib;
+                if (pdfjsLib.GlobalWorkerOptions && !pdfjsLib.GlobalWorkerOptions.workerSrc) {
+                    pdfjsLib.GlobalWorkerOptions.workerSrc = './pdf.worker.min.js';
+                }
+                return pdfjsLib;
+            }
+            return null;
         }
+        getPdfJsLib();
+
+        function _injectPdfJsScript(src) {
+            return new Promise((resolve) => {
+                const existing = document.querySelector(`script[data-pdfjs-loader="${src}"]`);
+                if (existing && getPdfJsLib()) return resolve(getPdfJsLib());
+                const s = document.createElement('script');
+                s.src = src;
+                s.async = true;
+                s.setAttribute('data-pdfjs-loader', src);
+                s.onload = () => resolve(getPdfJsLib());
+                s.onerror = () => resolve(null);
+                document.head.appendChild(s);
+            });
+        }
+
+        async function ensurePdfJsLoaded() {
+            let lib = getPdfJsLib();
+            if (lib) return lib;
+            lib = await _injectPdfJsScript('./pdf.min.js');
+            if (lib) return lib;
+            // Last-resort CDN fallback if local script was somehow unavailable
+            lib = await _injectPdfJsScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js');
+            if (lib) return lib;
+            throw new Error('PDF engine could not load offline. Please reinstall or refresh the app.');
+        }
+        window.ensurePdfJsLoaded = ensurePdfJsLoaded;
         
         let pdfDoc = null, pageNum = 1, customScale = null;
         let originalFileName = "Edited_PDF_Studio.pdf"; 
@@ -8415,9 +8559,10 @@
                         });
                         if (!renderedPagesSet.has(num) || (window._pdfRenderGeneration || 0) !== renderGen) return;
                         if (textContent && textContent.items && textContent.items.length > 0) {
-                            if (typeof pdfjsLib.renderTextLayer === 'function') {
+                            const _activePdfJsTL = getPdfJsLib();
+                            if (_activePdfJsTL && typeof _activePdfJsTL.renderTextLayer === 'function') {
                                 try {
-                                    const textLayerTask = pdfjsLib.renderTextLayer({
+                                    const textLayerTask = _activePdfJsTL.renderTextLayer({
                                         textContent: textContent,
                                         container: tl,
                                         viewport: viewport,
@@ -8478,8 +8623,9 @@
                 if (!item.str && !item.hasEOL) return;
 
                 // FIX: Use the corrected full-matrix transform from pdfjsLib.Util.transform
-                const tx = (item.transform && viewport.transform)
-                    ? pdfjsLib.Util.transform(viewport.transform, item.transform)
+                const _activePdfJsFB = getPdfJsLib();
+                const tx = (item.transform && viewport.transform && _activePdfJsFB && _activePdfJsFB.Util)
+                    ? _activePdfJsFB.Util.transform(viewport.transform, item.transform)
                     : [vScale, 0, 0, vScale, (item.left || 0) * vScale, (item.top || 0) * vScale];
 
                 // FIX: Extract correct font size from matrix column vector magnitude
@@ -8602,9 +8748,10 @@
                     const uint8 = new Uint8Array(safeCopyBuf);
                     window.currentLoadedPdfBytes = uint8;
 
-                    const loadingTask = pdfjsLib.getDocument({
+                    const activePdfJs = await ensurePdfJsLoaded();
+                    const loadingTask = activePdfJs.getDocument({
                         data: new Uint8Array(arrayBuf),
-                        cMapUrl: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/cmaps/',
+                        cMapUrl: './cmaps/',
                         cMapPacked: true,
                         enableXfa: true,
                         disableStream: true,         // FIX: data: (ArrayBuffer) mode — streaming is N/A
@@ -14388,9 +14535,10 @@
           originalFileName = file.name;
           window.currentLoadedPdfBytes = new Uint8Array(safeStorageBuffer);
 
-          const loadingTask = pdfjsLib.getDocument({
+          const activePdfJs = await ensurePdfJsLoaded();
+          const loadingTask = activePdfJs.getDocument({
             data: new Uint8Array(rawArrayBuffer),
-            cMapUrl: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/cmaps/',
+            cMapUrl: './cmaps/',
             cMapPacked: true,
             enableXfa: true,
             disableStream: true,
@@ -16554,6 +16702,631 @@
             tooltipEl.style.opacity = '0';
             tooltipEl.style.display = 'none';
         }, { capture: true, passive: true });
+    })();
+    </script>
+
+    <!-- PROFESSIONAL GITHUB AUTO-UPDATE MODAL (REAPPEARS ON EVERY OPEN UNTIL INSTALLED) -->
+    <style>
+        #githubUpdateOverlay {
+            position: fixed;
+            inset: 0;
+            z-index: 999999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(9, 3, 11, 0.72);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            animation: ghuFadeIn 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+        #githubUpdateOverlay.open {
+            display: flex;
+        }
+        @keyframes ghuFadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes ghuPopIn {
+            from { opacity: 0; transform: scale(0.92) translateY(14px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .ghu-card {
+            width: 100%;
+            max-width: 440px;
+            background: var(--md-sys-color-surface-container-high, rgba(28, 16, 36, 0.98));
+            border: 1.5px solid var(--md-sys-color-primary, rgb(138, 43, 226));
+            border-radius: 28px;
+            padding: 24px;
+            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.08) inset;
+            color: var(--md-sys-color-on-surface, #F8E6FA);
+            animation: ghuPopIn 0.28s cubic-bezier(0.2, 0.9, 0.25, 1);
+            font-family: var(--md-sys-font-family, 'Google Sans Flex', sans-serif);
+        }
+        .ghu-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 16px;
+        }
+        .ghu-badge-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 18px;
+            background: linear-gradient(135deg, var(--md-sys-color-primary, rgb(138, 43, 226)), var(--md-sys-color-tertiary, rgb(0, 245, 255)));
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            box-shadow: 0 8px 22px rgba(138, 43, 226, 0.42);
+        }
+        .ghu-title {
+            font-size: 19px;
+            font-weight: 800;
+            line-height: 1.2;
+        }
+        .ghu-subtitle {
+            font-size: 12px;
+            opacity: 0.78;
+            margin-top: 3px;
+        }
+        .ghu-version-bar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 10px 14px;
+            border-radius: 16px;
+            background: rgba(138, 43, 226, 0.14);
+            border: 1px solid rgba(138, 43, 226, 0.30);
+            margin-bottom: 14px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+        .ghu-ver-new {
+            color: var(--md-sys-color-tertiary, rgb(0, 245, 255));
+        }
+        .ghu-notes {
+            max-height: 150px;
+            overflow-y: auto;
+            font-size: 12.5px;
+            line-height: 1.5;
+            padding: 12px 14px;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--md-sys-color-outline-variant, rgba(255,255,255,0.12));
+            white-space: pre-wrap;
+            margin-bottom: 18px;
+            user-select: text;
+        }
+        .ghu-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+        .ghu-btn-later {
+            height: 42px;
+            padding: 0 18px;
+            border-radius: 9999px;
+            border: 1px solid var(--md-sys-color-outline-variant, rgba(255,255,255,0.18));
+            background: transparent;
+            color: var(--md-sys-color-on-surface, #F8E6FA);
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.16s ease, transform 0.12s ease;
+        }
+        .ghu-btn-later:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+        .ghu-btn-install {
+            height: 42px;
+            padding: 0 22px;
+            border-radius: 9999px;
+            border: none;
+            background: var(--md-sys-color-primary, rgb(138, 43, 226));
+            color: #fff;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 8px 20px rgba(138, 43, 226, 0.38);
+            transition: filter 0.16s ease, transform 0.12s ease;
+        }
+        .ghu-btn-install:hover {
+            filter: brightness(1.1);
+            transform: translateY(-1px);
+        }
+    </style>
+
+    <div id="githubUpdateOverlay" role="dialog" aria-modal="true" aria-labelledby="ghuModalTitle">
+        <div class="ghu-card" onclick="event.stopPropagation()">
+            <div class="ghu-header">
+                <div class="ghu-badge-icon">
+                    <span class="material-symbols-rounded" style="font-size:28px;">system_update_alt</span>
+                </div>
+                <div>
+                    <div class="ghu-title" id="ghuModalTitle">New Update Available</div>
+                    <div class="ghu-subtitle" id="ghuModalSubtitle">A newer version of Adarsh's PDF Studio is ready to install.</div>
+                </div>
+            </div>
+            <div class="ghu-version-bar">
+                <span id="ghuCurrentVer">v2.3.5</span>
+                <span class="material-symbols-rounded" style="font-size:18px; opacity:0.8;">arrow_forward</span>
+                <span class="ghu-ver-new" id="ghuLatestVer">v2.3.6</span>
+            </div>
+            <div class="ghu-notes" id="ghuReleaseNotes">Bug fixes, performance improvements, and stability updates.</div>
+            <div class="ghu-actions">
+                <button type="button" class="ghu-btn-later" id="ghuLaterBtn">Remind Next Open</button>
+                <button type="button" class="ghu-btn-install" id="ghuInstallBtn">
+                    <span class="material-symbols-rounded" style="font-size:18px;">download</span>
+                    <span>Install Update</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    (function() {
+        const CURRENT_APP_VER = String(window.APP_VERSION || '2.3.5').replace(/^v/i, '');
+        let _activeDownloadUrl = '';
+        let _updateCheckInFlight = false;
+
+        function parseSemver(v) {
+            const clean = String(v || '').trim().replace(/^v/i, '').split('-')[0];
+            return clean.split('.').map(n => parseInt(n, 10) || 0);
+        }
+
+        function compareSemver(a, b) {
+            const pa = parseSemver(a);
+            const pb = parseSemver(b);
+            const len = Math.max(pa.length, pb.length, 3);
+            for (let i = 0; i < len; i++) {
+                const da = pa[i] || 0;
+                const db = pb[i] || 0;
+                if (da > db) return 1;
+                if (da < db) return -1;
+            }
+            return 0;
+        }
+
+        function pickBestDownloadUrl(release) {
+            if (!release) return '';
+            const assets = Array.isArray(release.assets) ? release.assets : [];
+            const winInstaller = assets.find(a => a && typeof a.browser_download_url === 'string' && /\.exe$/i.test(a.name || ''));
+            if (winInstaller) return winInstaller.browser_download_url;
+            const anyInstaller = assets.find(a => a && typeof a.browser_download_url === 'string' && /\.(msi|dmg|AppImage|deb|zip)$/i.test(a.name || ''));
+            if (anyInstaller) return anyInstaller.browser_download_url;
+            return release.html_url || '';
+        }
+
+        function openUpdateModal(release, repoName) {
+            const overlay = document.getElementById('githubUpdateOverlay');
+            if (!overlay || !release) return;
+            const latestVer = String(release.tag_name || release.name || '').trim().replace(/^v/i, '');
+            const curEl = document.getElementById('ghuCurrentVer');
+            const newEl = document.getElementById('ghuLatestVer');
+            const subEl = document.getElementById('ghuModalSubtitle');
+            const notesEl = document.getElementById('ghuReleaseNotes');
+
+            if (curEl) curEl.textContent = 'v' + CURRENT_APP_VER;
+            if (newEl) newEl.textContent = 'v' + latestVer;
+            if (subEl) subEl.textContent = release.name
+                ? `${release.name}${repoName ? ' • ' + repoName : ''}`
+                : 'A newer version of Adarsh\'s PDF Studio is ready to install.';
+            if (notesEl) {
+                const rawBody = String(release.body || '').trim();
+                notesEl.textContent = rawBody
+                    ? rawBody.slice(0, 1200)
+                    : 'Performance improvements, stability fixes, and the latest features.';
+            }
+
+            _activeDownloadUrl = pickBestDownloadUrl(release);
+            overlay.classList.add('open');
+        }
+
+        function closeUpdateModal() {
+            const overlay = document.getElementById('githubUpdateOverlay');
+            if (overlay) overlay.classList.remove('open');
+        }
+
+        const laterBtn = document.getElementById('ghuLaterBtn');
+        const installBtn = document.getElementById('ghuInstallBtn');
+        if (laterBtn) laterBtn.addEventListener('click', closeUpdateModal);
+        if (installBtn) {
+            installBtn.addEventListener('click', async () => {
+                if (!_activeDownloadUrl) {
+                    closeUpdateModal();
+                    return;
+                }
+                if (window.electronAPI && typeof window.electronAPI.openExternalUrl === 'function') {
+                    await window.electronAPI.openExternalUrl(_activeDownloadUrl);
+                } else {
+                    const a = document.createElement('a');
+                    a.href = _activeDownloadUrl;
+                    a.target = '_blank';
+                    a.rel = 'noopener noreferrer';
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                }
+                if (typeof showToast === 'function') {
+                    showToast('Opening latest update download from GitHub...');
+                }
+                closeUpdateModal();
+            });
+        }
+
+        async function fetchLatestReleaseFromBrowser(owner, repo) {
+            const cleanOwner = encodeURIComponent(String(owner || 'theadarshvish6510').trim());
+            const cleanRepo = String(repo || '').trim();
+            const headers = { 'Accept': 'application/vnd.github+json' };
+            if (cleanRepo) {
+                const r = await fetch(`https://api.github.com/repos/${cleanOwner}/${encodeURIComponent(cleanRepo)}/releases/latest`, { headers });
+                if (r.ok) {
+                    const rel = await r.json();
+                    if (rel && rel.tag_name) return { ok: true, repo: cleanRepo, release: rel };
+                }
+            }
+            const listResp = await fetch(`https://api.github.com/users/${cleanOwner}/repos?sort=updated&per_page=20`, { headers });
+            if (!listResp.ok) return { ok: false };
+            const repos = await listResp.json();
+            if (!Array.isArray(repos)) return { ok: false };
+            const prioritized = [
+                ...repos.filter(r => /pdf|adarsh|studio|viewer/i.test(String(r && r.name || ''))),
+                ...repos.filter(r => !/pdf|adarsh|studio|viewer/i.test(String(r && r.name || '')))
+            ];
+            for (const r of prioritized.slice(0, 6)) {
+                if (!r || !r.name) continue;
+                const relResp = await fetch(`https://api.github.com/repos/${cleanOwner}/${encodeURIComponent(r.name)}/releases/latest`, { headers });
+                if (!relResp.ok) continue;
+                const rel = await relResp.json();
+                if (rel && rel.tag_name) return { ok: true, repo: r.name, release: rel };
+            }
+            return { ok: false };
+        }
+
+        async function checkForGitHubUpdates(manual = false) {
+            if (_updateCheckInFlight) return;
+            _updateCheckInFlight = true;
+            try {
+                const owner = (typeof window.getGitHubUser === 'function' ? window.getGitHubUser() : null) || 'theadarshvish6510';
+                let repo = '';
+                try { repo = localStorage.getItem('pdf_github_repo') || ''; } catch (e) {}
+
+                let result = null;
+                if (window.electronAPI && typeof window.electronAPI.checkGitHubUpdate === 'function') {
+                    result = await window.electronAPI.checkGitHubUpdate({ owner, repo });
+                } else {
+                    result = await fetchLatestReleaseFromBrowser(owner, repo);
+                }
+
+                if (result && result.ok && result.release && result.release.tag_name) {
+                    const remoteVer = String(result.release.tag_name).replace(/^v/i, '');
+                    if (compareSemver(remoteVer, CURRENT_APP_VER) > 0) {
+                        openUpdateModal(result.release, result.repo || '');
+                        return;
+                    }
+                    if (manual && typeof showToast === 'function') {
+                        showToast(`✓ You are on the latest version (v${CURRENT_APP_VER})`);
+                    }
+                } else if (manual && typeof showToast === 'function') {
+                    showToast(`No newer release found on GitHub (v${CURRENT_APP_VER})`);
+                }
+            } catch (err) {
+                if (manual && typeof showToast === 'function') {
+                    showToast('Unable to check updates right now (offline?)');
+                }
+            } finally {
+                _updateCheckInFlight = false;
+            }
+        }
+        window.checkForGitHubUpdates = checkForGitHubUpdates;
+
+        window.registerAsDefaultPdfApp = async function() {
+            try {
+                if (window.electronAPI && typeof window.electronAPI.openDefaultAppsSettings === 'function') {
+                    await window.electronAPI.openDefaultAppsSettings();
+                    if (typeof showToast === 'function') {
+                        showToast('Registered as PDF viewer. Confirm in Windows Default Apps if prompted.');
+                    }
+                    return;
+                }
+                if (window.electronAPI && typeof window.electronAPI.registerPdfDefault === 'function') {
+                    await window.electronAPI.registerPdfDefault();
+                    if (typeof showToast === 'function') {
+                        showToast('✓ Registered as default PDF viewer.');
+                    }
+                    return;
+                }
+                if (typeof showToast === 'function') {
+                    showToast('Default PDF association applies when installed as the desktop app.');
+                }
+            } catch (e) {
+                if (typeof showToast === 'function') {
+                    showToast('Could not open Default Apps settings.');
+                }
+            }
+        };
+
+        // Check for updates automatically on EVERY app launch (never permanently dismissed)
+        if (document.readyState === 'complete') {
+            setTimeout(() => checkForGitHubUpdates(false), 1800);
+        } else {
+            window.addEventListener('load', () => {
+                setTimeout(() => checkForGitHubUpdates(false), 1800);
+            }, { once: true });
+        }
+    })();
+    </script>
+
+    <!-- SLICK PDF PAGE RIGHT-CLICK CONTEXT MENU -->
+    <style>
+        #pdfPageContextMenu {
+            position: fixed;
+            z-index: 999990;
+            display: none;
+            min-width: 238px;
+            padding: 8px;
+            border-radius: 22px;
+            background: var(--md-sys-color-surface-container-high, rgba(24, 14, 34, 0.96));
+            backdrop-filter: blur(22px) saturate(180%);
+            -webkit-backdrop-filter: blur(22px) saturate(180%);
+            border: 1.5px solid var(--glass-border-glow, rgba(138, 43, 226, 0.45));
+            box-shadow: 0 20px 54px rgba(0, 0, 0, 0.52), 0 0 0 1px rgba(255, 255, 255, 0.08) inset;
+            color: var(--md-sys-color-on-surface, #F8E6FA);
+            transform-origin: top left;
+            animation: pdfCtxPop 0.16s cubic-bezier(0.2, 0.9, 0.25, 1);
+            user-select: none;
+        }
+        #pdfPageContextMenu.open {
+            display: block;
+        }
+        @keyframes pdfCtxPop {
+            from { opacity: 0; transform: scale(0.92) translateY(4px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .pdf-ctx-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 4px 10px 7px;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+            opacity: 0.7;
+            border-bottom: 1px solid var(--md-sys-color-outline-variant, rgba(255,255,255,0.12));
+            margin-bottom: 6px;
+        }
+        .pdf-ctx-item {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 9px 12px;
+            border: none;
+            border-radius: 14px;
+            background: transparent;
+            color: var(--md-sys-color-on-surface, #F8E6FA);
+            font-size: 13.5px;
+            font-weight: 700;
+            cursor: pointer;
+            text-align: left;
+            transition: background 0.16s ease, color 0.16s ease, transform 0.12s ease;
+        }
+        .pdf-ctx-item:hover {
+            background: var(--md-sys-color-primary, rgb(138, 43, 226));
+            color: var(--md-sys-color-on-primary, #FFFFFF);
+            transform: translateX(2px);
+        }
+        .pdf-ctx-item .pdf-ctx-icon {
+            width: 30px;
+            height: 30px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.08);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: background 0.16s ease;
+        }
+        .pdf-ctx-item:hover .pdf-ctx-icon {
+            background: rgba(255, 255, 255, 0.22);
+        }
+        .pdf-ctx-item:hover .pdf-ctx-icon .material-symbols-rounded {
+            color: #FFFFFF !important;
+        }
+        .pdf-ctx-item .pdf-ctx-icon .material-symbols-rounded {
+            font-size: 18px;
+        }
+        .pdf-ctx-label {
+            flex: 1;
+            white-space: nowrap;
+        }
+        .pdf-ctx-key {
+            font-size: 10.5px;
+            font-weight: 700;
+            opacity: 0.62;
+            padding: 2px 6px;
+            border-radius: 7px;
+            background: rgba(255, 255, 255, 0.08);
+        }
+        .pdf-ctx-item:hover .pdf-ctx-key {
+            opacity: 0.92;
+            background: rgba(255, 255, 255, 0.2);
+        }
+        .pdf-ctx-sep {
+            height: 1px;
+            background: var(--md-sys-color-outline-variant, rgba(255,255,255,0.12));
+            margin: 6px 8px;
+        }
+    </style>
+
+    <div id="pdfPageContextMenu" role="menu" aria-label="PDF Quick Tools Menu">
+        <div class="pdf-ctx-header">
+            <span>Quick Tools</span>
+            <span id="pdfCtxPageTag">Page 1</span>
+        </div>
+        <button type="button" class="pdf-ctx-item" data-ctx-action="cropper">
+            <span class="pdf-ctx-icon"><span class="material-symbols-rounded" style="color:#27ae60;">crop</span></span>
+            <span class="pdf-ctx-label">Cropper</span>
+            <span class="pdf-ctx-key">X</span>
+        </button>
+        <button type="button" class="pdf-ctx-item" data-ctx-action="notes">
+            <span class="pdf-ctx-icon"><span class="material-symbols-rounded" style="color:#f6b93b;">sticky_note_2</span></span>
+            <span class="pdf-ctx-label">Notes</span>
+            <span class="pdf-ctx-key">Alt+S</span>
+        </button>
+        <button type="button" class="pdf-ctx-item" data-ctx-action="eraser">
+            <span class="pdf-ctx-icon"><span class="material-symbols-rounded" style="color:#ff7979;">ink_eraser</span></span>
+            <span class="pdf-ctx-label">Eraser</span>
+            <span class="pdf-ctx-key">E</span>
+        </button>
+        <button type="button" class="pdf-ctx-item" data-ctx-action="highlighter">
+            <span class="pdf-ctx-icon"><span class="material-symbols-rounded" style="color:#fbc531;">ink_highlighter</span></span>
+            <span class="pdf-ctx-label">Highlighter</span>
+            <span class="pdf-ctx-key">Shift+H</span>
+        </button>
+        <div class="pdf-ctx-sep"></div>
+        <button type="button" class="pdf-ctx-item" data-ctx-action="dpp">
+            <span class="pdf-ctx-icon"><span class="material-symbols-rounded" style="color:#e84118;">quiz</span></span>
+            <span class="pdf-ctx-label">DPP Box</span>
+            <span class="pdf-ctx-key">Alt+D</span>
+        </button>
+        <button type="button" class="pdf-ctx-item" data-ctx-action="revision">
+            <span class="pdf-ctx-icon"><span class="material-symbols-rounded" style="color:#27ae60;">auto_stories</span></span>
+            <span class="pdf-ctx-label">Revision Box</span>
+            <span class="pdf-ctx-key">Alt+R</span>
+        </button>
+        <button type="button" class="pdf-ctx-item" data-ctx-action="concept">
+            <span class="pdf-ctx-icon"><span class="material-symbols-rounded" style="color:#2980b9;">lightbulb</span></span>
+            <span class="pdf-ctx-label">Conceptual Box</span>
+            <span class="pdf-ctx-key">Alt+C</span>
+        </button>
+    </div>
+
+    <script>
+    (function() {
+        const menu = document.getElementById('pdfPageContextMenu');
+        const pageTag = document.getElementById('pdfCtxPageTag');
+        if (!menu) return;
+
+        let lastCtxInfo = { wrapper: null, pageNum: 1, x: 40, y: 40 };
+
+        function closeCtxMenu() {
+            menu.classList.remove('open');
+        }
+
+        function openCtxMenu(clientX, clientY, wrapper) {
+            const pNum = parseInt(wrapper && wrapper.dataset ? wrapper.dataset.page : '', 10) || (typeof pageNum !== 'undefined' ? pageNum : 1);
+            const rect = wrapper.getBoundingClientRect();
+            const relX = Math.max(8, Math.round(clientX - rect.left));
+            const relY = Math.max(8, Math.round(clientY - rect.top));
+            lastCtxInfo = { wrapper, pageNum: pNum, x: relX, y: relY };
+
+            if (pageTag) pageTag.textContent = `Page ${pNum}`;
+
+            // Show temporarily off-screen invisible to measure exact size, then clamp inside viewport
+            menu.style.left = '0px';
+            menu.style.top = '0px';
+            menu.classList.add('open');
+            const mw = menu.offsetWidth || 240;
+            const mh = menu.offsetHeight || 340;
+            const pad = 10;
+            const posX = Math.min(window.innerWidth - mw - pad, Math.max(pad, clientX));
+            const posY = Math.min(window.innerHeight - mh - pad, Math.max(pad, clientY));
+            menu.style.left = posX + 'px';
+            menu.style.top = posY + 'px';
+        }
+
+        document.addEventListener('contextmenu', function(e) {
+            if (!e.target || typeof e.target.closest !== 'function') return;
+            const wrapper = e.target.closest('.pdf-wrapper');
+            if (!wrapper) return;
+            // Only pop up when a PDF document is actually open
+            if (typeof pdfDoc === 'undefined' || !pdfDoc) return;
+            // Keep default menu inside editable fields, notes, or custom text boxes
+            if (e.target.closest('input, textarea, [contenteditable="true"], .sticky-note, .custom-text-box, #pdfPageContextMenu')) {
+                return;
+            }
+            e.preventDefault();
+            e.stopPropagation();
+            openCtxMenu(e.clientX, e.clientY, wrapper);
+        }, true);
+
+        menu.addEventListener('click', function(e) {
+            const btn = e.target.closest('.pdf-ctx-item');
+            if (!btn) return;
+            const action = btn.dataset.ctxAction;
+            const ctx = lastCtxInfo;
+            closeCtxMenu();
+
+            switch (action) {
+                case 'cropper':
+                    if (typeof switchTab === 'function') switchTab('tools');
+                    if (typeof setMode === 'function') setMode('snip', document.getElementById('btnCropperTool'));
+                    if (typeof showToast === 'function') showToast('Cropper Active — drag to auto-save');
+                    break;
+                case 'notes': {
+                    if (typeof switchTab === 'function') switchTab('comment');
+                    const prevNotes = new Set(document.querySelectorAll('.sticky-note'));
+                    if (typeof addStickyNote === 'function') addStickyNote();
+                    const created = Array.from(document.querySelectorAll('.sticky-note')).find(el => !prevNotes.has(el));
+                    if (created && ctx.wrapper) {
+                        const maxLeft = Math.max(8, ctx.wrapper.clientWidth - (parseFloat(created.style.width) || 270) - 8);
+                        const maxTop = Math.max(8, ctx.wrapper.clientHeight - (parseFloat(created.style.height) || 150) - 8);
+                        if (created.parentElement !== ctx.wrapper) ctx.wrapper.appendChild(created);
+                        created.dataset.page = String(ctx.pageNum);
+                        created.style.left = Math.min(maxLeft, Math.max(8, ctx.x)) + 'px';
+                        created.style.top = Math.min(maxTop, Math.max(8, ctx.y)) + 'px';
+                    }
+                    break;
+                }
+                case 'eraser': {
+                    if (typeof switchTab === 'function') switchTab('comment');
+                    const eraserBtn = document.querySelector('#tb-comment button[onclick*="remove_area"]');
+                    if (typeof setMode === 'function') setMode('remove_area', eraserBtn);
+                    if (typeof showToast === 'function') showToast('Eraser Active — drag area to erase');
+                    break;
+                }
+                case 'highlighter':
+                    if (typeof switchTab === 'function') switchTab('comment');
+                    if (typeof setMode === 'function') setMode('free_highlighter', document.getElementById('btnHlTool'));
+                    if (typeof showToast === 'function') showToast('Highlighter Active');
+                    break;
+                case 'dpp':
+                    if (typeof switchTab === 'function') switchTab('tools');
+                    if (typeof setNeetBoxMode === 'function') setNeetBoxMode('DPP Question', document.getElementById('btnDppBox'));
+                    if (typeof showToast === 'function') showToast('DPP Box Active — drag on page to place');
+                    break;
+                case 'revision':
+                    if (typeof switchTab === 'function') switchTab('tools');
+                    if (typeof setNeetBoxMode === 'function') setNeetBoxMode('Revision Question', document.getElementById('btnRevBox'));
+                    if (typeof showToast === 'function') showToast('Revision Box Active — drag on page to place');
+                    break;
+                case 'concept':
+                    if (typeof switchTab === 'function') switchTab('tools');
+                    if (typeof setNeetBoxMode === 'function') setNeetBoxMode('Conceptual Question', document.getElementById('btnConceptBox'));
+                    if (typeof showToast === 'function') showToast('Conceptual Box Active — drag on page to place');
+                    break;
+            }
+        });
+
+        document.addEventListener('pointerdown', function(e) {
+            if (!menu.classList.contains('open')) return;
+            if (!e.target || !e.target.closest('#pdfPageContextMenu')) closeCtxMenu();
+        }, true);
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && menu.classList.contains('open')) closeCtxMenu();
+        });
+        window.addEventListener('scroll', closeCtxMenu, { capture: true, passive: true });
+        window.addEventListener('resize', closeCtxMenu);
+        window.addEventListener('blur', closeCtxMenu);
     })();
     </script>
 

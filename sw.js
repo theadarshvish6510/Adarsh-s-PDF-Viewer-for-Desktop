@@ -3,7 +3,7 @@
  * Implements Cache Isolation, SWR, Range Request Synthesizer, and Quota Eviction.
  */
 
-const APP_VERSION = '2.3.2';
+const APP_VERSION = '2.3.5';
 
 const CACHE_NAMES = {
   APP_SHELL: `pdf-app-shell-v${APP_VERSION}`,
@@ -42,12 +42,12 @@ const STATIC_APP_SHELL_ASSETS = [
   './pdfium-engine.js',
   './pdfium.wasm',
   './pdf-lib.min.js',
+  './pdf.min.js',
+  './pdf.worker.min.js',
   './fonts/material-symbols-rounded.woff2',
   './am-loading-video.webm',
   './am-loading-video.mp4',
   './am-loading-animation.webp',
-  'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js',
-  'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js',
   'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',
   'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
   'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js',

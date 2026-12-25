@@ -1,6 +1,6 @@
 {
   "name": "adarshs-pdf-viewer",
-  "version": "2.3.2",
+  "version": "2.3.5",
   "private": true,
   "type": "module",
   "main": "electron/main.cjs",
@@ -54,6 +54,9 @@
       "server.js",
       "electron/**/*",
       "fonts/**/*",
+      "cmaps/**/*",
+      "pdf.min.js",
+      "pdf.worker.min.js",
       "pdfium.wasm",
       "pdfium-engine.js",
       "pdf-lib.min.js",
@@ -64,9 +67,20 @@
       "am-loading-video.webm",
       "am-loading-video.mp4",
       "pdf-file-icon*.png",
+      "pdf-file-icon.ico",
       "icon-*.png",
       "github-avatar.png",
       "favicon.ico"
+    ],
+    "fileAssociations": [
+      {
+        "ext": "pdf",
+        "name": "PDF Document",
+        "description": "Portable Document Format (.pdf)",
+        "mimeType": "application/pdf",
+        "role": "Editor",
+        "icon": "pdf-file-icon.ico"
+      }
     ],
     "win": {
       "target": [
@@ -79,7 +93,8 @@
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
-      "createStartMenuShortcut": true
+      "createStartMenuShortcut": true,
+      "include": "build/installer.nsh"
     }
   }
 }
