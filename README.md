@@ -1,16 +1,16 @@
 <div align="center">
 
 <!-- Animated Gradient Header Wave (Matches App Theme: Violet -> Slate -> Cyan) -->
-<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&color=0:8A2BE2,50:364468,100:00F5FF&height=180&section=header&text=Adarsh%20PDF%20Studio&fontSize=46&fontColor=FFFFFF&fontAlignY=38&desc=AM%20PDF%20Studio%20%E2%80%A2%20v2.3.6%20%E2%80%A2%20Next-Gen%20Material%20Design%203%20PDF%20Workstation&descAlignY=60&descSize=16&animation=fadeIn" alt="Adarsh PDF Studio Banner" />
+<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&color=0:8A2BE2,50:364468,100:00F5FF&height=180&section=header&text=APViewer&fontSize=48&fontColor=FFFFFF&fontAlignY=38&desc=Adarsh%20PDF%20Studio%20%E2%80%A2%20v2.3.6%20%E2%80%A2%20Next-Gen%20Material%20Design%203%20PDF%20Workstation&descAlignY=60&descSize=16&animation=fadeIn" alt="APViewer Banner" />
 
 <br />
 
 <!-- Official App Icon -->
 <a href="https://github.com/theadarshvish6510">
-  <img src="./icon-512.png" alt="Adarsh PDF Studio Official App Icon" width="132" height="132" />
+  <img src="./icon-512.png" alt="APViewer Official App Icon" width="132" height="132" />
 </a>
 
-<h1>Adarsh's PDF Viewer (AM PDF Studio) <sup>v2.3.6</sup></h1>
+<h1>APViewer (Adarsh PDF Studio) <sup>v2.3.6</sup></h1>
 
 <!-- Dynamic Typing Subtitle -->
 <a href="https://github.com/theadarshvish6510">
@@ -43,9 +43,9 @@
 
 ---
 
-## ✨ Why Adarsh PDF Studio?
+## ✨ Why APViewer?
 
-**Adarsh PDF Studio (AM PDF Studio) v2.3.6** is a lightning-fast, **offline-first** Material Design 3 PDF viewer, annotator, and study workstation crafted for students, researchers, and desktop power users. It combines **instant local rendering** (`pdf.js` + `PDFium WASM` + bundled `cmaps`—zero CDN dependency errors), **fluid connected pill controls**, **eye-care reading themes**, **smart background PDF detection**, and **full desktop integration** in one sleek app.
+**APViewer (Adarsh PDF Studio) v2.3.6** is a lightning-fast, **offline-first** Material Design 3 PDF viewer, annotator, and study workstation crafted for students, researchers, and desktop power users. It combines **instant local rendering** (`pdf.js` + `PDFium WASM` + bundled `cmaps`—zero CDN dependency errors), **fluid connected pill controls**, **eye-care reading themes**, **smart background PDF detection**, and **full desktop integration** in one sleek app.
 
 > **Default Signature Theme Palette**
 > ![Primary](https://img.shields.io/badge/Primary-rgb(138,%2043,%20226)-8A2BE2?style=flat-square)
@@ -71,8 +71,8 @@
       <sub>Separate icon for <code>.pdf</code> files in Windows</sub>
     </td>
     <td align="center" width="33%">
-      <img src="./am-loading-animation.webp" alt="AM Loading Animation" width="110" /><br />
-      <b>AM Loading Animation</b><br />
+      <img src="./am-loading-animation.webp" alt="APViewer Loading Animation" width="110" /><br />
+      <b>APViewer Loading Animation</b><br />
       <sub>Smooth custom launch & document loader</sub>
     </td>
   </tr>
@@ -206,7 +206,7 @@ npm run electron:build:portable
     </td>
     <td>
       <h3>Tillu Sarkar (Adarsh)</h3>
-      <p><b>Creator of Adarsh PDF Studio (AM PDF Studio)</b><br />
+      <p><b>Creator of APViewer (Adarsh PDF Studio)</b><br />
       Passionate builder focused on high-performance desktop apps, Material Design 3 interfaces, offline-first study tools, and smooth user experiences.</p>
       <p>
         <a href="https://github.com/theadarshvish6510"><img src="https://img.shields.io/badge/GitHub-@theadarshvish6510-181717?style=flat-square&logo=github" alt="GitHub" /></a>
@@ -239,7 +239,7 @@ npm run electron:build:portable
 
 <div align="center">
 
-### ⭐ If you like **Adarsh PDF Studio**, consider giving the repository a **Star**!
+### ⭐ If you like **APViewer**, consider giving the repository a **Star**!
 
 <img width="100%" src="https://capsule-render.vercel.app/api?type=waving&color=0:00F5FF,50:364468,100:8A2BE2&height=110&section=footer" alt="Footer Wave" />
 
