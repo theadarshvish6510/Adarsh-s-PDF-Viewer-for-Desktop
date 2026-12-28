@@ -17,7 +17,7 @@ process.on('unhandledRejection', (reason) => {
   console.error('[Electron Unhandled Rejection]', reason);
 });
 
-const APP_VERSION = '2.3.5';
+const APP_VERSION = '2.3.6';
 let mainWindow = null;
 let tray = null;
 let isQuitting = false;

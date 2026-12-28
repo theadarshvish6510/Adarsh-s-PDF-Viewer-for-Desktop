@@ -3,7 +3,7 @@
  * Implements Cache Isolation, SWR, Range Request Synthesizer, and Quota Eviction.
  */
 
-const APP_VERSION = '2.3.5';
+const APP_VERSION = '2.3.6';
 
 const CACHE_NAMES = {
   APP_SHELL: `pdf-app-shell-v${APP_VERSION}`,
