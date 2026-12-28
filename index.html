@@ -4657,13 +4657,7 @@
     <!-- Header Navigation -->
     <header id="mainHeader">
         <div class="top-nav">
-            <div class="logo">
-                <img src="icon-512.png" onerror="this.onerror=null; this.src='pdf-file-icon-256.png';" alt="AM PDF Studio Official App Icon" style="width:28px; height:28px; border-radius:7px; object-fit:contain; border:1.5px solid rgba(255,255,255,0.25); box-shadow:0 2px 8px rgba(0,0,0,0.4); flex-shrink:0;">
-                <div style="display:flex; flex-direction:column; align-items:flex-start; line-height:1.15;">
-                    <span>Adarsh's PDF Viewer</span>
-                    <div class="pdf-created-date" id="pdfCreatedDateStamp" style="display:none;"></div>
-                </div>
-            </div>
+            <div class="pdf-created-date" id="pdfCreatedDateStamp" style="display:none !important;"></div>
             <div class="tabs btn-group group-3" onmouseenter="if(window.cancelHide)window.cancelHide()" onmouseleave="if(window.startHide)window.startHide()">
                 <button class="tab active" data-tab="home" onclick="switchTab('home', this)" title="Home Tools">
                     <span class="material-symbols-rounded">home</span>
@@ -6734,6 +6728,30 @@
                 </div>
             </div>
 
+            <!-- SECTION 4.75: CUSTOMIZABLE RIGHT-CLICK CONTEXT MENU -->
+            <div class="settings-section-card" id="sec-context-menu" style="border: 1.5px solid var(--glass-border-glow);">
+                <div class="settings-section-header">
+                    <div class="title-left">
+                        <span class="material-symbols-rounded" style="color:var(--md-sys-color-primary);">menu_open</span>
+                        <span>Right-Click Context Menu</span>
+                    </div>
+                    <div class="btn-group">
+                        <button type="button" class="tool-btn" onclick="window.resetContextMenuItems && window.resetContextMenuItems()" title="Restore default right-click tools">
+                            <span class="material-symbols-rounded">restart_alt</span>
+                            <span class="label">Reset Default</span>
+                        </button>
+                    </div>
+                </div>
+                <div style="font-size:12px; color:var(--md-sys-color-secondary); margin-bottom:10px; line-height:1.4;">
+                    Customize what appears when you right-click a PDF page. Reorder with arrows or drag, remove any item, or add more tools below.
+                </div>
+                <div id="ctxActiveList" style="display:flex; flex-direction:column; gap:6px; margin-bottom:14px;"></div>
+                <div style="font-size:11.5px; font-weight:800; text-transform:uppercase; letter-spacing:0.4px; color:var(--md-sys-color-on-surface); opacity:0.75; margin-bottom:8px;">
+                    Add Tools to Right-Click Menu
+                </div>
+                <div id="ctxAvailablePool" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+            </div>
+
             <!-- SECTION 5: DOCUMENT EXPORT TOOLS -->
             <div class="settings-section-card" id="sec-export">
                 <div class="settings-section-header">
@@ -6751,6 +6769,18 @@
                         <button type="button" class="tool-btn" onclick="exportAllPagesToPNGZip()">
                             <span class="material-symbols-rounded">folder_zip</span>
                             <span class="label">Export PNGs (ZIP)</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="settings-row" style="margin-top:10px; padding-top:12px; border-top:1px solid var(--md-sys-color-outline-variant);">
+                    <div class="settings-label">
+                        <span>New PDF Notification Banner</span>
+                        <span>Preview how the custom "APViewer detect a new pdf file" popup banner will appear</span>
+                    </div>
+                    <div class="btn-group">
+                        <button type="button" class="tool-btn" id="btnTestPdfNotif" onclick="window.testPdfNotificationPreview && window.testPdfNotificationPreview()" title="Preview Custom New PDF Notification Banner">
+                            <span class="material-symbols-rounded">notifications_active</span>
+                            <span class="label">Test Notification</span>
                         </button>
                     </div>
                 </div>
@@ -16363,13 +16393,19 @@
             });
           }
 
+          if (typeof window.electronAPI.onOpenSettings === 'function') {
+            window.electronAPI.onOpenSettings(() => {
+              if (typeof toggleSettings === 'function') {
+                toggleSettings(true);
+              }
+            });
+          }
+
           if (typeof window.electronAPI.onNewPdfDetected === 'function') {
             window.electronAPI.onNewPdfDetected((info) => {
-              if (!info || !info.filePath) return;
-              // Show subtle in-app notification fallback if app wasn't hidden
-              if (typeof showToast === 'function') {
-                showToast(`📄 New PDF detected: ${info.fileName || 'Document.pdf'}`, 3500);
-              }
+              // Electron main process already renders the custom floating bottom-right banner
+              // with no OS system notification, so do not show a duplicate toast here.
+              void info;
             });
           }
         }
@@ -17167,56 +17203,278 @@
         }
     </style>
 
-    <div id="pdfPageContextMenu" role="menu" aria-label="PDF Quick Tools Menu">
-        <div class="pdf-ctx-header">
-            <span>Quick Tools</span>
-            <span id="pdfCtxPageTag">Page 1</span>
-        </div>
-        <button type="button" class="pdf-ctx-item" data-ctx-action="cropper">
-            <span class="pdf-ctx-icon"><span class="material-symbols-rounded" style="color:#27ae60;">crop</span></span>
-            <span class="pdf-ctx-label">Cropper</span>
-            <span class="pdf-ctx-key">X</span>
-        </button>
-        <button type="button" class="pdf-ctx-item" data-ctx-action="notes">
-            <span class="pdf-ctx-icon"><span class="material-symbols-rounded" style="color:#f6b93b;">sticky_note_2</span></span>
-            <span class="pdf-ctx-label">Notes</span>
-            <span class="pdf-ctx-key">Alt+S</span>
-        </button>
-        <button type="button" class="pdf-ctx-item" data-ctx-action="eraser">
-            <span class="pdf-ctx-icon"><span class="material-symbols-rounded" style="color:#ff7979;">ink_eraser</span></span>
-            <span class="pdf-ctx-label">Eraser</span>
-            <span class="pdf-ctx-key">E</span>
-        </button>
-        <button type="button" class="pdf-ctx-item" data-ctx-action="highlighter">
-            <span class="pdf-ctx-icon"><span class="material-symbols-rounded" style="color:#fbc531;">ink_highlighter</span></span>
-            <span class="pdf-ctx-label">Highlighter</span>
-            <span class="pdf-ctx-key">Shift+H</span>
-        </button>
-        <div class="pdf-ctx-sep"></div>
-        <button type="button" class="pdf-ctx-item" data-ctx-action="dpp">
-            <span class="pdf-ctx-icon"><span class="material-symbols-rounded" style="color:#e84118;">quiz</span></span>
-            <span class="pdf-ctx-label">DPP Box</span>
-            <span class="pdf-ctx-key">Alt+D</span>
-        </button>
-        <button type="button" class="pdf-ctx-item" data-ctx-action="revision">
-            <span class="pdf-ctx-icon"><span class="material-symbols-rounded" style="color:#27ae60;">auto_stories</span></span>
-            <span class="pdf-ctx-label">Revision Box</span>
-            <span class="pdf-ctx-key">Alt+R</span>
-        </button>
-        <button type="button" class="pdf-ctx-item" data-ctx-action="concept">
-            <span class="pdf-ctx-icon"><span class="material-symbols-rounded" style="color:#2980b9;">lightbulb</span></span>
-            <span class="pdf-ctx-label">Conceptual Box</span>
-            <span class="pdf-ctx-key">Alt+C</span>
-        </button>
-    </div>
+    <div id="pdfPageContextMenu" role="menu" aria-label="PDF Quick Tools Menu"></div>
+
+    <style>
+        .ctx-editor-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 10px;
+            border-radius: 14px;
+            background: var(--md-sys-color-surface-container, rgba(255,255,255,0.06));
+            border: 1px solid var(--md-sys-color-outline-variant, rgba(255,255,255,0.12));
+            cursor: grab;
+            transition: border-color 0.15s ease, background 0.15s ease, opacity 0.15s ease;
+        }
+        .ctx-editor-row:hover {
+            border-color: var(--md-sys-color-primary, rgb(138, 43, 226));
+        }
+        .ctx-editor-row.dragging {
+            opacity: 0.45;
+        }
+        .ctx-editor-row .ctx-pos-badge {
+            width: 22px;
+            height: 22px;
+            border-radius: 9999px;
+            background: rgba(138, 43, 226, 0.22);
+            color: var(--md-sys-color-primary, rgb(138, 43, 226));
+            font-size: 11px;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .ctx-editor-btn {
+            width: 28px;
+            height: 28px;
+            border: none;
+            border-radius: 9px;
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--md-sys-color-on-surface, #F8E6FA);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.15s ease, color 0.15s ease;
+            flex-shrink: 0;
+        }
+        .ctx-editor-btn:hover:not(:disabled) {
+            background: var(--md-sys-color-primary, rgb(138, 43, 226));
+            color: #FFFFFF;
+        }
+        .ctx-editor-btn.remove:hover {
+            background: #e74c3c;
+            color: #FFFFFF;
+        }
+        .ctx-editor-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+        .ctx-add-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            height: 34px;
+            padding: 0 12px;
+            border-radius: 9999px;
+            border: 1px solid var(--md-sys-color-outline-variant, rgba(255,255,255,0.16));
+            background: var(--md-sys-color-surface-container, rgba(255,255,255,0.06));
+            color: var(--md-sys-color-on-surface, #F8E6FA);
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+        }
+        .ctx-add-chip:hover {
+            background: var(--md-sys-color-primary, rgb(138, 43, 226));
+            border-color: transparent;
+            color: #FFFFFF;
+        }
+    </style>
 
     <script>
     (function() {
+        const STORAGE_KEY = 'pdf_context_menu_items_v1';
+        const DEFAULT_ITEMS = ['cropper', 'notes', 'eraser', 'highlighter', 'dpp', 'revision', 'concept'];
+
+        const CTX_CATALOG = [
+            { id: 'cropper', label: 'Cropper', icon: 'crop', color: '#27ae60', key: 'X' },
+            { id: 'notes', label: 'Notes', icon: 'sticky_note_2', color: '#f6b93b', key: 'Alt+S' },
+            { id: 'eraser', label: 'Eraser', icon: 'ink_eraser', color: '#ff7979', key: 'E' },
+            { id: 'highlighter', label: 'Highlighter', icon: 'ink_highlighter', color: '#fbc531', key: 'Shift+H' },
+            { id: 'dpp', label: 'DPP Box', icon: 'quiz', color: '#e84118', key: 'Alt+D' },
+            { id: 'revision', label: 'Revision Box', icon: 'auto_stories', color: '#27ae60', key: 'Alt+R' },
+            { id: 'concept', label: 'Conceptual Box', icon: 'lightbulb', color: '#2980b9', key: 'Alt+C' },
+            { id: 'draw', label: 'Freehand Draw', icon: 'draw', color: '#e056fd', key: 'P' },
+            { id: 'hl_area', label: 'Highlight Area', icon: 'highlight', color: '#f9ca24', key: 'B' },
+            { id: 'hl_text', label: 'Highlight Text', icon: 'format_ink_highlighter', color: '#ffbe76', key: 'H' },
+            { id: 'callout', label: 'Call Out', icon: 'chat_bubble', color: '#686de0', key: '' },
+            { id: 'text_box', label: 'Add Text Box', icon: 'text_fields', color: '#00e676', key: '' },
+            { id: 'page_down', label: 'Page Down (Save)', icon: 'download', color: '#00f5ff', key: '' },
+            { id: 'rough_pad', label: 'Rough Pad', icon: 'gesture', color: '#95a5a6', key: 'Alt+N' },
+            { id: 'timer', label: 'Pixel Timer', icon: 'timer', color: '#e55039', key: '' },
+            { id: 'calculator', label: 'Calculator', icon: 'calculate', color: '#8e44ad', key: 'Alt+K' },
+            { id: 'mini_preview', label: 'Mini Preview', icon: 'preview', color: '#00d2d3', key: 'M' },
+            { id: 'fit_width', label: 'Fit Width', icon: 'fit_screen', color: '#2ed573', key: 'Ctrl+9' },
+            { id: 'rotate', label: 'Rotate Page', icon: 'rotate_right', color: '#f6b93b', key: '' },
+            { id: 'fullscreen', label: 'Fullscreen Mode', icon: 'fullscreen', color: '#70a1ff', key: 'F11' }
+        ];
+        const CTX_MAP = Object.fromEntries(CTX_CATALOG.map(item => [item.id, item]));
+
+        function loadSavedItems() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return DEFAULT_ITEMS.slice();
+                const parsed = JSON.parse(raw);
+                if (Array.isArray(parsed)) {
+                    const valid = parsed.filter(id => Boolean(CTX_MAP[id]));
+                    if (valid.length > 0 || parsed.length === 0) return valid;
+                }
+            } catch (e) {}
+            return DEFAULT_ITEMS.slice();
+        }
+
+        function saveItems(items) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+            } catch (e) {}
+        }
+
+        let activeItems = loadSavedItems();
+        let dragSrcIndex = -1;
+
         const menu = document.getElementById('pdfPageContextMenu');
-        const pageTag = document.getElementById('pdfCtxPageTag');
         if (!menu) return;
 
         let lastCtxInfo = { wrapper: null, pageNum: 1, x: 40, y: 40 };
+
+        function renderContextMenuPopup(pNum) {
+            const safeNum = pNum || lastCtxInfo.pageNum || 1;
+            const rowsHtml = activeItems.length
+                ? activeItems.map(id => {
+                    const item = CTX_MAP[id];
+                    if (!item) return '';
+                    return `<button type="button" class="pdf-ctx-item" data-ctx-action="${escapeHtml(item.id)}">
+                        <span class="pdf-ctx-icon"><span class="material-symbols-rounded" style="color:${item.color};">${item.icon}</span></span>
+                        <span class="pdf-ctx-label">${escapeHtml(item.label)}</span>
+                        ${item.key ? `<span class="pdf-ctx-key">${escapeHtml(item.key)}</span>` : ''}
+                    </button>`;
+                }).join('')
+                : `<div style="padding:10px 12px; font-size:12px; opacity:0.7; text-align:center;">No tools added. Add tools in Settings → Right-Click Context Menu.</div>`;
+
+            menu.innerHTML = `<div class="pdf-ctx-header">
+                <span>Quick Tools</span>
+                <span id="pdfCtxPageTag">Page ${safeNum}</span>
+            </div>${rowsHtml}`;
+        }
+
+        function renderSettingsEditor() {
+            const listEl = document.getElementById('ctxActiveList');
+            const poolEl = document.getElementById('ctxAvailablePool');
+            if (!listEl || !poolEl) return;
+
+            if (activeItems.length === 0) {
+                listEl.innerHTML = `<div style="padding:12px; border-radius:14px; border:1px dashed var(--md-sys-color-outline-variant); text-align:center; font-size:12px; opacity:0.75;">Right-click menu is empty. Click any tool below to add it.</div>`;
+            } else {
+                listEl.innerHTML = activeItems.map((id, idx) => {
+                    const item = CTX_MAP[id];
+                    if (!item) return '';
+                    return `<div class="ctx-editor-row" draggable="true" data-ctx-idx="${idx}">
+                        <span class="material-symbols-rounded" style="font-size:18px; opacity:0.45;">drag_indicator</span>
+                        <span class="ctx-pos-badge">${idx + 1}</span>
+                        <span class="material-symbols-rounded" style="font-size:19px; color:${item.color};">${item.icon}</span>
+                        <span style="flex:1; font-size:13px; font-weight:700;">${escapeHtml(item.label)}</span>
+                        ${item.key ? `<span style="font-size:10.5px; opacity:0.65; padding:2px 6px; border-radius:6px; background:rgba(255,255,255,0.08);">${escapeHtml(item.key)}</span>` : ''}
+                        <button type="button" class="ctx-editor-btn" data-ctx-move="up" data-idx="${idx}" title="Move Up" ${idx === 0 ? 'disabled' : ''}>
+                            <span class="material-symbols-rounded" style="font-size:17px;">arrow_upward</span>
+                        </button>
+                        <button type="button" class="ctx-editor-btn" data-ctx-move="down" data-idx="${idx}" title="Move Down" ${idx === activeItems.length - 1 ? 'disabled' : ''}>
+                            <span class="material-symbols-rounded" style="font-size:17px;">arrow_downward</span>
+                        </button>
+                        <button type="button" class="ctx-editor-btn remove" data-ctx-remove="${idx}" title="Remove from Menu">
+                            <span class="material-symbols-rounded" style="font-size:17px;">close</span>
+                        </button>
+                    </div>`;
+                }).join('');
+            }
+
+            const activeSet = new Set(activeItems);
+            const remaining = CTX_CATALOG.filter(item => !activeSet.has(item.id));
+            poolEl.innerHTML = remaining.length
+                ? remaining.map(item => `<button type="button" class="ctx-add-chip" data-ctx-add="${escapeHtml(item.id)}">
+                    <span class="material-symbols-rounded" style="font-size:16px; color:${item.color};">${item.icon}</span>
+                    <span>+ ${escapeHtml(item.label)}</span>
+                </button>`).join('')
+                : `<div style="font-size:12px; opacity:0.7;">All available tools are already added!</div>`;
+        }
+
+        function commitChanges() {
+            saveItems(activeItems);
+            renderSettingsEditor();
+            renderContextMenuPopup();
+        }
+
+        window.resetContextMenuItems = function() {
+            activeItems = DEFAULT_ITEMS.slice();
+            commitChanges();
+            if (typeof showToast === 'function') showToast('✓ Right-click menu reset to default');
+        };
+
+        document.addEventListener('click', function(e) {
+            if (!e.target || typeof e.target.closest !== 'function') return;
+            const moveBtn = e.target.closest('[data-ctx-move]');
+            if (moveBtn) {
+                const idx = parseInt(moveBtn.dataset.idx, 10);
+                const dir = moveBtn.dataset.ctxMove;
+                if (dir === 'up' && idx > 0) {
+                    [activeItems[idx - 1], activeItems[idx]] = [activeItems[idx], activeItems[idx - 1]];
+                    commitChanges();
+                } else if (dir === 'down' && idx < activeItems.length - 1) {
+                    [activeItems[idx], activeItems[idx + 1]] = [activeItems[idx + 1], activeItems[idx]];
+                    commitChanges();
+                }
+                return;
+            }
+            const remBtn = e.target.closest('[data-ctx-remove]');
+            if (remBtn) {
+                const idx = parseInt(remBtn.dataset.ctxRemove, 10);
+                if (!Number.isNaN(idx)) {
+                    activeItems.splice(idx, 1);
+                    commitChanges();
+                }
+                return;
+            }
+            const addBtn = e.target.closest('[data-ctx-add]');
+            if (addBtn) {
+                const id = addBtn.dataset.ctxAdd;
+                if (id && CTX_MAP[id] && !activeItems.includes(id)) {
+                    activeItems.push(id);
+                    commitChanges();
+                }
+            }
+        });
+
+        // Drag-and-drop reordering in Settings
+        document.addEventListener('dragstart', function(e) {
+            const row = e.target && e.target.closest ? e.target.closest('.ctx-editor-row') : null;
+            if (!row) return;
+            dragSrcIndex = parseInt(row.dataset.ctxIdx, 10);
+            row.classList.add('dragging');
+            try { e.dataTransfer.effectAllowed = 'move'; } catch (err) {}
+        });
+        document.addEventListener('dragend', function(e) {
+            const row = e.target && e.target.closest ? e.target.closest('.ctx-editor-row') : null;
+            if (row) row.classList.remove('dragging');
+            dragSrcIndex = -1;
+        });
+        document.addEventListener('dragover', function(e) {
+            const row = e.target && e.target.closest ? e.target.closest('.ctx-editor-row') : null;
+            if (row && dragSrcIndex >= 0) e.preventDefault();
+        });
+        document.addEventListener('drop', function(e) {
+            const row = e.target && e.target.closest ? e.target.closest('.ctx-editor-row') : null;
+            if (!row || dragSrcIndex < 0) return;
+            e.preventDefault();
+            const targetIdx = parseInt(row.dataset.ctxIdx, 10);
+            if (!Number.isNaN(targetIdx) && targetIdx !== dragSrcIndex) {
+                const [moved] = activeItems.splice(dragSrcIndex, 1);
+                activeItems.splice(targetIdx, 0, moved);
+                commitChanges();
+            }
+            dragSrcIndex = -1;
+        });
 
         function closeCtxMenu() {
             menu.classList.remove('open');
@@ -17229,9 +17487,8 @@
             const relY = Math.max(8, Math.round(clientY - rect.top));
             lastCtxInfo = { wrapper, pageNum: pNum, x: relX, y: relY };
 
-            if (pageTag) pageTag.textContent = `Page ${pNum}`;
+            renderContextMenuPopup(pNum);
 
-            // Show temporarily off-screen invisible to measure exact size, then clamp inside viewport
             menu.style.left = '0px';
             menu.style.top = '0px';
             menu.classList.add('open');
@@ -17248,9 +17505,7 @@
             if (!e.target || typeof e.target.closest !== 'function') return;
             const wrapper = e.target.closest('.pdf-wrapper');
             if (!wrapper) return;
-            // Only pop up when a PDF document is actually open
             if (typeof pdfDoc === 'undefined' || !pdfDoc) return;
-            // Keep default menu inside editable fields, notes, or custom text boxes
             if (e.target.closest('input, textarea, [contenteditable="true"], .sticky-note, .custom-text-box, #pdfPageContextMenu')) {
                 return;
             }
@@ -17299,6 +17554,26 @@
                     if (typeof setMode === 'function') setMode('free_highlighter', document.getElementById('btnHlTool'));
                     if (typeof showToast === 'function') showToast('Highlighter Active');
                     break;
+                case 'hl_area':
+                    if (typeof switchTab === 'function') switchTab('comment');
+                    if (typeof setMode === 'function') setMode('highlight_area');
+                    break;
+                case 'hl_text':
+                    if (typeof switchTab === 'function') switchTab('comment');
+                    if (typeof triggerTextHighlightTool === 'function') triggerTextHighlightTool();
+                    break;
+                case 'draw':
+                    if (typeof switchTab === 'function') switchTab('comment');
+                    if (typeof setMode === 'function') setMode('pen', document.getElementById('btnDrawTool'));
+                    break;
+                case 'callout':
+                    if (typeof switchTab === 'function') switchTab('comment');
+                    if (typeof addCallOutPrompt === 'function') addCallOutPrompt();
+                    break;
+                case 'text_box':
+                    if (typeof switchTab === 'function') switchTab('home');
+                    if (typeof addCustomText === 'function') addCustomText();
+                    break;
                 case 'dpp':
                     if (typeof switchTab === 'function') switchTab('tools');
                     if (typeof setNeetBoxMode === 'function') setNeetBoxMode('DPP Question', document.getElementById('btnDppBox'));
@@ -17314,6 +17589,30 @@
                     if (typeof setNeetBoxMode === 'function') setNeetBoxMode('Conceptual Question', document.getElementById('btnConceptBox'));
                     if (typeof showToast === 'function') showToast('Conceptual Box Active — drag on page to place');
                     break;
+                case 'page_down':
+                    if (typeof downloadCurrentVisiblePageSilently === 'function') downloadCurrentVisiblePageSilently();
+                    break;
+                case 'rough_pad':
+                    if (typeof toggleRoughPad === 'function') toggleRoughPad();
+                    break;
+                case 'timer':
+                    if (typeof togglePomodoro === 'function') togglePomodoro();
+                    break;
+                case 'calculator':
+                    if (typeof toggleCalculator === 'function') toggleCalculator();
+                    break;
+                case 'mini_preview':
+                    if (typeof toggleMiniPreviewMode === 'function') toggleMiniPreviewMode();
+                    break;
+                case 'fit_width':
+                    if (typeof adjustPdfWidth === 'function') adjustPdfWidth(true);
+                    break;
+                case 'rotate':
+                    if (typeof rotatePage === 'function') rotatePage();
+                    break;
+                case 'fullscreen':
+                    if (typeof toggleFullscreen === 'function') toggleFullscreen();
+                    break;
             }
         });
 
@@ -17327,6 +17626,286 @@
         window.addEventListener('scroll', closeCtxMenu, { capture: true, passive: true });
         window.addEventListener('resize', closeCtxMenu);
         window.addEventListener('blur', closeCtxMenu);
+
+        renderSettingsEditor();
+        renderContextMenuPopup();
+    })();
+    </script>
+
+    <!-- CUSTOM APVIEWER NEW PDF NOTIFICATION BANNER (EXACT SCREENSHOT DESIGN) -->
+    <style>
+        #apvPdfNotifBanner {
+            position: fixed;
+            right: 20px;
+            bottom: 20px;
+            width: 468px;
+            min-height: 136px;
+            max-width: calc(100vw - 28px);
+            z-index: 9999999;
+            background: #232528;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            padding: 18px 20px 18px;
+            color: #f3f4f6;
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.6);
+            display: none;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 16px;
+            user-select: none;
+            animation: apvNotifSlideIn 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+        #apvPdfNotifBanner.open {
+            display: flex;
+        }
+        @keyframes apvNotifSlideIn {
+            from { opacity: 0; transform: translateY(14px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .apv-notif-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .apv-notif-top-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+        .apv-notif-app-icon {
+            width: 22px;
+            height: 22px;
+            border-radius: 5px;
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+        .apv-notif-title {
+            font-size: 15.5px;
+            font-weight: 700;
+            color: #ffffff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .apv-notif-top-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+        .apv-notif-icon-btn {
+            width: 28px;
+            height: 28px;
+            border: none;
+            border-radius: 7px;
+            background: transparent;
+            color: #b0b5bd;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.15s ease, color 0.15s ease;
+        }
+        .apv-notif-icon-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+        }
+        .apv-notif-bottom {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .apv-notif-pdf-icon {
+            width: 46px;
+            height: 46px;
+            border-radius: 8px;
+            object-fit: contain;
+            flex-shrink: 0;
+        }
+        .apv-notif-meta {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .apv-notif-file {
+            font-size: 14px;
+            font-weight: 600;
+            color: #f3f4f6;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .apv-notif-folder {
+            font-size: 12.5px;
+            color: #9ca3af;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .apv-notif-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+        .apv-notif-folder-btn {
+            width: 34px;
+            height: 34px;
+            border: none;
+            border-radius: 7px;
+            background: transparent;
+            color: #b8bec7;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.15s ease, color 0.15s ease;
+        }
+        .apv-notif-folder-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+        }
+        .apv-notif-open-btn {
+            border: none;
+            cursor: pointer;
+            height: 35px;
+            padding: 0 24px;
+            border-radius: 6px;
+            background: #59c2ff;
+            color: #0e141b;
+            font-size: 13.5px;
+            font-weight: 700;
+            transition: filter 0.15s ease, transform 0.1s ease;
+        }
+        .apv-notif-open-btn:hover {
+            filter: brightness(1.08);
+        }
+        .apv-notif-open-btn:active {
+            transform: scale(0.97);
+        }
+    </style>
+
+    <div id="apvPdfNotifBanner" role="alert" aria-live="polite">
+        <div class="apv-notif-top">
+            <div class="apv-notif-top-left">
+                <img src="./icon-192.png" alt="" class="apv-notif-app-icon" onerror="this.style.display='none'">
+                <div class="apv-notif-title">APViewer detect a new pdf file</div>
+            </div>
+            <div class="apv-notif-top-actions">
+                <button type="button" class="apv-notif-icon-btn" id="apvNotifSettingsBtn" title="Settings">
+                    <span class="material-symbols-rounded" style="font-size:16px;">settings</span>
+                </button>
+                <button type="button" class="apv-notif-icon-btn" id="apvNotifCloseBtn" title="Close">
+                    <span class="material-symbols-rounded" style="font-size:16px;">close</span>
+                </button>
+            </div>
+        </div>
+        <div class="apv-notif-bottom">
+            <img src="./pdf-file-icon-48.png" alt="PDF" class="apv-notif-pdf-icon" onerror="this.src='./pdf-file-icon-64.png'">
+            <div class="apv-notif-meta">
+                <div class="apv-notif-file" id="apvNotifFileName">Sample_Lecture_06_Notes.pdf</div>
+                <div class="apv-notif-folder" id="apvNotifFolderPath">D:\</div>
+            </div>
+            <div class="apv-notif-right">
+                <button type="button" class="apv-notif-folder-btn" id="apvNotifFolderBtn" title="Open File Location">
+                    <span class="material-symbols-rounded" style="font-size:18px;">folder</span>
+                </button>
+                <button type="button" class="apv-notif-open-btn" id="apvNotifOpenBtn">Open</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    (function() {
+        const banner = document.getElementById('apvPdfNotifBanner');
+        const fileEl = document.getElementById('apvNotifFileName');
+        const folderEl = document.getElementById('apvNotifFolderPath');
+        const openBtn = document.getElementById('apvNotifOpenBtn');
+        const folderBtn = document.getElementById('apvNotifFolderBtn');
+        const settingsBtn = document.getElementById('apvNotifSettingsBtn');
+        const closeBtn = document.getElementById('apvNotifCloseBtn');
+        if (!banner) return;
+
+        let hideTimer = null;
+        let currentInfo = null;
+
+        function clearHideTimer() {
+            if (hideTimer) {
+                clearTimeout(hideTimer);
+                hideTimer = null;
+            }
+        }
+
+        function hideBanner() {
+            clearHideTimer();
+            banner.classList.remove('open');
+        }
+
+        function scheduleHide(delayMs = 2000) {
+            clearHideTimer();
+            hideTimer = setTimeout(hideBanner, delayMs);
+        }
+
+        function showApviewerPdfBanner(info = {}) {
+            currentInfo = info || {};
+            const fileName = info.fileName || 'Sample_Lecture_06_Notes.pdf';
+            const folder = info.folder || 'D:\\Downloads\\';
+            if (fileEl) {
+                fileEl.textContent = fileName;
+                fileEl.title = fileName;
+            }
+            if (folderEl) {
+                folderEl.textContent = folder;
+                folderEl.title = folder;
+            }
+            banner.classList.add('open');
+            scheduleHide(2000);
+        }
+        window.showApviewerPdfBanner = showApviewerPdfBanner;
+
+        window.testPdfNotificationPreview = function() {
+            if (window.electronAPI && typeof window.electronAPI.testPdfNotification === 'function') {
+                window.electronAPI.testPdfNotification().catch(() => {
+                    showApviewerPdfBanner({
+                        fileName: 'Sample_Lecture_06_Notes.pdf',
+                        folder: 'D:\\Downloads\\',
+                        isTest: true
+                    });
+                });
+                return;
+            }
+            showApviewerPdfBanner({
+                fileName: 'Sample_Lecture_06_Notes.pdf',
+                folder: 'D:\\Downloads\\',
+                isTest: true
+            });
+        };
+
+        banner.addEventListener('mouseenter', clearHideTimer);
+        banner.addEventListener('mouseleave', () => scheduleHide(2000));
+        if (closeBtn) closeBtn.addEventListener('click', hideBanner);
+        if (settingsBtn) settingsBtn.addEventListener('click', () => {
+            hideBanner();
+            if (typeof toggleSettings === 'function') toggleSettings(true);
+        });
+        if (folderBtn) folderBtn.addEventListener('click', () => {
+            hideBanner();
+            if (typeof showToast === 'function') {
+                showToast(currentInfo && currentInfo.folder ? `Folder: ${currentInfo.folder}` : 'Opening file folder...');
+            }
+        });
+        if (openBtn) openBtn.addEventListener('click', () => {
+            hideBanner();
+            if (currentInfo && !currentInfo.isTest && currentInfo.filePath && typeof loadPdfFromNativePath === 'function') {
+                loadPdfFromNativePath(currentInfo.filePath);
+            } else if (typeof showToast === 'function') {
+                showToast('Test Notification: Open button clicked');
+            }
+        });
     })();
     </script>
 

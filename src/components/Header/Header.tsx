@@ -98,27 +98,11 @@ export const Header: React.FC<HeaderProps> = ({
     <header className="fixed top-0 left-0 right-0 z-50 bg-[#120A16]/95 backdrop-blur-xl border-b border-white/10 shadow-lg select-none">
       {/* Top Nav Row */}
       <div className="flex items-center justify-between px-4 h-14">
-        {/* Brand Logo & Name */}
-        <div className="flex items-center gap-3">
-          <img
-            src="./icon-512.png"
-            onError={(e) => {
-              (e.target as HTMLImageElement).src = './pdf-file-icon-256.png';
-            }}
-            alt="AM PDF Studio Logo"
-            className="w-8 h-8 rounded-lg object-contain border border-white/20 shadow-md bg-[#09030B]"
-          />
-          <div className="flex flex-col text-left">
-            <span className="font-extrabold text-sm tracking-tight text-white flex items-center gap-1.5">
-              Adarsh's PDF Viewer
-              <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-[#F500FF]/20 text-[#FFA6FF] border border-[#F500FF]/30">
-                PRO
-              </span>
-            </span>
-            <span className="text-[11px] text-gray-400 font-medium truncate max-w-[200px]" title={currentDocName}>
-              {currentDocName || 'Untitled Document.pdf'}
-            </span>
-          </div>
+        {/* Current Document Name */}
+        <div className="flex items-center gap-3 min-w-0">
+          <span className="text-[11px] text-gray-400 font-medium truncate max-w-[220px]" title={currentDocName}>
+            {currentDocName || 'Untitled Document.pdf'}
+          </span>
         </div>
 
         {/* Center Tabs: Home, Comment, Tools */}

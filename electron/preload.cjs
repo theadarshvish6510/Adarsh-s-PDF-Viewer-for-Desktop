@@ -17,6 +17,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   setKioskMode: (enabled) => ipcRenderer.invoke('set-kiosk-mode', Boolean(enabled)),
   isKioskMode: () => ipcRenderer.invoke('is-kiosk-mode'),
   watchFolderForPdfs: (folderPath) => ipcRenderer.invoke('watch-folder-for-pdfs', folderPath),
+  testPdfNotification: () => ipcRenderer.invoke('test-pdf-notification'),
   getPathForFile: (file) => {
     try {
       if (webUtils && typeof webUtils.getPathForFile === 'function') {
@@ -47,5 +48,12 @@ contextBridge.exposeInMainWorld('electronAPI', {
     };
     ipcRenderer.on('new-pdf-detected', subscription);
     return () => ipcRenderer.removeListener('new-pdf-detected', subscription);
+  },
+  onOpenSettings: (callback) => {
+    const subscription = () => {
+      if (typeof callback === 'function') callback();
+    };
+    ipcRenderer.on('open-settings-panel', subscription);
+    return () => ipcRenderer.removeListener('open-settings-panel', subscription);
   }
 });

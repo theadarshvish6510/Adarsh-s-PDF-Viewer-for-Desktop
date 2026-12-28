@@ -21,7 +21,7 @@ npm run electron:dev
 npm run electron:build:portable
 ```
 बिल्ड पूरा होने के बाद आपकी पोर्टेबल ऐप फाइल यहां मिलेगी:
-👉 `dist/Adarsh's PDF Studio.exe`
+👉 `dist/Adarsh PDF Studio.exe`
 
 ---
 
@@ -32,7 +32,7 @@ npm run electron:build:portable
 npm run electron:build
 ```
 इंस्टॉलर फाइल:
-👉 `dist/Adarsh's PDF Studio Setup 2.3.5.exe`
+👉 `dist/Adarsh PDF Studio Setup 2.3.5.exe`
 
 ---
 

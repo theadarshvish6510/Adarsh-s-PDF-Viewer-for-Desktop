@@ -45,7 +45,7 @@
   },
   "build": {
     "appId": "com.adarsh.pdfviewer",
-    "productName": "Adarsh's PDF Studio",
+    "productName": "Adarsh PDF Studio",
     "directories": {
       "output": "dist"
     },
@@ -72,6 +72,12 @@
       "github-avatar.png",
       "favicon.ico"
     ],
+    "extraResources": [
+      {
+        "from": "pdf-file-icon.ico",
+        "to": "pdf-file-icon.ico"
+      }
+    ],
     "fileAssociations": [
       {
         "ext": "pdf",
@@ -87,7 +93,7 @@
         "nsis",
         "portable"
       ],
-      "icon": "pdf-file-icon-256.png"
+      "icon": "icon-512.png"
     },
     "nsis": {
       "oneClick": false,

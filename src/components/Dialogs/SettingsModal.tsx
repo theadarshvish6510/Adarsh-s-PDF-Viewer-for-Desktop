@@ -411,6 +411,33 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     />
                   </div>
                 </div>
+
+                <div className="flex items-center justify-between p-3 rounded-xl bg-[#221027]/70 border border-white/5">
+                  <div>
+                    <span className="text-xs font-bold text-white block">PDF Detection Notification</span>
+                    <span className="text-[11px] text-gray-400">Preview the custom &quot;APViewer detect a new pdf file&quot; banner</span>
+                  </div>
+                  <div className={homeGroupCls}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const w = window as unknown as {
+                          testPdfNotificationPreview?: () => void;
+                          electronAPI?: { testPdfNotification?: () => Promise<unknown> };
+                        };
+                        if (typeof w.testPdfNotificationPreview === 'function') {
+                          w.testPdfNotificationPreview();
+                        } else if (w.electronAPI && typeof w.electronAPI.testPdfNotification === 'function') {
+                          w.electronAPI.testPdfNotification().catch(() => {});
+                        }
+                      }}
+                      className={homeBtnCls(false)}
+                    >
+                      <span className="material-symbols-rounded text-sm">notifications_active</span>
+                      <span>Test Notification</span>
+                    </button>
+                  </div>
+                </div>
               </div>
             </div>
           )}

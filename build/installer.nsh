@@ -3,7 +3,7 @@
   ; Register ProgID in HKCU (works for both per-user and admin installs)
   WriteRegStr HKCU "Software\Classes\AdarshPdfStudio.PDF" "" "PDF Document (Adarsh's PDF Studio)"
   WriteRegStr HKCU "Software\Classes\AdarshPdfStudio.PDF" "FriendlyTypeName" "PDF Document"
-  WriteRegStr HKCU "Software\Classes\AdarshPdfStudio.PDF\DefaultIcon" "" "$INSTDIR\${APP_EXECUTABLE_FILENAME},0"
+  WriteRegStr HKCU "Software\Classes\AdarshPdfStudio.PDF\DefaultIcon" "" "$INSTDIR\resources\pdf-file-icon.ico,0"
   WriteRegStr HKCU "Software\Classes\AdarshPdfStudio.PDF\shell" "" "open"
   WriteRegStr HKCU "Software\Classes\AdarshPdfStudio.PDF\shell\open" "" "Open with Adarsh's PDF Studio"
   WriteRegStr HKCU "Software\Classes\AdarshPdfStudio.PDF\shell\open\command" "" '"$INSTDIR\${APP_EXECUTABLE_FILENAME}" "%1"'

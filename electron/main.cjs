@@ -40,16 +40,29 @@ function rememberKnownPdfFile(fileKey) {
   knownPdfFiles.add(fileKey);
 }
 
-// Helper to resolve best available app icon for Window and System Tray
+// Helper to resolve main app icon (Window, Taskbar, Tray & Notifications) — separate from File Explorer .pdf icon
 function resolveAppIconPath() {
   const candidates = process.platform === 'win32'
-    ? ['../pdf-file-icon.ico', '../pdf-file-icon-256.png', '../pdf-file-icon-64.png', '../icon-192.png']
-    : ['../pdf-file-icon-256.png', '../pdf-file-icon-64.png', '../icon-192.png', '../pdf-file-icon.ico'];
+    ? ['../icon-512.png', '../icon-192.png', '../favicon.ico', '../pdf-file-icon.ico']
+    : ['../icon-512.png', '../icon-192.png', '../favicon.ico', '../pdf-file-icon-256.png'];
   for (const rel of candidates) {
     const full = path.join(__dirname, rel);
     if (fs.existsSync(full)) return full;
   }
   return undefined;
+}
+
+// Helper to resolve standalone PDF file icon on disk for Windows File Explorer (.pdf DefaultIcon)
+function resolvePdfFileIconPath() {
+  const candidates = [
+    process.resourcesPath ? path.join(process.resourcesPath, 'pdf-file-icon.ico') : '',
+    path.join(path.dirname(process.execPath), 'resources', 'pdf-file-icon.ico'),
+    path.join(__dirname, '..', 'pdf-file-icon.ico')
+  ];
+  for (const full of candidates) {
+    if (full && fs.existsSync(full)) return full;
+  }
+  return '';
 }
 
 // Configure Auto-Startup on OS Login (Windows, macOS, and Linux XDG autostart)
@@ -202,16 +215,47 @@ function escapeHtml(str) {
     .replace(/'/g, '&#39;');
 }
 
-// Interactive desktop notification popup with guaranteed "Open" & "Dismiss" buttons across Windows, macOS & Linux
-function showInteractivePdfToast(filePath) {
+// Convert local PNG icon into inline data URL so sandboxed data: toast windows render crisp real icons offline
+function readIconDataUrl(relName) {
   try {
-    const fileName = path.basename(filePath);
-    const folderName = path.basename(path.dirname(filePath)) || path.dirname(filePath);
+    const candidates = [
+      path.join(__dirname, '..', relName),
+      path.join(process.resourcesPath || '', relName)
+    ];
+    for (const p of candidates) {
+      if (p && fs.existsSync(p)) {
+        const buf = fs.readFileSync(p);
+        return `data:image/png;base64,${buf.toString('base64')}`;
+      }
+    }
+  } catch (e) {}
+  return '';
+}
+
+// Custom bottom-right APViewer notification banner (matches user screenshot exactly, no OS system notification)
+function showInteractivePdfToast(filePath, options = {}) {
+  try {
+    const isTest = Boolean(options && options.isTest);
+    const fileName = (options && options.fileName) || path.basename(filePath);
+    const rawFolder = (options && options.folder) || path.dirname(filePath);
+    const folderDisplay = rawFolder.length > 48 ? rawFolder.slice(0, 45) + '...' : rawFolder;
+
+    const appIconUrl = readIconDataUrl('icon-192.png');
+    const pdfIconUrl = readIconDataUrl('pdf-file-icon-48.png') || readIconDataUrl('pdf-file-icon-64.png');
+
+    const appIconHtml = appIconUrl
+      ? `<img src="${appIconUrl}" alt="" class="app-icon" />`
+      : `<svg class="app-icon" viewBox="0 0 24 24" fill="none"><rect width="24" height="24" rx="5" fill="#e53935"/><path d="M6 7l3 10 3-6 3 6 3-10" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+    const pdfIconHtml = pdfIconUrl
+      ? `<img src="${pdfIconUrl}" alt="PDF" class="pdf-icon" />`
+      : `<div class="pdf-icon pdf-fallback">PDF</div>`;
+
     const display = screen.getPrimaryDisplay();
     const { width: workW, height: workH, x: workX, y: workY } = display.workArea;
 
-    const toastW = 372;
-    const toastH = 124;
+    const toastW = 480;
+    const toastH = 152;
     const offsetIndex = activeToastWindows.size;
     const posX = workX + workW - toastW - 18;
     const posY = Math.max(workY + 18, workY + workH - toastH - 18 - offsetIndex * (toastH + 10));
@@ -255,67 +299,201 @@ function showInteractivePdfToast(filePath) {
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
   body { background: transparent; overflow: hidden; padding: 6px; user-select: none; }
   .card {
-    background: rgba(18, 12, 26, 0.96);
-    border: 1.5px solid rgba(138, 43, 226, 0.72);
-    border-radius: 16px;
-    padding: 13px 15px;
-    color: #f8f4ff;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55), 0 0 18px rgba(0, 245, 255, 0.18);
+    background: #232528;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    padding: 18px 20px 18px;
+    color: #f3f4f6;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.6);
     display: flex;
     flex-direction: column;
+    gap: 16px;
+    min-height: 136px;
+    justify-content: space-between;
+    animation: slideIn 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .top-left {
+    display: flex;
+    align-items: center;
     gap: 10px;
+    min-width: 0;
   }
-  .top { display: flex; align-items: center; gap: 10px; }
-  .badge {
-    width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0;
-    background: linear-gradient(135deg, rgb(138, 43, 226), rgb(0, 245, 255));
-    display: flex; align-items: center; justify-content: center;
-    font-weight: 900; font-size: 12px; color: #ffffff;
+  .app-icon {
+    width: 22px;
+    height: 22px;
+    border-radius: 5px;
+    object-fit: cover;
+    flex-shrink: 0;
   }
-  .meta { min-width: 0; flex: 1; }
-  .title { font-size: 13px; font-weight: 800; color: rgb(0, 245, 255); line-height: 1.2; }
-  .file { font-size: 12.5px; font-weight: 600; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
-  .sub { font-size: 10.5px; color: rgba(255,255,255,0.65); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .actions { display: flex; gap: 8px; justify-content: flex-end; }
-  button {
-    border: none; cursor: pointer; font-size: 12px; font-weight: 700;
-    padding: 6px 16px; border-radius: 9999px; transition: opacity 0.15s ease;
+  .title {
+    font-size: 15.5px;
+    font-weight: 700;
+    color: #ffffff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    letter-spacing: 0.1px;
   }
-  button:hover { opacity: 0.9; }
-  .btn-dismiss { background: rgb(54, 68, 104); color: #ffffff; }
-  .btn-open { background: rgb(138, 43, 226); color: #ffffff; }
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .icon-btn {
+    width: 28px;
+    height: 28px;
+    border: none;
+    border-radius: 7px;
+    background: transparent;
+    color: #b0b5bd;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  .icon-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+  }
+  .bottom-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .pdf-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 8px;
+    object-fit: contain;
+    flex-shrink: 0;
+  }
+  .pdf-fallback {
+    background: #e23d4f;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .meta {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .file-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: #f3f4f6;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .folder-path {
+    font-size: 12.5px;
+    color: #9ca3af;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .right-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .folder-btn {
+    width: 34px;
+    height: 34px;
+    border: none;
+    border-radius: 7px;
+    background: transparent;
+    color: #b8bec7;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  .folder-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+  }
+  .btn-open {
+    border: none;
+    cursor: pointer;
+    height: 35px;
+    padding: 0 24px;
+    border-radius: 6px;
+    background: #59c2ff;
+    color: #0e141b;
+    font-size: 13.5px;
+    font-weight: 700;
+    transition: filter 0.15s ease, transform 0.1s ease;
+  }
+  .btn-open:hover {
+    filter: brightness(1.08);
+  }
+  .btn-open:active {
+    transform: scale(0.97);
+  }
 </style>
 </head>
 <body>
-  <div class="card">
-    <div class="top">
-      <div class="badge">PDF</div>
-      <div class="meta">
-        <div class="title">New PDF Found</div>
-        <div class="file" title="${escapeHtml(fileName)}">${escapeHtml(fileName)}</div>
-        <div class="sub">Detected in ${escapeHtml(folderName)}</div>
+  <div class="card" id="toastCard">
+    <div class="top-row">
+      <div class="top-left">
+        ${appIconHtml}
+        <div class="title">APViewer detect a new pdf file</div>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" id="btnSettings" title="Notification Settings">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+        <button class="icon-btn" id="btnDismiss" title="Close">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
       </div>
     </div>
-    <div class="actions">
-      <button class="btn-dismiss" id="btnDismiss">Dismiss</button>
-      <button class="btn-open" id="btnOpen">Open</button>
+    <div class="bottom-row">
+      ${pdfIconHtml}
+      <div class="meta">
+        <div class="file-name" title="${escapeHtml(fileName)}">${escapeHtml(fileName)}</div>
+        <div class="folder-path" title="${escapeHtml(rawFolder)}">${escapeHtml(folderDisplay)}</div>
+      </div>
+      <div class="right-controls">
+        <button class="folder-btn" id="btnFolder" title="Open File Location">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+        </button>
+        <button class="btn-open" id="btnOpen">Open</button>
+      </div>
     </div>
   </div>
   <script>
+    const card = document.getElementById('toastCard');
     document.getElementById('btnOpen').addEventListener('click', () => { window.location.hash = 'action-open'; });
+    document.getElementById('btnFolder').addEventListener('click', () => { window.location.hash = 'action-folder'; });
+    document.getElementById('btnSettings').addEventListener('click', () => { window.location.hash = 'action-settings'; });
     document.getElementById('btnDismiss').addEventListener('click', () => { window.location.hash = 'action-dismiss'; });
+    card.addEventListener('mouseenter', () => { window.location.hash = 'action-hover-enter'; });
+    card.addEventListener('mouseleave', () => { window.location.hash = 'action-hover-leave'; });
   </script>
 </body>
 </html>`;
-
-    toastWin.webContents.on('did-navigate-in-page', (_ev, url) => {
-      if (url.endsWith('#action-open')) {
-        closeToast();
-        openPdfInMainWindow(filePath);
-      } else if (url.endsWith('#action-dismiss')) {
-        closeToast();
-      }
-    });
 
     let autoCloseTimer = null;
     const clearAutoClose = () => {
@@ -332,10 +510,46 @@ function showInteractivePdfToast(filePath) {
       }, delayMs);
     };
 
+    toastWin.webContents.on('did-navigate-in-page', (_ev, url) => {
+      if (url.endsWith('#action-open')) {
+        closeToast();
+        if (!isTest && filePath) {
+          openPdfInMainWindow(filePath);
+        } else if (mainWindow && !mainWindow.isDestroyed()) {
+          if (mainWindow.isMinimized()) mainWindow.restore();
+          mainWindow.show();
+          mainWindow.focus();
+        }
+      } else if (url.endsWith('#action-folder')) {
+        try {
+          if (!isTest && filePath && fs.existsSync(filePath)) {
+            shell.showItemInFolder(filePath);
+          } else if (rawFolder && fs.existsSync(rawFolder)) {
+            shell.openPath(rawFolder);
+          }
+        } catch (e) {}
+        closeToast();
+      } else if (url.endsWith('#action-settings')) {
+        closeToast();
+        if (mainWindow && !mainWindow.isDestroyed()) {
+          if (mainWindow.isMinimized()) mainWindow.restore();
+          mainWindow.show();
+          mainWindow.focus();
+          mainWindow.webContents.send('open-settings-panel');
+        }
+      } else if (url.endsWith('#action-dismiss')) {
+        closeToast();
+      } else if (url.endsWith('#action-hover-enter')) {
+        clearAutoClose();
+      } else if (url.endsWith('#action-hover-leave')) {
+        scheduleAutoClose(2000);
+      }
+    });
+
     toastWin.once('ready-to-show', () => {
       if (!toastWin.isDestroyed()) {
         toastWin.showInactive();
-        // Auto-dismiss strictly after 2 seconds once shown
+        // Auto-dismiss strictly after 2 seconds when not hovered
         scheduleAutoClose(2000);
       }
     });
@@ -348,77 +562,23 @@ function showInteractivePdfToast(filePath) {
     toastWin.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(html)}#${toastId}`);
 
     // Fallback safety timer in case ready-to-show is delayed
-    scheduleAutoClose(2500);
+    scheduleAutoClose(2600);
 
     return () => {
       clearAutoClose();
       closeToast();
     };
   } catch (err) {
-    console.warn('[Electron Toast] Interactive toast fallback error:', err);
+    console.warn('[Electron Toast] Custom banner error:', err);
     return () => {};
   }
 }
 
 function triggerNewPdfNotification(filePath) {
   const fileName = path.basename(filePath);
-  let closeInteractiveToast = () => {};
 
-  // Show interactive Open/Dismiss popup on Windows/Linux (and macOS fallback) so both action buttons always work reliably
-  if (process.platform !== 'darwin') {
-    closeInteractiveToast = showInteractivePdfToast(filePath);
-  }
-
-  // Trigger OS-native System Notification with Open and Dismiss actions (auto-closes after 2 seconds)
-  try {
-    if (Notification.isSupported()) {
-      const notification = new Notification({
-        title: 'New PDF Found',
-        body: `A new PDF file was detected: ${fileName}`,
-        icon: resolveAppIconPath(),
-        urgency: 'normal',
-        closeButtonText: 'Dismiss',
-        actions: [
-          { type: 'button', text: 'Open' },
-          { type: 'button', text: 'Dismiss' }
-        ]
-      });
-
-      let nativeCloseTimer = setTimeout(() => {
-        try { notification.close(); } catch (e) {}
-        nativeCloseTimer = null;
-      }, 2000);
-
-      const clearNativeTimer = () => {
-        if (nativeCloseTimer) {
-          clearTimeout(nativeCloseTimer);
-          nativeCloseTimer = null;
-        }
-      };
-
-      notification.on('click', () => {
-        clearNativeTimer();
-        closeInteractiveToast();
-        openPdfInMainWindow(filePath);
-      });
-
-      notification.on('action', (_event, index) => {
-        clearNativeTimer();
-        closeInteractiveToast();
-        if (index === 0) {
-          openPdfInMainWindow(filePath);
-        }
-      });
-
-      notification.on('close', () => {
-        clearNativeTimer();
-      });
-
-      notification.show();
-    }
-  } catch (err) {
-    console.warn('[Electron Notification] Failed to show OS notification:', err);
-  }
+  // Show ONLY the custom APViewer bottom-right notification banner (no OS system notification!)
+  showInteractivePdfToast(filePath);
 
   // Also inform renderer if alive
   if (mainWindow && !mainWindow.isDestroyed() && mainWindow.webContents) {
@@ -742,10 +902,12 @@ function ensureDefaultPdfAssociationWindows() {
     const exePath = process.execPath;
     const progId = 'AdarshPdfStudio.PDF';
     const exeName = path.basename(exePath);
+    const pdfIconPath = resolvePdfFileIconPath();
+    const defaultIconValue = pdfIconPath ? `"${pdfIconPath}",0` : `"${exePath}",0`;
     const cmds = [
-      ['add', `HKCU\\Software\\Classes\\${progId}`, '/ve', '/d', "PDF Document (Adarsh's PDF Studio)", '/f'],
+      ['add', `HKCU\\Software\\Classes\\${progId}`, '/ve', '/d', "PDF Document (Adarsh PDF Studio)", '/f'],
       ['add', `HKCU\\Software\\Classes\\${progId}`, '/v', 'FriendlyTypeName', '/d', 'PDF Document', '/f'],
-      ['add', `HKCU\\Software\\Classes\\${progId}\\DefaultIcon`, '/ve', '/d', `"${exePath}",0`, '/f'],
+      ['add', `HKCU\\Software\\Classes\\${progId}\\DefaultIcon`, '/ve', '/d', defaultIconValue, '/f'],
       ['add', `HKCU\\Software\\Classes\\${progId}\\shell\\open\\command`, '/ve', '/d', `"${exePath}" "%1"`, '/f'],
       ['add', 'HKCU\\Software\\Classes\\.pdf', '/ve', '/d', progId, '/f'],
       ['add', 'HKCU\\Software\\Classes\\.pdf', '/v', 'Content Type', '/d', 'application/pdf', '/f'],
@@ -858,6 +1020,25 @@ ipcMain.handle('get-auto-startup', () => {
 ipcMain.handle('set-auto-startup', (_event, enabled) => {
   setAutoStartupEnabled(Boolean(enabled));
   return isAutoStartupEnabled();
+});
+
+// 1b-2. Trigger a live preview of the custom APViewer PDF notification banner
+ipcMain.handle('test-pdf-notification', () => {
+  try {
+    let sampleFolder = 'D:\\';
+    try {
+      sampleFolder = app.getPath('downloads') || 'D:\\';
+    } catch (e) {}
+    const sampleName = 'Sample_Lecture_06_Notes.pdf';
+    showInteractivePdfToast(path.join(sampleFolder, sampleName), {
+      isTest: true,
+      fileName: sampleName,
+      folder: sampleFolder
+    });
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: err.message };
+  }
 });
 
 // 1c. Kiosk Mode (Fullscreen) IPC handlers
